@@ -609,6 +609,140 @@
         }
       },
       "actions": []
+    },
+    "police": {
+      "name": "Police complaints (Zero FIR and e-FIR)",
+      "aliases": [
+        "police",
+        "FIR",
+        "police complaint",
+        "Zero FIR",
+        "e-FIR",
+        "theft",
+        "stolen",
+        "robbery",
+        "harassment",
+        "threat",
+        "missing person",
+        "காவல்",
+        "போலீஸ்",
+        "திருட்டு",
+        "காணவில்லை",
+        "पुलिस",
+        "चोरी",
+        "एफआईआर",
+        "गुमशुदा",
+        "పోలీసు",
+        "దొంగతనం",
+        "ఫిర్యాదు"
+      ],
+      "category": null,
+      "facts": {
+        "police.zero_fir": {
+          "statement": "A person can file a First Information Report (FIR) at any police station, regardless of where the crime happened (Zero FIR).",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244502",
+          "dateRead": "2026-11-30",
+          "quote": "With the introduction of Zero FIR, a person can file a First Information Report (FIR) at any police station, regardless of jurisdiction."
+        },
+        "police.efir": {
+          "statement": "A person may report an incident to the police by electronic communication, without having to go to a police station (e-FIR).",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244502",
+          "dateRead": "2026-11-30",
+          "quote": "Report Incidents Online: A person may now report incidents by electronic communication, without the need to physically visit a police station."
+        }
+      },
+      "actions": []
+    },
+    "cyber": {
+      "name": "Cyber crime and online fraud",
+      "aliases": [
+        "cyber",
+        "cyber crime",
+        "online fraud",
+        "UPI fraud",
+        "OTP",
+        "scam",
+        "hacked",
+        "fraud call",
+        "1930",
+        "சைபர்",
+        "மோசடி",
+        "ஆன்லைன் மோசடி",
+        "साइबर",
+        "धोखाधड़ी",
+        "ठगी",
+        "సైబర్",
+        "మోసం"
+      ],
+      "category": null,
+      "facts": {
+        "cyber.portal": {
+          "statement": "The National Cyber Crime Reporting Portal (cybercrime.gov.in) lets anyone report all types of cyber crime, with special focus on crimes against women and children.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674",
+          "dateRead": "2026-11-30",
+          "quote": "The 'National Cyber Crime Reporting Portal' (NCRP) (https://cybercrime.gov.in) has been launched, as a part of the I4C, to enable public to report incidents pertaining to all types of cyber crimes, with special focus on cyber crimes against women and children."
+        },
+        "cyber.1930": {
+          "statement": "For money lost in an online fraud, call the toll-free helpline 1930 at once: it is for immediate reporting, to stop the money from being taken away.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674",
+          "dateRead": "2026-11-30",
+          "quote": "for immediate reporting of financial frauds and to stop siphoning off funds by the fraudsters. A toll-free Helpline number '1930' has been operationalized to get assistance in lodging online cyber complaints."
+        }
+      },
+      "actions": [
+        {
+          "id": "cyber.call",
+          "kind": "call",
+          "value": "1930",
+          "fact": "cyber.1930"
+        },
+        {
+          "id": "cyber.online",
+          "kind": "open",
+          "value": "https://cybercrime.gov.in/",
+          "fact": "cyber.portal"
+        }
+      ]
+    },
+    "delhi_police": {
+      "name": "Delhi Police online complaints",
+      "aliases": [
+        "Delhi Police",
+        "Delhi",
+        "दिल्ली पुलिस",
+        "दिल्ली",
+        "டெல்லி",
+        "ఢిల్లీ"
+      ],
+      "category": null,
+      "facts": {
+        "dp.complaint": {
+          "statement": "Delhi Police offers complaint lodging online on its website (delhipolice.gov.in).",
+          "sourceUrl": "https://delhipolice.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "प्रमुख सेवाएँ ... Complaint Lodging ... शिकायत दर्ज करना"
+        },
+        "dp.lost": {
+          "statement": "In Delhi, a report of a lost article or document can be lodged online on the Delhi Police Lost Report system.",
+          "sourceUrl": "https://lostfound.delhipolice.gov.in/LostApp/index.aspx",
+          "dateRead": "2026-11-30",
+          "quote": "This application is for lodging report of Article/Document lost in Delhi."
+        }
+      },
+      "actions": [
+        {
+          "id": "dp.online",
+          "kind": "open",
+          "value": "https://cctns.delhipolice.gov.in/citizenicms",
+          "fact": "dp.complaint"
+        },
+        {
+          "id": "dp.lost",
+          "kind": "open",
+          "value": "https://lostfound.delhipolice.gov.in/",
+          "fact": "dp.lost"
+        }
+      ]
     }
   }
 }

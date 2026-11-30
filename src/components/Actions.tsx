@@ -24,6 +24,10 @@ export function actionLabel(a: ResolvedAction, lang: Lang): string {
       return fill(u.actOpen, { site: hostOf(a.value ?? "") });
     case "write_complaint":
       return u.actComplaint;
+    case "write_police":
+      return u.actPolice;
+    case "nearest_police":
+      return u.actNearestPolice;
     case "write_rti":
       return u.adviseWriteRti;
     case "write_letter":
@@ -107,7 +111,7 @@ export function ActionList({
         const kind = a.kind;
         return (
           <Button key={a.id} tone={tone} className={`${ring} w-full`} onClick={() => onBuiltin(kind)} data-testid={`action-${a.id}`}>
-            <Icon name={kind === "remind" ? "calendar" : kind === "read_form" ? "camera" : "check"} /> {label}
+            <Icon name={kind === "remind" ? "calendar" : kind === "read_form" ? "camera" : kind === "nearest_police" ? "link" : "check"} /> {label}
           </Button>
         );
       })}

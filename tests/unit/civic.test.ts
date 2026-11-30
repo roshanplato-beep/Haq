@@ -79,6 +79,7 @@ describe("actions", () => {
       schemeName: null,
       actions: ["write_complaint", "gcc.call", "mcd.call", "remind", "write_complaint"],
       complaint: STREETLIGHT,
+      police: null,
     };
     const out = verifyReply(reply, CHENNAI);
     expect(out?.kind).toBe("plan");

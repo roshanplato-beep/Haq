@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { noHorizontalScroll } from "./helpers";
 
 const PLAN = {
@@ -12,6 +13,9 @@ const PLAN = {
   write: "rti",
   category: "other_scheme",
   schemeName: "PM-KISAN",
+  actions: [],
+  complaint: null,
+  police: null,
 };
 
 /** Pretend Gemini is set up; the advisor first asks one question, then gives the plan. */

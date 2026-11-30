@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Icon, VoiceCircle } from "@/components/ui";
 import { ActionList, actionLabel, downloadReminder } from "@/components/Actions";
 import ComplaintView from "@/components/ComplaintView";
+import PoliceView, { openNearestPolice } from "@/components/PoliceView";
 import { PLAN_MARK, type AdvicePlan, type BuiltinAction, type ResolvedAction, type Turn } from "@/lib/advice";
 import { askAdvisor, type AdvisorResult } from "@/lib/adviceClient";
 import { languageSwitch } from "@/lib/detectLang";
 import { looksLikeQuestion } from "@/lib/llmClient";
+import { parseYesNo } from "@/lib/parse";
 import { fill } from "@/lib/fill";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
@@ -64,6 +66,12 @@ export default function Advisor(props: Props) {
   const actRef = useRef<(action: ResolvedAction, op: number) => Promise<void>>(async () => undefined);
   /** The complaint letter screen is open. */
   const [complaintOpen, setComplaintOpen] = useState(false);
+  /** The police complaint screen is open. */
+  const [policeOpen, setPoliceOpen] = useState(false);
+  /** The action Haq just offered ("Shall I write your police complaint?"). */
+  const offeredRef = useRef<BuiltinAction | null>(null);
+  /** Set below: do one of Haq's own actions. */
+  const doBuiltinRef = useRef<(kind: BuiltinAction) => boolean>(() => false);
   /** A call or page the person asked for by voice: lit up, waiting for their tap. */
   const [highlight, setHighlight] = useState<string | null>(null);
   /** What Haq can do now (from the latest plan), shown as big buttons. */
@@ -127,14 +135,20 @@ export default function Advisor(props: Props) {
             schemeName: r.schemeName,
             actions: r.actions,
             complaint: r.complaint,
+            police: r.police,
           };
           setPlan(p);
           setActions(r.actions);
           setHighlight(null);
           planRef.current = p;
           turnsRef.current.push({ who: "haq", text: `${PLAN_MARK} ${r.say} ${r.steps.join(" ")}`.slice(0, 1500) });
+          const canPolice = r.police !== null && r.actions.some((a) => a.kind === "write_police");
           const canComplain = r.complaint !== null && r.actions.some((a) => a.kind === "write_complaint");
-          const offer = canComplain
+          // What Haq offers now; a plain "yes" does it at once (see `send`).
+          offeredRef.current = canPolice ? "write_police" : canComplain ? "write_complaint" : r.write === "rti" ? "write_rti" : r.write === "letter" ? "write_letter" : null;
+          const offer = canPolice
+            ? u.adviseOfferPolice
+            : canComplain
             ? u.adviseOfferComplaint
             : r.write === "rti"
               ? u.adviseOfferRti
@@ -182,6 +196,10 @@ export default function Advisor(props: Props) {
         setLang(to);
         onLangChangeRef.current?.(to);
       }
+      // "Yes" to what Haq just offered: do it now, without asking the model again.
+      const offered = offeredRef.current;
+      offeredRef.current = null;
+      if (offered && parseYesNo(text, langRef.current) === "yes" && doBuiltinRef.current(offered)) return;
       turnsRef.current.push({ who: "person", text: text.trim().slice(0, 1500) });
       setBusy(true);
       const r = await askAdvisor(langRef.current, turnsRef.current);
@@ -255,6 +273,15 @@ export default function Advisor(props: Props) {
         newOp();
         setComplaintOpen(true);
         return true;
+      case "write_police":
+        if (!planRef.current?.police) return false;
+        newOp();
+        setPoliceOpen(true);
+        return true;
+      case "nearest_police":
+        // Opened from a tap (a browser opens new pages only from a tap), with the phone's location if allowed.
+        openNearestPolice();
+        return true;
       case "write_rti":
         write("rti");
         return true;
@@ -270,6 +297,8 @@ export default function Advisor(props: Props) {
         return true;
     }
   };
+
+  doBuiltinRef.current = doBuiltin;
 
   // The person asked for an action by voice. A call or an official page is never placed by Haq
   // on its own: it is lit up, and Haq says "tap the green button"; the person's tap does it.
@@ -294,6 +323,26 @@ export default function Advisor(props: Props) {
   const voiceState = busy ? "thinking" : status.state;
   const stateLabel =
     voiceState === "listening" ? t.ui.listening : voiceState === "thinking" ? t.ui.thinking : voiceState === "speaking" ? t.ui.speaking : t.ui.tapToTalk;
+
+  const police = planRef.current?.police ?? null;
+  if (policeOpen && police) {
+    return (
+      <PoliceView
+        complaint={police}
+        words={turnsRef.current.filter((x) => x.who === "person").map((x) => x.text)}
+        lang={lang}
+        actions={planRef.current?.actions ?? []}
+        speech={speech}
+        handsFree={handsFree}
+        today={props.today}
+        onBack={() => {
+          newOp();
+          setPoliceOpen(false);
+          setWaitingForTap(true);
+        }}
+      />
+    );
+  }
 
   const complaint = planRef.current?.complaint ?? null;
   if (complaintOpen && complaint) {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
 import { CHANNEL_ACTIONS, SCHEMES, SCHEME_FACTS, hostOf, namesOf } from "@/lib/schemes";
 import { ComplaintSchema, type Complaint } from "@/lib/complaint";
+import { PoliceSchema, type PoliceComplaint } from "@/lib/police";
 import { CATEGORIES, LANGS, PURPOSES, type Category, type IsoDate, type Lang, type Purpose } from "@/lib/types";
 
 /**
@@ -31,7 +32,7 @@ const text = (max: number) => z.string().trim().min(1).max(max);
  * application or the letter to the officer, read a form, or add a follow-up reminder. Calls and
  * official web pages come from data/schemes.json (verified actions, e.g. "gcc.call").
  */
-export const BUILTIN_ACTIONS = ["write_complaint", "write_rti", "write_letter", "read_form", "remind"] as const;
+export const BUILTIN_ACTIONS = ["write_complaint", "write_police", "nearest_police", "write_rti", "write_letter", "read_form", "remind"] as const;
 export type BuiltinAction = (typeof BUILTIN_ACTIONS)[number];
 
 export const ResolvedActionSchema = z.object({
@@ -61,6 +62,7 @@ export const ModelReplySchema = z.discriminatedUnion("kind", [
     schemeName: z.string().trim().max(120).nullable().catch(null),
     actions: z.array(z.string()).max(8).catch([]),
     complaint: ComplaintSchema.nullable().catch(null),
+    police: PoliceSchema.nullable().catch(null),
   }),
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
   z.object({ kind: z.literal("act"), action: z.string().min(1).max(60) }),
@@ -87,6 +89,8 @@ export interface AdvicePlan {
   actions: ResolvedAction[];
   /** A civic complaint, when one would help; every value is the person's own words. */
   complaint: Complaint | null;
+  /** A police complaint, when one would help; every value is the person's own words. */
+  police: PoliceComplaint | null;
 }
 
 /** What the page receives. */
@@ -99,6 +103,9 @@ export type AdviceReply =
   | { kind: "end"; say: string };
 
 const SourceSchema = z.object({ name: z.string(), url: z.string().url() });
+
+/** An action id inside whatever the model wrote: one of Haq's own, or a verified "place.kind". */
+const ACTION_ID = new RegExp(`\\b(${[...BUILTIN_ACTIONS, "[a-z_]+\\.[a-z_]+"].join("|")})\\b`);
 
 function isBuiltin(id: string): id is BuiltinAction {
   return (BUILTIN_ACTIONS as readonly string[]).includes(id);
@@ -116,7 +123,7 @@ function channelRelevant(schemeId: string, about: string): boolean {
  */
 export function resolveAction(raw: string, about: string): ResolvedAction | null {
   // The model may write "[gcc.call]" or "gcc.call (call 1913)": take the id itself.
-  const id = /\b(write_complaint|write_rti|write_letter|read_form|remind|[a-z_]+\.[a-z_]+)\b/.exec(raw.toLowerCase())?.[1] ?? "";
+  const id = ACTION_ID.exec(raw.toLowerCase())?.[1] ?? "";
   if (isBuiltin(id)) return { id, kind: id, value: null, name: null };
   const a = CHANNEL_ACTIONS.get(id);
   if (!a || !channelRelevant(a.schemeId, about)) return null;
@@ -140,6 +147,7 @@ export const AdviceReplySchema = z.discriminatedUnion("kind", [
     schemeName: z.string().nullable(),
     actions: z.array(ResolvedActionSchema),
     complaint: ComplaintSchema.nullable(),
+    police: PoliceSchema.nullable(),
   }),
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
   z.object({ kind: z.literal("act"), action: ResolvedActionSchema }),
@@ -303,6 +311,7 @@ export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllo
         schemeName: reply.schemeName,
         actions,
         complaint: reply.complaint,
+        police: reply.police,
       };
     }
   }

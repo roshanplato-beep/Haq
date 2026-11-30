@@ -17,6 +17,8 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL: `http://localhost:${PORT}`,
+    // No sound from test runs (audio elements); speech synthesis is silenced in tests/e2e/fixtures.ts.
+    launchOptions: { args: ["--mute-audio"] },
     viewport: { width: 360, height: 780 },
     trace: "retain-on-failure",
   },

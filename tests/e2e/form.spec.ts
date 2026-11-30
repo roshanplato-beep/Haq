@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { noHorizontalScroll, printCalls, stubPrint } from "./helpers";
 
 /** A 1×1 PNG: the photo itself does not matter, Gemini is replaced by a fixed reading. */

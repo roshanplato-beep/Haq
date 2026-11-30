@@ -199,7 +199,20 @@
     "complaintName": "Your name",
     "complaintEnglish": "English copy for the office",
     "remindTitle": "Check on your complaint (Haq)",
-    "remindBody": "Has the problem been fixed? If not, Haq can help you write to the higher office, file a grievance on CPGRAMS or write an RTI application."
+    "remindBody": "Has the problem been fixed? If not, Haq can help you write to the higher office, file a grievance on CPGRAMS or write an RTI application.",
+    "adviseOfferPolice": "Shall I write your police complaint? Say yes, or ask me anything.",
+    "actPolice": "Write the police complaint",
+    "actNearestPolice": "Nearest police station (map)",
+    "policeLocationAsk": "To add the place to your complaint and find the nearest police station, Haq needs your location. Allow it when the phone asks.",
+    "policeLocationButton": "Add my location",
+    "policeLocationDenied": "Location was not allowed. Haq will use the place you said.",
+    "policeReadBack": "Here is your complaint. If it is right, say yes to send it, or tap Yes, send it.",
+    "policeConfirm": "Yes, send it",
+    "policeSent": "Your complaint is copied. Tap the green button to open the official police page, paste it and submit. You can also print it and give it at any police station.",
+    "policeNoPortal": "Your complaint is ready. Print it or share it, and give it at any police station: under Zero FIR you can file at any police station. The map shows the nearest one.",
+    "policeNotDirect": "Haq cannot file it with the police by itself: no police department offers that to apps. The official page or the police station registers it.",
+    "policeEmergency": "In danger now? Call 112.",
+    "policePhone": "Your phone number (for the police to call you)"
   },
   "rti": {
     "heading": "Application for information under Section 6(1) of the Right to Information Act, 2005",
@@ -298,6 +311,31 @@
       "road": "a damaged road",
       "power": "a problem with the electricity supply",
       "other": "a civic problem"
+    }
+  },
+  "police": {
+    "heading": "Complaint to the police",
+    "to": "To\nThe Station House Officer\nPolice Station for {{place}}",
+    "subject": "Subject: Complaint about {{incident}}",
+    "salutation": "Sir or Madam,",
+    "body": "I wish to report {{incident}}. It happened at {{place}}. When: {{when}}.",
+    "words": "What happened, in my own words:\n{{words}}",
+    "suspect": "About the person or people involved: {{suspect}}",
+    "location": "Location (GPS): {{lat}}, {{lng}}\nMap: {{map}}",
+    "request": "I request you to register my complaint, take action according to law, and give me a copy of the complaint or FIR with its number.",
+    "declaration": "The facts above are true to the best of my knowledge.",
+    "closing": "Yours faithfully,",
+    "signature": "Name: {{name}}\nPhone: {{phone}}\nDate: {{date}}",
+    "whenUnknown": "not known",
+    "incidents": {
+      "theft": "a theft",
+      "lost": "a lost article or document",
+      "harassment": "harassment",
+      "cyber": "an online fraud or cyber crime",
+      "missing": "a missing person",
+      "threat": "a threat or violence",
+      "accident": "an accident",
+      "other": "an incident"
     }
   }
 }

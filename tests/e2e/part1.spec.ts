@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { expectStep, noHorizontalScroll, printCalls, say, stubPrint } from "./helpers";
 
 const DISCLAIMER = "Prepared with Haq. This is a draft to check and sign, not legal advice.";
