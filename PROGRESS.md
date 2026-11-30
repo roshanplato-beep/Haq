@@ -67,3 +67,8 @@
 - Greetings alone set the language; any later turn in another script, romanized Hindi/Tamil/Telugu, or an English question switches Haq to that language; questions at the first step go to the brain.
 - Gemini lite models first; real brain test: "what is RTI" after a Tamil start answered in English in 1.6 s.
 - Verified: 537 unit tests and 18 end-to-end tests pass. Not verified with a real microphone.
+
+## Phase 12: greeting, backup buttons, camera form reader (done)
+- Haq greets in the detected language; the problem-type question is spoken, not "tap a picture"; choices always visible as backup.
+- Camera: Gemini reads any form photo (real test on a sample scholarship form: read in 2.2-3.3 s, 9 boxes, office-use part left out, explained in Tamil); answers, questions, skip understood in 0.7-1.3 s; a Tamil-spoken name is written "Lakshmi Ramasamy" for an English form.
+- Verified: 554 unit tests and 21 end-to-end tests. Not verified: photos of real paper forms, a real microphone.

@@ -32,6 +32,8 @@ interface Props {
   /** "I will talk with you in …", said once before the first question after the language was detected. */
   intro: string | null;
   onIntroShown: () => void;
+  /** The camera button: read a form aloud and help fill it, in this language. */
+  onReadForm: (lang: InterviewState["lang"]) => void;
 }
 
 const DEMO_DELAY_MS = 700;
@@ -63,8 +65,6 @@ export default function Interview(props: Props) {
   const handsFree = !textMode && !demo && !micOff;
   const handsFreeRef = useRef(handsFree);
   handsFreeRef.current = handsFree;
-  const [choicesOpen, setChoicesOpen] = useState(false);
-  const showChoices = choicesOpen || !handsFree;
   const showTextBox = textMode || micOff;
 
   const prompt = promptText(st);
@@ -281,11 +281,10 @@ export default function Interview(props: Props) {
         </p>
       )}
 
-      {showChoices && (
-        <div className="w-full text-left">
-          <Choices step={st.step} interview={st} today={today} onChoose={choose} />
-        </div>
-      )}
+      {/* Backup: the choices are always on screen while Haq listens; speaking is the main way. */}
+      <div className="w-full text-left">
+        <Choices step={st.step} interview={st} today={today} onChoose={choose} />
+      </div>
 
       {showTextBox && (
         <form
@@ -322,15 +321,7 @@ export default function Interview(props: Props) {
         {!textMode && (
           <RoundButton label={t.ui.typeInstead} icon="keyboard" testId="try-without-mic" onClick={() => props.onTextMode(true)} />
         )}
-        {handsFree && (
-          <RoundButton
-            label={t.ui.askCategory}
-            icon="grid"
-            testId="show-choices"
-            pressed={choicesOpen}
-            onClick={() => setChoicesOpen((o) => !o)}
-          />
-        )}
+        <RoundButton label={t.ui.readForm} icon="camera" testId="read-form" onClick={() => props.onReadForm(st.lang)} />
         <RoundButton label={t.ui.repeat} icon="repeat" testId="cmd-repeat" onClick={() => choose("cmd:repeat")} />
         <RoundButton label={t.ui.slower} icon="slower" testId="cmd-slower" onClick={() => choose("cmd:slower")} />
         <RoundButton label={t.ui.back} icon="back" testId="cmd-back" onClick={() => choose("cmd:back")} />

@@ -20,11 +20,14 @@ export default function Home({
   status,
   textMode,
   onStart,
+  onReadForm,
 }: {
   speech: SpeechApi;
   status: SpeechStatus;
   textMode: boolean;
   onStart: (lang: SpeakingLang, story: string) => void;
+  /** The camera button: read any form aloud and help fill it. */
+  onReadForm: () => void;
 }) {
   const [notDetected, setNotDetected] = useState(false);
   const [micProblem, setMicProblem] = useState(false);
@@ -78,6 +81,23 @@ export default function Home({
           </span>
         ))}
       </p>
+      <Button
+        onClick={() => {
+          speech.cancel();
+          onReadForm();
+        }}
+        className="w-full max-w-sm rounded-3xl! text-base"
+        data-testid="home-read-form"
+      >
+        <Icon name="camera" />
+        <span className="flex flex-wrap justify-center gap-x-3 gap-y-0.5">
+          {SPEAKING_LANGS.map((l) => (
+            <span key={l} lang={l} className="whitespace-nowrap">
+              {tpl(l).ui.readForm}
+            </span>
+          ))}
+        </span>
+      </Button>
       <p className="text-base text-muted" data-testid="privacy">
         Your information stays on this phone. Haq is free.
       </p>

@@ -43,7 +43,8 @@ flowchart TD
 | `src/lib/deadline.ts`, `src/lib/clock.ts` | Date-only arithmetic in UTC, reminder and appeal triggers, `.ics`, demo clock |
 | `src/lib/db.ts` | Dexie database: cases and settings, on the device only |
 | `src/config/providers.ts`, `src/lib/speech/*`, `app/api/*` | The speech interface `listen(audio, language)` / `speak(text, language)`, provider choice, server routes |
-| `src/components/*` | Screens |
+| `src/lib/form.ts`, `src/lib/formClient.ts`, `app/api/form/route.ts` | The camera form reader: Gemini reads a photo of any form into boxes (label, explanation in the person's language, kind); the person fills it box by box by speaking; each value is the person's own answer, spelled in the form's letters |
+| `src/components/*` | Screens (`FormHelper.tsx` is the camera form reader) |
 
 ## Rules the code enforces
 

@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 import { LANGS, type Lang } from "@/lib/types";
-import { LEGAL } from "@/lib/legal";
+import { verifiedFacts } from "@/lib/server/verifiedFacts";
 import { geminiKey, recordProviderResult, resolveGeminiModels } from "@/config/providers";
 import { geminiJson } from "@/lib/server/speechProviders";
 
@@ -42,14 +42,6 @@ const ReplySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("answer"), value: z.string().trim().min(1).max(200) }),
   z.object({ kind: z.literal("other") }),
 ]);
-
-/** Only confirmed facts with an official source are given to the model. */
-export function verifiedFacts(): string {
-  return Object.values(LEGAL.facts)
-    .filter((f) => f.confirmed && f.sourceUrl.startsWith("http"))
-    .map((f) => `- ${f.statement} (${f.law}, ${f.section})`)
-    .join("\n");
-}
 
 function prompt(lang: Lang, step: string, question: string, said: string): string {
   return [

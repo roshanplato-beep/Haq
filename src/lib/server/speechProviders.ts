@@ -77,12 +77,19 @@ const GeminiReply = z.object({
  * generateContent with a JSON answer; returns the model's JSON text, or null. `models` are
  * tried in order; a busy (503) or rate-limited (429) model hands over to the next.
  */
-export async function geminiJson(key: string, models: string | readonly string[], parts: unknown[], schema?: unknown): Promise<string | null> {
+export async function geminiJson(
+  key: string,
+  models: string | readonly string[],
+  parts: unknown[],
+  schema?: unknown,
+  /** Reading a photo of a form takes longer than a short sentence. */
+  timing: { perModelMs: number; budgetMs: number } = { perModelMs: GEMINI_MODEL_TIMEOUT_MS, budgetMs: GEMINI_BUDGET_MS },
+): Promise<string | null> {
   const started = Date.now();
   for (const model of typeof models === "string" ? [models] : models) {
-    const left = GEMINI_BUDGET_MS - (Date.now() - started);
+    const left = timing.budgetMs - (Date.now() - started);
     if (left < 1_000) break;
-    const res = await geminiOnce(key, model, parts, schema, Math.min(GEMINI_MODEL_TIMEOUT_MS, left));
+    const res = await geminiOnce(key, model, parts, schema, Math.min(timing.perModelMs, left));
     if (res === "busy") continue;
     return res;
   }

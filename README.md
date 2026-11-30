@@ -9,9 +9,11 @@ Haq writes one of two things, the person's choice:
 
 Each is written in the office's language with an English copy, and read back in the person's own language before they sign.
 
-**Voice mode.** After the first tap, the person only talks: Haq asks each question aloud, listens by itself, and moves on. Mixed speech works ("என் pension இன்னும் வரவில்லை", "mera pension band ho gaya"). Tap choices and typing are there as backup. For judges, open http://localhost:3000/?testing=1 to see the testing aids (demo people, demo clock, typing).
+**Voice mode.** After the first tap, the person only talks: Haq asks each question aloud, listens by itself, and moves on. Mixed speech works ("என் pension இன்னும் வரவில்லை", "mera pension band ho gaya"). Tap choices and typing are there as backup. For judges, open http://localhost:3000/?testing=1 to see the testing aids (demo people, demo clock, typing). Haq greets the person in the language it detected ("வணக்கம்!"), and they can switch language on any turn.
 
-It is free. Everything stays on the phone (IndexedDB). It works with no keys at all. Every printout says: *"Prepared with Haq. This is a draft to check and sign, not legal advice."*
+**Read any form (camera).** Tap the camera button and photograph any paper form (a scholarship, pension or ration-card form, a bank form). Haq says what the form is for and which documents it asks for, then goes box by box: it says each box's label and what it asks for, the person says what to write (questions are answered on the way), and at the end Haq shows, and can print, what to write in every box, spelled in the form's own letters. Signature and photo boxes are left to the person. This needs a Gemini key; without one the camera says "key not set".
+
+It is free. Everything stays on the phone (IndexedDB), except a form photo, which is sent to Gemini to be read and is not kept. It works with no keys at all. Every printout says: *"Prepared with Haq. This is a draft to check and sign, not legal advice."*
 
 ## Start it (one command)
 
@@ -57,9 +59,10 @@ Each layer uses the first service that has a key, and falls back to the next if 
 
 | Layer | Order (only services with a key) | Without any key |
 | --- | --- | --- |
-| Listening | Wispr Flow → Gemini → Sarvam (`STT_ORDER` changes it) | The browser's speech recognition |
+| Listening | Wispr Flow → Sarvam → Gemini (`STT_ORDER` changes it) | The browser's speech recognition |
 | Speaking | ElevenLabs → Sarvam Bulbul | The device's own voices |
 | Understanding an unclear answer (one field) | Anthropic → Gemini → OpenAI | Keyword rules only |
+| Side questions ("what is RTI?") and reading forms with the camera | Gemini | Haq asks its question again; the camera says "key not set" |
 
 One free Gemini key gives listening with language detection from the audio. A Sarvam key gives Indian-language listening and a natural Indian voice in one.
 
@@ -136,6 +139,7 @@ All non-English text was machine-written by an AI model. Nothing has been review
 - Wispr Flow was not tested with a real key; its docs say it is not taking new API partners. The language-model routes were tested only against mocked responses.
 - Speech recognition quality for Indian languages depends on the browser and device.
 - Cases live only on this device. Clearing browser data deletes them.
+- **Reading forms.** Gemini's explanation of a form and its spelling of names in the form's letters are machine-made and not checked by a person; the done screen tells the person to check with the office before signing. One photo is one page: a long form is read a page at a time. Handwriting and blurred or dark photos may not be read. If the person switches language while filling, the form is read again in the new language and the answers are kept when the boxes match. Tested with real Gemini on a printed sample form, not on photos of real forms.
 
 ## Next
 

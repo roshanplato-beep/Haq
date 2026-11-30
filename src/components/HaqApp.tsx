@@ -5,6 +5,8 @@ import Home from "@/components/Home";
 import Interview from "@/components/Interview";
 import TestingPanel from "@/components/TestingPanel";
 import CaseList from "@/components/CaseList";
+import FormHelper from "@/components/FormHelper";
+import { deviceSpeakingLang } from "@/lib/speech/browser";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
 import { detectSpeakingLang } from "@/lib/detectLang";
 import { fill } from "@/lib/fill";
@@ -41,6 +43,8 @@ export default function HaqApp() {
   const [providers, setProviders] = useState<ProviderRow[] | null>(null);
   const [llmAvailable, setLlmAvailable] = useState(false);
   const [brainAvailable, setBrainAvailable] = useState(false);
+  /** The camera's form reader is open, in this language. */
+  const [formLang, setFormLang] = useState<Lang | null>(null);
   const today = todayWithOffset(offsetDays);
 
   const refreshCases = useCallback(async () => setCases(await listCases()), []);
@@ -90,7 +94,8 @@ export default function HaqApp() {
     await saveCase(rec);
     await setSetting(CURRENT_CASE_KEY, rec.id);
     setDemo(person);
-    setIntro(fill(tpl(lang).ui.speakingIn, { language: tpl(lang).languageNames[lang] }));
+    // Greet in the detected language first: "வணக்கம்! I will talk with you in Tamil."
+    setIntro(`${tpl(lang).ui.hello} ${fill(tpl(lang).ui.speakingIn, { language: tpl(lang).languageNames[lang] })}`);
     if (person) setTextMode(true);
     setRecord(rec);
   };
@@ -164,8 +169,18 @@ export default function HaqApp() {
           {tpl(record?.lang ?? "en").ui.freeHelp}
         </span>
       </header>
-      {record ? (
+      {formLang ? (
+        <FormHelper
+          lang={formLang}
+          speech={api}
+          status={status}
+          handsFree={!textMode && status.micState !== "blocked" && status.micState !== "unsupported"}
+          brainAvailable={brainAvailable}
+          onClose={() => setFormLang(null)}
+        />
+      ) : record ? (
         <Interview
+          onReadForm={setFormLang}
           key={record.id}
           interview={record.interview}
           onChange={updateInterview}
@@ -190,7 +205,14 @@ export default function HaqApp() {
         />
       ) : (
         <>
-          <Home speech={api} status={status} textMode={textMode} onStart={(l, story) => void startCase(l, null, story)} />
+          <Home
+            speech={api}
+            status={status}
+            textMode={textMode}
+            onStart={(l, story) => void startCase(l, null, story)}
+            // Before anyone has spoken, the language of the last case, else the phone's language.
+            onReadForm={() => setFormLang(cases[0]?.lang ?? deviceSpeakingLang())}
+          />
           <CaseList
             cases={cases}
             today={today}
@@ -201,7 +223,7 @@ export default function HaqApp() {
           />
         </>
       )}
-      {!record && (
+      {!record && !formLang && (
       <TestingPanel
         textMode={textMode}
         onTextMode={setTextMode}
