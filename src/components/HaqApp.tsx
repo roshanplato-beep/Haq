@@ -5,6 +5,8 @@ import Home from "@/components/Home";
 import Interview from "@/components/Interview";
 import TestingPanel from "@/components/TestingPanel";
 import CaseList from "@/components/CaseList";
+import { Button } from "@/components/ui";
+import { useCaseReminder } from "@/lib/useCaseReminder";
 import FormHelper from "@/components/FormHelper";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
 import { detectSpeakingLang } from "@/lib/detectLang";
@@ -57,6 +59,11 @@ export default function HaqApp() {
   const handsFree = !textMode && status.micState !== "blocked" && status.micState !== "unsupported";
 
   const refreshCases = useCallback(async () => setCases(await listCases()), []);
+  /** "My cases" is its own screen, opened from a button on the home screen. */
+  const [showCases, setShowCases] = useState(false);
+  const savedCases = cases.filter((c) => c.status !== "interview").length;
+  const onHome = !record && !formLang && !advice && !showCases;
+  const reminderDue = useCaseReminder(cases, today, uiLang ?? "en", api, onHome);
 
   // Once the language is known, the whole page is in it (screen readers and fonts follow).
   useEffect(() => {
@@ -172,6 +179,8 @@ export default function HaqApp() {
     setDemo(null);
     await removeSetting(CURRENT_CASE_KEY);
     await refreshCases();
+    // Show the reply-by date right away.
+    setShowCases(true);
   };
 
   const changeOffset = async (days: number) => {
@@ -255,6 +264,20 @@ export default function HaqApp() {
           intro={intro}
           onIntroShown={() => setIntro(null)}
         />
+      ) : showCases ? (
+        <CaseList
+          uiLang={uiLang ?? "en"}
+          cases={cases}
+          today={today}
+          speech={api}
+          openId={openCaseId}
+          onOpen={setOpenCaseId}
+          onChanged={() => void refreshCases()}
+          onBack={() => {
+            setOpenCaseId(null);
+            setShowCases(false);
+          }}
+        />
       ) : (
         <>
           <Home
@@ -266,15 +289,13 @@ export default function HaqApp() {
             onReadForm={() => setFormLang(uiLang ?? "en")}
             uiLang={uiLang}
           />
-          <CaseList
-            uiLang={uiLang ?? "en"}
-            cases={cases}
-            today={today}
-            speech={api}
-            openId={openCaseId}
-            onOpen={setOpenCaseId}
-            onChanged={() => void refreshCases()}
-          />
+          {savedCases > 0 && (
+            // The list itself is on its own screen; a dot shows that a reply is due or late.
+            <Button tone="quiet" className="self-center rounded-full!" onClick={() => setShowCases(true)} data-testid="my-cases">
+              {tpl(uiLang ?? "en").ui.myCases} ({savedCases})
+              {reminderDue && <span className="size-3 rounded-full bg-accent" data-testid="my-cases-due" aria-label="!" />}
+            </Button>
+          )}
         </>
       )}
       {!record && !formLang && !advice && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
 import ProofForm from "@/components/ProofForm";
 import AppealView from "@/components/AppealView";
@@ -40,6 +40,7 @@ export default function CaseList({
   onOpen,
   onChanged,
   uiLang,
+  onBack,
 }: {
   cases: CaseRecord[];
   today: IsoDate;
@@ -49,25 +50,15 @@ export default function CaseList({
   onChanged: () => void;
   /** The app's language: English until the person's language is detected. */
   uiLang: Lang;
+  /** Back to the home screen. */
+  onBack: () => void;
 }) {
   const lang = uiLang;
   const alerts = useMemo(
     () => cases.filter((c) => c.status !== "interview").map((c) => ({ c, alert: alertFor(c, today) })),
     [cases, today],
   );
-  const spokenKey = useRef("");
-
-  // On opening the app (and when the demo clock moves), say the most urgent reminder aloud.
-  useEffect(() => {
-    const first = alerts.find((a) => a.alert.kind !== "none");
-    if (!first) return;
-    const text = alertText(first.c, first.alert, lang);
-    const key = `${first.c.id}:${first.alert.kind}:${today}:${lang}`;
-    if (text && spokenKey.current !== key) {
-      spokenKey.current = key;
-      void speech.speak(text, lang, 1);
-    }
-  }, [alerts, lang, speech, today]);
+  // The most urgent reminder is spoken on the home screen (useCaseReminder), where the list is hidden.
 
   const update = async (c: CaseRecord, patch: Partial<CaseRecord>) => {
     await saveCase({ ...c, ...patch });
@@ -92,10 +83,14 @@ export default function CaseList({
     );
   }
 
-  if (alerts.length === 0) return null;
   return (
     <section className="flex flex-col gap-3" data-testid="case-list" lang={lang}>
-      <h2 className="pt-8 font-serif text-[2rem] font-medium">{tpl(lang).ui.myCases}</h2>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <h2 className="font-serif text-[2rem] font-medium">{tpl(lang).ui.myCases}</h2>
+        <Button tone="quiet" onClick={onBack} data-testid="cases-back">
+          <Icon name="back" /> {tpl(lang).ui.back}
+        </Button>
+      </div>
       {alerts.map(({ c, alert }) => {
         const t = tpl(lang);
         const d = c.interview.details;

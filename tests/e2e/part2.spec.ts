@@ -30,8 +30,11 @@ test("Part 2: proof, reply-by date, day-25 reminder, calendar file, appeal with 
   await expect(page.getByTestId("reply-by")).toBeVisible();
   await expect(page.getByTestId("case-alert")).toHaveCount(0);
 
-  // The photo survives a reload.
+  // The photo survives a reload. The home screen shows only a "My cases" button, not the list.
   await page.reload();
+  await expect(page.getByTestId("case-list")).toHaveCount(0);
+  await expect(page.getByTestId("my-cases-due")).toHaveCount(0);
+  await page.getByTestId("my-cases").click();
   await expect(card.getByTestId("photo-saved")).toBeVisible();
 
   // Day 25: the reply is due in 5 days; offer a calendar file.
@@ -39,6 +42,14 @@ test("Part 2: proof, reply-by date, day-25 reminder, calendar file, appeal with 
   const alert = page.getByTestId("case-alert");
   await expect(alert).toHaveAttribute("data-kind", "dueSoon");
   await expect(alert).toContainText("5");
+  // Back on the home screen the button shows that a reply is due.
+  await page.getByTestId("cases-back").click();
+  await expect(page.getByTestId("my-cases-due")).toBeVisible();
+  await page.getByTestId("my-cases").click();
+  // Back on the home screen the button shows that a reply is due.
+  await page.getByTestId("cases-back").click();
+  await expect(page.getByTestId("my-cases-due")).toBeVisible();
+  await page.getByTestId("my-cases").click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("add-calendar").click()]);
   expect(download.suggestedFilename()).toBe("haq-rti-reply-due.ics");
   const ics = await readFile(await download.path(), "utf8");

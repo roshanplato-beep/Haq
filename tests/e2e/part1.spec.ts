@@ -102,6 +102,8 @@ test("demo person 1: Tamil widow, no application number, Tamil + English RTI app
   await page.getByTestId("print").click();
   expect(await printCalls(page)).toBe(1);
   await page.getByTestId("home").click();
+  await expect(page.getByTestId("case-list")).toHaveCount(0);
+  await page.getByTestId("my-cases").click();
   await expect(page.getByTestId("case-card")).toHaveCount(1);
   await expect(page.getByTestId("case-card")).toContainText("லட்சுமி");
   await noHorizontalScroll(page);

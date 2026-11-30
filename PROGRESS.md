@@ -83,3 +83,7 @@
 - English first screen (only "Tap to talk" in four languages); after detection everything, including home, case list and header, is in that language.
 - Advisor shows only the newest exchange; facts from another scheme are dropped with their numbers and sources.
 - Verified: 569 unit tests, 25 end-to-end tests.
+
+## Phase 15: My cases behind a button (done)
+- Home shows a "My cases" button with a due dot; the list has its own screen; the reminder is still spoken on home.
+- Verified: 569 unit tests, 25 end-to-end tests.
