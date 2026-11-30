@@ -6,6 +6,7 @@ import { buildLetter, buildRti } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi } from "@/lib/speechApi";
+import { useListenForYes } from "@/lib/useListenForYes";
 import type { CaseDetails, Lang } from "@/lib/types";
 
 /** Lines of underscores are for writing on paper; do not read them out. */
@@ -19,6 +20,7 @@ export default function Readback({
   rate,
   speech,
   autoFinish,
+  handsFree,
   onDone,
   onBack,
 }: {
@@ -27,6 +29,7 @@ export default function Readback({
   rate: number;
   speech: SpeechApi;
   autoFinish: boolean;
+  handsFree: boolean;
   onDone: () => void;
   onBack: () => void;
 }) {
@@ -69,6 +72,8 @@ export default function Readback({
       speech.cancel();
     };
   }, [readAll, round, speech]);
+
+  useListenForYes({ enabled: handsFree && !autoFinish, ready: finished, lang, speech, onYes: onDone });
 
   useEffect(() => {
     if (finished && autoFinish) {

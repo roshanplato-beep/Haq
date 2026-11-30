@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, CategoryPicture, Icon, Notice, VoiceOrb } from "@/components/ui";
+import { Button, CategoryPicture, Icon, VoiceCircle, type IconName } from "@/components/ui";
 import Readback from "@/components/Readback";
 import PrintView, { type ProofHandlers } from "@/components/PrintView";
 import { handleInput, promptText, FREE_TEXT_STEPS, STEP_LLM_FIELD, type Input, type InterviewState } from "@/lib/interview/engine";
@@ -30,6 +30,8 @@ interface Props {
 }
 
 const DEMO_DELAY_MS = 700;
+/** Listen again this many times after silence before waiting for a tap on the circle. */
+const MAX_SILENT_RETRIES = 1;
 
 export default function Interview(props: Props) {
   const { interview: st, onChange, onExit, speech, status, today, textMode, demo, llmAvailable } = props;
@@ -40,35 +42,38 @@ export default function Interview(props: Props) {
   const [heard, setHeard] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [waitingForTap, setWaitingForTap] = useState(false);
   const stRef = useRef(st);
   stRef.current = st;
+
+  /**
+   * Voice mode: after every question Haq listens by itself, so the person only talks.
+   * Typing (testing aid), the demo people and a blocked microphone switch it off; the tap
+   * choices and the keyboard are the backup.
+   */
+  const micOff = micProblem || status.micState === "blocked" || status.micState === "unsupported";
+  const handsFree = !textMode && !demo && !micOff;
+  const handsFreeRef = useRef(handsFree);
+  handsFreeRef.current = handsFree;
+  const [choicesOpen, setChoicesOpen] = useState(false);
+  const showChoices = choicesOpen || !handsFree;
+  const showTextBox = textMode || micOff;
 
   const prompt = promptText(st);
   const speaksItself = st.step === "readback" || st.step === "print";
 
   const introRef = useRef(props.intro);
   const [introShown] = useState(props.intro);
-  const onIntroShown = props.onIntroShown;
-
-  // Speak every new question (and again on "repeat" / "slower").
-  useEffect(() => {
-    if (speaksItself) return;
-    let live = true;
-    const first = introRef.current;
-    introRef.current = null;
-    if (first) onIntroShown();
-    void speech.speak(first ? `${first} ${prompt}` : prompt, st.lang, st.rate).then((r) => {
-      if (live && !r.spoken && r.reason === "no-voice") setNoVoice(true);
-    });
-    return () => {
-      live = false;
-    };
-  }, [prompt, repeatTick, st.lang, st.rate, speaksItself, speech, onIntroShown]);
+  // Callbacks from the parent change on every render; read them through refs so the "ask, then
+  // listen" effect runs only when the question itself changes.
+  const onIntroShownRef = useRef(props.onIntroShown);
+  onIntroShownRef.current = props.onIntroShown;
 
   const submit = useCallback(
     async (input: Input) => {
       const current = stRef.current;
       speech.cancel();
+      setWaitingForTap(false);
       if (input.kind === "text") setHeard(input.text);
       let out = handleInput(current, input, today);
       const llmField = STEP_LLM_FIELD[current.step];
@@ -89,6 +94,48 @@ export default function Interview(props: Props) {
     [llmAvailable, onChange, onExit, speech, today],
   );
 
+  /** Listen for one answer. A result that arrives after the question changed is ignored. */
+  const listenOnce = useCallback(
+    async (attempt: number): Promise<void> => {
+      const asked = stRef.current;
+      setWaitingForTap(false);
+      const r = await speech.listen(asked.lang);
+      if (stRef.current !== asked) return;
+      if (r.ok && r.text.trim()) {
+        await submit({ kind: "text", text: r.text });
+      } else if (r.reason === "blocked" || r.reason === "unsupported") {
+        setMicProblem(true);
+      } else if (r.reason === "aborted") {
+        setWaitingForTap(true);
+      } else if (attempt < MAX_SILENT_RETRIES && handsFreeRef.current) {
+        await listenOnce(attempt + 1);
+      } else {
+        setWaitingForTap(true);
+      }
+    },
+    [speech, submit],
+  );
+
+  const listenOnceRef = useRef(listenOnce);
+  listenOnceRef.current = listenOnce;
+
+  // Ask every new question aloud (and again on "repeat" / "slower"), then listen by itself.
+  useEffect(() => {
+    if (speaksItself) return;
+    let live = true;
+    const first = introRef.current;
+    introRef.current = null;
+    if (first) onIntroShownRef.current();
+    void speech.speak(first ? `${first} ${prompt}` : prompt, st.lang, st.rate).then((r) => {
+      if (!live) return;
+      if (!r.spoken && r.reason === "no-voice") setNoVoice(true);
+      if (r.reason !== "interrupted" && handsFreeRef.current) void listenOnceRef.current(0);
+    });
+    return () => {
+      live = false;
+    };
+  }, [prompt, repeatTick, st.lang, st.rate, speaksItself, speech]);
+
   // Demo people answer by typing into the same pipeline.
   useEffect(() => {
     if (!demo) return;
@@ -98,17 +145,18 @@ export default function Interview(props: Props) {
     return () => clearTimeout(timer);
   }, [demo, st.step, st.notice, submit]);
 
-  const talk = async () => {
-    const r = await speech.listen(st.lang);
-    if (r.ok && r.text.trim()) {
-      await submit({ kind: "text", text: r.text });
-    } else if (r.reason === "blocked" || r.reason === "unsupported") {
-      setMicProblem(true);
+  /** The circle: tap to talk, tap while Haq speaks to interrupt and answer, tap while listening to stop. */
+  const onCircle = () => {
+    if (status.state === "listening") {
+      speech.cancel();
+      setWaitingForTap(true);
+      return;
     }
+    speech.cancel();
+    void listenOnce(MAX_SILENT_RETRIES);
   };
 
   const choose = (value: string) => void submit({ kind: "choice", value });
-  const showTextBox = textMode || micProblem || status.micState === "blocked" || status.micState === "unsupported";
 
   if (st.step === "readback") {
     return (
@@ -118,6 +166,7 @@ export default function Interview(props: Props) {
         rate={st.rate}
         speech={speech}
         autoFinish={demo !== null}
+        handsFree={handsFree}
         onDone={() => choose("done")}
         onBack={() => choose("cmd:back")}
       />
@@ -125,20 +174,41 @@ export default function Interview(props: Props) {
   }
 
   if (st.step === "print") {
-    return <PrintView details={st.details} personLang={st.lang} onPrinted={props.onPrinted} onHome={onExit} proof={props.proof} />;
+    return (
+      <PrintView
+        details={st.details}
+        personLang={st.lang}
+        onPrinted={props.onPrinted}
+        onHome={onExit}
+        proof={props.proof}
+        speech={speech}
+        handsFree={handsFree}
+      />
+    );
   }
 
+  const stateLabel =
+    status.state === "listening" ? t.ui.listening : status.state === "speaking" ? t.ui.speaking : t.ui.tapToTalk;
+
   return (
-    <section className="flex flex-col gap-5" aria-live="polite">
-      {introShown && (
-        <p className="self-start rounded-full bg-lilac px-4 py-1 text-base font-semibold" lang={st.lang} data-testid="speaking-in">
+    <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center gap-4 text-center" aria-live="polite">
+      {introShown && st.history.length <= 1 && (
+        <p className="rounded-full bg-lilac px-4 py-1 text-base font-semibold" lang={st.lang} data-testid="speaking-in">
           {introShown}
         </p>
       )}
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
+        <VoiceCircle state={busy ? "idle" : status.state} label={stateLabel} onClick={onCircle} testId="talk" />
+        <p className="min-h-7 text-lg font-semibold text-muted" lang={st.lang} data-testid="voice-state">
+          {waitingForTap && status.state === "idle" ? t.ui.tapToTalk : stateLabel}
+        </p>
+      </div>
+
       <h1
         lang={st.lang}
-        className={`pt-2 font-serif font-medium tracking-[-0.01em] ${
-          prompt.length > 90 ? "text-[1.45rem] leading-[1.3]" : "text-[1.9rem] leading-[1.15]"
+        className={`max-w-[26rem] font-serif font-medium tracking-[-0.01em] ${
+          prompt.length > 90 ? "text-[1.35rem] leading-[1.35]" : "text-[1.75rem] leading-[1.2]"
         }`}
         data-testid="prompt"
         data-step={st.step}
@@ -147,37 +217,32 @@ export default function Interview(props: Props) {
       </h1>
 
       {heard && (
-        <p className="self-end rounded-3xl rounded-br-md bg-sunk px-4 py-2 text-lg" data-testid="heard" lang={st.lang}>
+        <p className="max-w-[26rem] text-lg italic text-muted" data-testid="heard" lang={st.lang}>
           {heard}
         </p>
       )}
+      {(noVoice || micOff) && (
+        <p className="max-w-[26rem] text-base text-muted" role="status" lang={st.lang}>
+          {micOff ? t.ui.micBlocked : <span data-testid="no-voice">{t.ui.noVoice}</span>}
+        </p>
+      )}
 
-      <VoiceOrb
-        state={status.state}
-        label={status.state === "listening" ? t.ui.listening : status.state === "speaking" ? t.ui.speaking : t.ui.tapToTalk}
-        onClick={() => void talk()}
-        disabled={status.state === "listening" || busy}
-        testId="talk"
-      />
-      {(noVoice || micProblem || status.micState === "blocked") && (
-        <div className="-mt-2 flex flex-col gap-1 text-center text-base text-muted" role="status" lang={st.lang}>
-          {noVoice && <p data-testid="no-voice">{t.ui.noVoice}</p>}
-          {(micProblem || status.micState === "blocked") && <p>{t.ui.micBlocked}</p>}
+      {showChoices && (
+        <div className="w-full text-left">
+          <Choices step={st.step} interview={st} today={today} onChoose={choose} />
         </div>
       )}
 
-      <Choices step={st.step} interview={st} today={today} onChoose={choose} />
-
       {showTextBox && (
         <form
-          className="flex flex-col gap-3 rounded-3xl bg-surface p-4"
+          className="flex w-full flex-col gap-3 rounded-3xl bg-surface p-4 text-left"
           onSubmit={(e) => {
             e.preventDefault();
             if (draft.trim()) void submit({ kind: "text", text: draft });
           }}
         >
           <label className="text-base font-bold text-muted" htmlFor="answer">
-            {textMode ? "Testing aid: type instead of speaking" : t.ui.typeHere}
+            {textMode ? t.ui.typeInstead : t.ui.typeHere}
           </label>
           <textarea
             id="answer"
@@ -199,27 +264,57 @@ export default function Interview(props: Props) {
         </form>
       )}
 
-      {!textMode && (
-        <Button tone="quiet" className="self-center text-base" onClick={() => props.onTextMode(true)} data-testid="try-without-mic">
-          <Icon name="keyboard" /> Try without a microphone (testing aid)
-        </Button>
-      )}
-
-      <nav className="flex flex-wrap justify-center gap-2 pt-2" aria-label="Commands">
-        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:repeat")} data-testid="cmd-repeat">
-          <Icon name="repeat" size={18} /> {t.ui.repeat}
-        </Button>
-        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:slower")} data-testid="cmd-slower">
-          <Icon name="slower" size={18} /> {t.ui.slower}
-        </Button>
-        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:back")} data-testid="cmd-back">
-          <Icon name="back" size={18} /> {t.ui.back}
-        </Button>
-        <Button tone="quiet" className="text-base text-danger" onClick={() => choose("cmd:restart")} data-testid="cmd-restart">
-          <Icon name="restart" size={18} /> {t.ui.restart}
-        </Button>
+      <nav className="mt-auto flex flex-wrap justify-center gap-3 pt-2" aria-label="Backup controls" lang={st.lang}>
+        {!textMode && (
+          <RoundButton label={t.ui.typeInstead} icon="keyboard" testId="try-without-mic" onClick={() => props.onTextMode(true)} />
+        )}
+        {handsFree && (
+          <RoundButton
+            label={t.ui.askCategory}
+            icon="grid"
+            testId="show-choices"
+            pressed={choicesOpen}
+            onClick={() => setChoicesOpen((o) => !o)}
+          />
+        )}
+        <RoundButton label={t.ui.repeat} icon="repeat" testId="cmd-repeat" onClick={() => choose("cmd:repeat")} />
+        <RoundButton label={t.ui.slower} icon="slower" testId="cmd-slower" onClick={() => choose("cmd:slower")} />
+        <RoundButton label={t.ui.back} icon="back" testId="cmd-back" onClick={() => choose("cmd:back")} />
+        <RoundButton label={t.ui.restart} icon="close" testId="cmd-restart" danger onClick={() => choose("cmd:restart")} />
       </nav>
     </section>
+  );
+}
+
+function RoundButton({
+  label,
+  icon,
+  testId,
+  onClick,
+  danger,
+  pressed,
+}: {
+  label: string;
+  icon: IconName;
+  testId: string;
+  onClick: () => void;
+  danger?: boolean;
+  pressed?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      data-testid={testId}
+      className={`press grid size-14 place-items-center rounded-full ${pressed ? "bg-ink text-white" : "bg-sunk hover:bg-[#e0dfc8]"} ${
+        danger ? "text-danger" : pressed ? "" : "text-ink"
+      }`}
+    >
+      <Icon name={icon} />
+    </button>
   );
 }
 

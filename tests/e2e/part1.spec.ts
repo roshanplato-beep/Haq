@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
 
 /** Tell the problem on the first screen (typed through the testing aid instead of spoken). */
 async function tellProblem(page: Page, story: string): Promise<void> {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await page.getByTestId("toggle-text-mode").click();
   await page.getByTestId("home-answer").fill(story);
   await page.getByTestId("home-send").click();
 }
 
 test("the app starts with no environment variables and opens on one big voice button", async ({ page, request }) => {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await expect(page.getByTestId("talk-home")).toBeVisible();
   await expect(page.getByTestId("privacy")).toHaveText("Your information stays on this phone. Haq is free.");
   const prompts = page.getByTestId("speak-prompts");
@@ -40,7 +40,7 @@ test("the app starts with no environment variables and opens on one big voice bu
 });
 
 test("touch targets are at least 48 px and body text at least 18 px", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   const small = await page.evaluate(() =>
     [...document.querySelectorAll("button")]
       .filter((b) => b.offsetParent !== null)
@@ -76,7 +76,7 @@ test.describe("the language is detected from the first thing said", () => {
 });
 
 test("demo person 1: Tamil widow, no application number, Tamil + English RTI application", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await page.getByTestId("demo-1").click();
   await expectStep(page, "readback");
   const readback = page.getByTestId("readback-doc");
@@ -104,7 +104,7 @@ test("demo person 1: Tamil widow, no application number, Tamil + English RTI app
 });
 
 test("demo person 2: Hindi worker in Chennai; Tamil + English RTI application, read back in Hindi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await page.getByTestId("demo-2").click();
   await expectStep(page, "readback");
   await expect(page.getByTestId("readback-doc")).toHaveAttribute("data-lang", "hi");
@@ -118,7 +118,7 @@ test("demo person 2: Hindi worker in Chennai; Tamil + English RTI application, r
 });
 
 test("demo person 3: Telugu mother; letter to the officer in Telugu + English", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await page.getByTestId("demo-3").click();
   await expectStep(page, "readback");
   await expect(page.getByTestId("readback-doc")).toHaveAttribute("data-lang", "te");

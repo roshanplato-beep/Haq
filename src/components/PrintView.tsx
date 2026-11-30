@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
 import ProofForm from "@/components/ProofForm";
 import { buildInstructions, buildLetter, buildLetterInstructions, buildRti, type BuiltDoc } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
+import type { SpeechApi } from "@/lib/speechApi";
+import { useListenForYes } from "@/lib/useListenForYes";
 import type { CaseDetails, IsoDate, Lang } from "@/lib/types";
 
 export interface ProofHandlers {
@@ -46,29 +48,52 @@ export default function PrintView({
   onPrinted,
   onHome,
   proof,
+  speech,
+  handsFree,
 }: {
   details: CaseDetails;
   personLang: Lang;
   onPrinted: () => void;
   onHome: () => void;
   proof: ProofHandlers;
+  speech: SpeechApi;
+  handsFree: boolean;
 }) {
   const t = tpl(personLang);
   const [printed, setPrinted] = useState(false);
+  const [announced, setAnnounced] = useState(false);
+  const doPrint = useCallback(() => {
+    window.print();
+    setPrinted(true);
+    onPrinted();
+  }, [onPrinted]);
+
+  // Voice mode: say the papers are ready; "yes" prints them.
+  useEffect(() => {
+    let live = true;
+    void speech.speak(t.ui.printReady, personLang).then(() => {
+      if (live) setAnnounced(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [speech, personLang, t.ui.printReady]);
+  useListenForYes({ enabled: handsFree && !printed, ready: announced, lang: personLang, speech, onYes: doPrint });
   const docs = useMemo(() => {
     const isLetter = details.purpose === "letter";
     const build = isLetter ? buildLetter : buildRti;
-    const kind = isLetter ? "Letter to the officer" : "RTI application";
+    const pt = tpl(personLang);
+    const kind = isLetter ? pt.ui.docLetter : pt.ui.docApplication;
     const officeLang = details.state ? officeLanguage(details.state) : "en";
     const list: { doc: BuiltDoc; testId: string; title: string }[] = [];
     if (officeLang !== "en") {
-      list.push({ doc: build(details, officeLang), testId: "doc-office", title: `${kind} (${tpl("en").languageNames[officeLang]})` });
+      list.push({ doc: build(details, officeLang), testId: "doc-office", title: `${kind} · ${pt.languageNames[officeLang]}` });
     }
-    list.push({ doc: build(details, "en"), testId: "doc-english", title: `${kind} (English copy)` });
+    list.push({ doc: build(details, "en"), testId: "doc-english", title: `${kind} · ${pt.ui.englishCopy}` });
     list.push({
       doc: isLetter ? buildLetterInstructions(details, personLang) : buildInstructions(details, personLang),
       testId: "doc-instructions",
-      title: `Instructions (${tpl("en").languageNames[personLang]})`,
+      title: isLetter ? pt.letterInstructions.heading : pt.instructions.heading,
     });
     return list;
   }, [details, personLang]);
@@ -83,11 +108,7 @@ export default function PrintView({
           tone="primary"
           className="min-h-20 text-2xl"
           data-testid="print"
-          onClick={() => {
-            window.print();
-            setPrinted(true);
-            onPrinted();
-          }}
+          onClick={doPrint}
         >
           <Icon name="print" /> {t.ui.print}
         </Button>

@@ -46,7 +46,8 @@ export type IconName =
   | "calendar"
   | "play"
   | "check"
-  | "close";
+  | "close"
+  | "grid";
 
 const PATHS: Record<IconName, ReactNode> = {
   mic: (
@@ -99,6 +100,14 @@ const PATHS: Record<IconName, ReactNode> = {
   play: <path d="M8 5v14l11-7z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  grid: (
+    <>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
@@ -168,6 +177,57 @@ export function VoiceOrb({
               key={i}
               className={`wave-bar block w-[3px] rounded-full ${bar} ${state === "idle" ? "opacity-45" : ""}`}
               style={{ height: `${Math.round(h * 28)}px`, animationDelay: `${i * 0.09}s` }}
+            />
+          ))}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The centre of voice mode: one large circle that shows whose turn it is. It breathes in coral
+ * while Haq listens, pulses in ink while Haq speaks, and rests when it waits for a tap.
+ */
+export function VoiceCircle({
+  state,
+  label,
+  onClick,
+  testId,
+  size = 184,
+}: {
+  state: OrbState;
+  label: string;
+  onClick: () => void;
+  testId?: string;
+  size?: number;
+}) {
+  const ring = state === "listening" ? "bg-accent" : "bg-ink";
+  return (
+    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
+      {state !== "idle" && (
+        <>
+          <span aria-hidden="true" className={`orb-ring absolute inset-0 rounded-full opacity-40 ${ring}`} />
+          <span aria-hidden="true" className={`orb-ring orb-ring-late absolute inset-0 rounded-full opacity-40 ${ring}`} />
+        </>
+      )}
+      <button
+        type="button"
+        onClick={onClick}
+        data-testid={testId}
+        data-state={state}
+        aria-label={label}
+        className={`press relative grid place-items-center rounded-full text-white ${
+          state === "listening" ? "orb-breathe bg-accent" : state === "speaking" ? "orb-breathe bg-ink" : "bg-ink hover:bg-black"
+        }`}
+        style={{ width: size, height: size }}
+      >
+        <span aria-hidden="true" className={`flex h-12 items-center gap-[5px] ${state === "listening" ? "wave-live" : state === "speaking" ? "wave-slow" : ""}`}>
+          {[0.45, 0.8, 1, 0.7, 0.9, 0.55].map((h, i) => (
+            <span
+              key={i}
+              className={`wave-bar block w-[5px] rounded-full bg-white ${state === "idle" ? "opacity-70" : ""}`}
+              style={{ height: `${Math.round(h * 48)}px`, animationDelay: `${i * 0.11}s` }}
             />
           ))}
         </span>

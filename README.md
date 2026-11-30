@@ -9,6 +9,8 @@ Haq writes one of two things, the person's choice:
 
 Each is written in the office's language with an English copy, and read back in the person's own language before they sign.
 
+**Voice mode.** After the first tap, the person only talks: Haq asks each question aloud, listens by itself, and moves on. Mixed speech works ("என் pension இன்னும் வரவில்லை", "mera pension band ho gaya"). Tap choices and typing are there as backup. For judges, open http://localhost:3000/?testing=1 to see the testing aids (demo people, demo clock, typing).
+
 It is free. Everything stays on the phone (IndexedDB). It works with no keys at all. Every printout says: *"Prepared with Haq. This is a draft to check and sign, not legal advice."*
 
 ## Start it (one command)
@@ -29,7 +31,7 @@ npm start
 
 ## 60-second judges' demo
 
-All of these controls are in the dashed **Testing aids** box at the bottom of every screen.
+Open http://localhost:3000/?testing=1 so the **Testing aids** box at the bottom of the first screen is open.
 
 1. **0–10 s.** Open http://localhost:3000. The first screen is one big voice button, with "Tap the button and tell me your problem" in Tamil, Hindi, Telugu and English. There is no language picker.
 2. **10–25 s.** Tap **Demo person 1** (a Tamil-speaking widow in Tamil Nadu whose pension stopped). Watch it answer each question in Tamil, one at a time. The application number is "தெரியாது" (I don't know). It confirms the details in one sentence, reads the whole application aloud in Tamil, and opens the print page: the Tamil application, the English copy ("…on or around March 2025, for widow pension") and the Tamil instruction sheet.

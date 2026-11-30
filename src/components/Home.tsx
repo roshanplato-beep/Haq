@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Icon, Notice } from "@/components/ui";
+import { Button, Icon, Notice, VoiceCircle } from "@/components/ui";
 import { detectSpeakingLang } from "@/lib/detectLang";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
@@ -55,41 +55,29 @@ export default function Home({
       <h1 className="font-serif text-[2.8rem] font-medium leading-[0.98] tracking-[-0.02em]">
         Tell us your <em className="italic">problem.</em>
       </h1>
+      <p className="text-lg text-muted">Pensions, scholarships, government schemes.</p>
 
-      <button
-        type="button"
-        onClick={() => void talk()}
-        disabled={status.state === "listening"}
-        data-testid="talk-home"
-        data-state={status.state}
-        aria-label="Tap and speak"
-        className={`press relative grid size-44 place-items-center rounded-full text-white disabled:opacity-80 ${
-          status.state === "listening" ? "orb-breathe bg-accent" : "bg-ink hover:bg-black"
-        }`}
-      >
-        {status.state === "listening" && (
-          <>
-            <span aria-hidden="true" className="orb-ring absolute inset-0 rounded-full bg-accent" />
-            <span aria-hidden="true" className="orb-ring orb-ring-late absolute inset-0 rounded-full bg-accent" />
-          </>
-        )}
-        <span className="relative flex flex-col items-center gap-2">
-          <Icon name="mic" size={56} />
-          <span className="text-lg font-semibold">{status.state === "listening" ? "Listening…" : "Tap and speak"}</span>
-        </span>
-      </button>
-
-      <div className="flex flex-col gap-2 text-lg leading-snug" data-testid="speak-prompts">
-        {SPEAKING_LANGS.map((l) => (
-          <p key={l} lang={l} className={l === "en" ? "font-semibold" : "text-muted"}>
-            {tpl(l).ui.speakPrompt}
-          </p>
-        ))}
+      <div className="mt-2">
+        <VoiceCircle
+          size={200}
+          state={status.state}
+          label="Tap and speak"
+          testId="talk-home"
+          onClick={() => {
+            if (status.state === "listening") speech.cancel();
+            else void talk();
+          }}
+        />
       </div>
-      <p className="max-w-[24rem] text-lg leading-snug">
-        RTI applications and letters to officers, for pensions, scholarships and government schemes.
+
+      <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-lg font-semibold" data-testid="speak-prompts">
+        {SPEAKING_LANGS.map((l, i) => (
+          <span key={l} lang={l} className={i > 0 ? "before:mr-3 before:text-muted before:content-['·']" : ""}>
+            {status.state === "listening" ? tpl(l).ui.listening : tpl(l).ui.tapToTalk}
+          </span>
+        ))}
       </p>
-      <p className="max-w-[22rem] text-base text-muted" data-testid="privacy">
+      <p className="text-base text-muted" data-testid="privacy">
         Your information stays on this phone. Haq is free.
       </p>
 

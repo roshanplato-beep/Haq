@@ -134,7 +134,12 @@
     "purposeRti": "RTI application: get information",
     "purposeLetter": "Letter to the officer: get it solved",
     "letterReadbackIntro": "Here is your letter. I will read it to you now.",
-    "letterReadbackDone": "That is the whole letter. Tap Print when you are ready."
+    "letterReadbackDone": "That is the whole letter. Tap Print when you are ready.",
+    "freeHelp": "Free RTI help",
+    "typeInstead": "Type instead of speaking",
+    "docApplication": "RTI application",
+    "docLetter": "Letter to the officer",
+    "englishCopy": "English copy"
   },
   "rti": {
     "heading": "Application for information under Section 6(1) of the Right to Information Act, 2005",

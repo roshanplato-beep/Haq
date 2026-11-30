@@ -50,3 +50,10 @@ Every choice made without asking, so a reviewer can disagree with a specific lin
 37. **Other government schemes.** If the story mentions a scheme ("yojana", "திட்டம்", "పథకం") but none of the listed ones, Haq asks the scheme's name and writes it as said.
 38. **"I will talk with you in Tamil."** is shown and spoken once, before the first question, so the person knows the language was understood.
 39. **A third demo person** (Telugu-speaking mother in Telangana, scholarship, letter) shows the fourth language and the letter.
+
+## Voice mode and mixed speech (requested 2026-11-30)
+40. **Voice mode.** After every question Haq listens by itself; the person only talks. If nothing is heard it listens once more, then waits for a tap on the big circle. Tapping the circle while Haq speaks interrupts it and listens. A result that arrives after the question has changed is ignored, so a late answer can never fill the wrong field.
+41. **Buttons are backup.** Tap choices, the number pad and typing sit behind small round icons at the bottom, and open by themselves when the microphone is blocked or unavailable, when typing is chosen, and for the demo people.
+42. **The read-back and print screens are voice-driven too:** after reading the document Haq listens for "yes" to go on, and on the print screen "yes" opens the print dialog.
+43. **The whole screen follows the detected language:** header, labels, document titles and the page's `lang` attribute. The testing aids are folded away and hidden during an interview; `?testing=1` opens them (judges' link and tests).
+44. **Mixed speech.** A few letters of an Indian script decide the language even with English words mixed in ("என் pension இன்னும் வரவில்லை"). Hindi, Tamil and Telugu written in English letters are recognised from common everyday words (two or more decide), and about 190 romanized words were added to the lexicon so answers like "haan", "pata nahi", "theriyala", "appa" work at every question. Machine-assisted; needs native review.

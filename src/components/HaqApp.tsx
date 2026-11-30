@@ -44,6 +44,11 @@ export default function HaqApp() {
 
   const refreshCases = useCallback(async () => setCases(await listCases()), []);
 
+  // Once the language is known, the whole page is in it (screen readers and fonts follow).
+  useEffect(() => {
+    document.documentElement.lang = record?.lang ?? "en";
+  }, [record?.lang]);
+
   // Load saved state: resume an unfinished interview after a reload.
   useEffect(() => {
     let live = true;
@@ -153,7 +158,9 @@ export default function HaqApp() {
           </svg>
           Haq
         </span>
-        <span className="rounded-full bg-sunk px-3 py-1 text-base font-semibold">Free RTI help</span>
+        <span className="rounded-full bg-sunk px-3 py-1 text-base font-semibold" lang={record?.lang ?? "en"}>
+          {tpl(record?.lang ?? "en").ui.freeHelp}
+        </span>
       </header>
       {record ? (
         <Interview
@@ -191,6 +198,7 @@ export default function HaqApp() {
           />
         </>
       )}
+      {!record && (
       <TestingPanel
         textMode={textMode}
         onTextMode={setTextMode}
@@ -203,6 +211,7 @@ export default function HaqApp() {
         onOffset={(d) => void changeOffset(d)}
         providers={providers}
       />
+      )}
     </main>
   );
 }

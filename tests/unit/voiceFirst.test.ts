@@ -104,3 +104,18 @@ describe("the letter to the officer", () => {
     expect(() => buildLetter(d, "en")).not.toThrow();
   });
 });
+
+describe("mixed speech: English words inside Tamil, Hindi or Telugu", () => {
+  it.each([
+    ["என் pension இன்னும் வரவில்லை", "ta"],
+    ["मेरी pension रुक गई है", "hi"],
+    ["నా pension ఇంకా రాలేదు", "te"],
+    ["mera pension band ho gaya hai", "hi"],
+    ["en appa oda pension innum varala", "ta"],
+    ["naa pinchan inka raaledu", "te"],
+    ["My pension has not come for six months", "en"],
+    ["I applied for a ration card in March", "en"],
+  ] as const)("%s → %s", (text, lang) => {
+    expect(detectSpeakingLang(text)).toBe(lang);
+  });
+});

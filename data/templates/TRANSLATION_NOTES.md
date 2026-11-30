@@ -59,3 +59,7 @@ Machine translations of `letter`, `letterInstructions`, the new `ui` prompts, `o
 - Telugu (te): "Request": "విన్నపం"; "వినతి" is an alternative. `letter.to` adds "గారికి" after {{officer}}, as in `rti.to`. Letter in `ui`: "ఉత్తరం" (formal "లేఖ" not used). "Pending": "పెండింగ్‌లో".
 - Kannada (kn): `office.collector` is "ಜಿಲ್ಲಾಧಿಕಾರಿಗಳು" (honorific plural). "Request": "ಮನವಿ". "Decide": "ತೀರ್ಮಾನ ಕೈಗೊಳ್ಳು"; "ನಿರ್ಧಾರ" is an alternative.
 - Malayalam (ml): "Pending": "തീർപ്പാകാത്ത". "In writing": "രേഖാമൂലം". "Give the document": "ഹാജരാക്കാൻ". Officer in `ui`: "ഉദ്യോഗസ്ഥൻ".
+
+## Short screen labels (added 2026-11-30)
+
+ui.freeHelp, ui.typeInstead, ui.docApplication, ui.docLetter and ui.englishCopy were machine-translated into all five languages and need native-speaker review.

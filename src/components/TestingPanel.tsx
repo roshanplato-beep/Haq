@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button, Icon } from "@/components/ui";
 import { DEMO_PEOPLE, type DemoPerson } from "@/lib/demo";
 import { displayDate } from "@/lib/deadline";
@@ -30,9 +31,21 @@ export default function TestingPanel({
   onOffset: (days: number) => void;
   providers: ProviderRow[] | null;
 }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("testing")) setOpen(true);
+  }, []);
   return (
-    <aside className="no-print mt-12 flex flex-col gap-3 rounded-3xl bg-sunk p-5" data-testid="testing-panel">
-      <h2 className="font-serif text-2xl font-medium">Testing aids (for judges and testers)</h2>
+    <details
+      className="no-print mt-10 rounded-3xl bg-sunk p-5 [&_summary::-webkit-details-marker]:hidden"
+      data-testid="testing-panel"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between font-serif text-xl font-medium">
+        Testing aids (for judges and testers) <span aria-hidden="true">{open ? "−" : "+"}</span>
+      </summary>
+      <div className="mt-3 flex flex-col gap-3">
 
       <Button tone={textMode ? "primary" : "secondary"} onClick={() => onTextMode(!textMode)} data-testid="toggle-text-mode">
         <Icon name="keyboard" /> Try without a microphone {textMode ? "(on)" : ""}
@@ -73,6 +86,7 @@ export default function TestingPanel({
           </ul>
         )}
       </div>
-    </aside>
+      </div>
+    </details>
   );
 }

@@ -1,9 +1,14 @@
 import { SPEAKING_LANGS, type Lang, type SpeakingLang } from "@/lib/types";
 
 /**
- * Which language a piece of text is in, from its script. Hindi, Tamil, Telugu, Kannada and
- * Malayalam each have their own script, so the letters decide; Latin letters mean English.
- * Digits, punctuation and spaces are ignored. The script with the most letters wins.
+ * Which language a person is speaking, from the words.
+ *
+ * - Hindi, Tamil, Telugu, Kannada and Malayalam each have their own script. People mix English
+ *   words into them ("என் pension இன்னும் வரவில்லை"), so a few letters of an Indian script are
+ *   enough: that script decides, however many English words are mixed in.
+ * - Hindi, Tamil and Telugu are also often written in English letters ("mera pension band ho
+ *   gaya", "en pension varala"). Common everyday words of each are recognised; two or more such
+ *   words decide the language. Otherwise Latin letters mean English.
  */
 const SCRIPTS: ReadonlyArray<{ lang: Lang; from: number; to: number }> = [
   { lang: "hi", from: 0x0900, to: 0x097f },
@@ -13,7 +18,30 @@ const SCRIPTS: ReadonlyArray<{ lang: Lang; from: number; to: number }> = [
   { lang: "ml", from: 0x0d00, to: 0x0d7f },
 ];
 
-export function detectScriptLanguage(text: string): Lang | null {
+/** At least this many letters of an Indian script make it the language, whatever else is mixed in. */
+const MIN_SCRIPT_LETTERS = 3;
+
+/** Everyday words of romanized Hindi, Tamil and Telugu (machine-assisted; needs native review). */
+const ROMANIZED: Record<"hi" | "ta" | "te", ReadonlySet<string>> = {
+  hi: new Set([
+    "mera", "meri", "mere", "mujhe", "hai", "hain", "nahi", "nahin", "gaya", "gayi", "gaye", "kya", "aur",
+    "raha", "rahi", "abhi", "tak", "kab", "kaise", "paisa", "paise", "mila", "mili", "band", "ka", "ki", "ke",
+    "ko", "se", "hum", "humara", "hamara", "aap", "mein", "kar", "diya", "liya", "sarkari", "yojana",
+    "chhatravritti", "vidhwa", "budhapa", "beti", "beta", "pati", "pita", "ghar", "aaya", "aayi", "rukh", "ruk",
+  ]),
+  ta: new Set([
+    "en", "enakku", "ennoda", "enga", "illa", "illai", "varala", "varalai", "varavillai", "aayiduchu", "aachu",
+    "ponadhu", "pochu", "panna", "pannunga", "vendum", "venum", "kodukkala", "nikkuthu", "ninnuduchu",
+    "ninnu", "theriyala", "theriyadhu", "inga", "anga", "oyvoothiyam", "udhavithogai", "kudumba", "attai",
+    "kanavar", "ponnu", "paiyan", "innum", "romba", "kidaikkala", "kidaikkavillai", "panam", "nirutham",
+  ]),
+  te: new Set([
+    "naa", "maa", "naaku", "raaledu", "raledu", "ledu", "ivvaledu", "cheyyandi", "chesanu", "kaavali",
+    "ochindi", "raadu", "pinchan", "nenu", "meeru", "inka", "ammayi", "abbayi", "bharta", "dabbulu", "aagipoyindi",
+  ]),
+};
+
+function scriptCounts(text: string): Map<Lang, number> {
   const counts = new Map<Lang, number>();
   for (const ch of text.normalize("NFC")) {
     const code = ch.codePointAt(0) ?? 0;
@@ -29,9 +57,14 @@ export function detectScriptLanguage(text: string): Lang | null {
     }
     if (lang) counts.set(lang, (counts.get(lang) ?? 0) + 1);
   }
+  return counts;
+}
+
+/** The language of the script with the most letters (Latin letters count as English). */
+export function detectScriptLanguage(text: string): Lang | null {
   let best: Lang | null = null;
   let bestCount = 0;
-  for (const [lang, n] of counts) {
+  for (const [lang, n] of scriptCounts(text)) {
     if (n > bestCount) {
       best = lang;
       bestCount = n;
@@ -40,17 +73,48 @@ export function detectScriptLanguage(text: string): Lang | null {
   return best;
 }
 
+/** The Indian script in the text, if it has enough letters to count, even when English is mixed in. */
+function indianScript(text: string): Lang | null {
+  let best: Lang | null = null;
+  let bestCount = 0;
+  for (const [lang, n] of scriptCounts(text)) {
+    if (lang !== "en" && n >= MIN_SCRIPT_LETTERS && n > bestCount) {
+      best = lang;
+      bestCount = n;
+    }
+  }
+  return best;
+}
+
+/** Hindi, Tamil or Telugu written in English letters, when two or more of its everyday words appear. */
+export function detectRomanized(text: string): "hi" | "ta" | "te" | null {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  const score = { hi: 0, ta: 0, te: 0 };
+  for (const w of words) {
+    for (const lang of ["hi", "ta", "te"] as const) if (ROMANIZED[lang].has(w)) score[lang]++;
+  }
+  const ranked = (["hi", "ta", "te"] as const).map((l) => [l, score[l]] as const).sort((a, b) => b[1] - a[1]);
+  const [first, second] = ranked;
+  if (!first || first[1] < 2) return null;
+  if (second && second[1] === first[1]) return null;
+  return first[0];
+}
+
 export function isSpeakingLang(lang: Lang | null | undefined): lang is SpeakingLang {
   return lang !== null && lang !== undefined && (SPEAKING_LANGS as readonly string[]).includes(lang);
 }
 
 /**
- * The language to talk in, from what the person said. A language reported by the speech service
- * (Wispr Flow detects it from the audio) is used when the text itself has no telling script.
+ * The language to talk in, from what the person said. An Indian script in the words decides;
+ * then a language reported by the speech service (Wispr Flow detects it from the audio); then
+ * romanized everyday words; then English.
  */
 export function detectSpeakingLang(text: string, reported?: Lang): SpeakingLang | null {
-  const fromScript = detectScriptLanguage(text);
-  if (fromScript && fromScript !== "en") return isSpeakingLang(fromScript) ? fromScript : null;
+  const script = indianScript(text);
+  if (script) return isSpeakingLang(script) ? script : null;
+  if (isSpeakingLang(reported) && reported !== "en") return reported;
+  const romanized = detectRomanized(text);
+  if (romanized) return romanized;
   if (isSpeakingLang(reported)) return reported;
-  return fromScript === "en" ? "en" : null;
+  return detectScriptLanguage(text) === "en" ? "en" : null;
 }

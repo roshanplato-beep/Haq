@@ -134,7 +134,12 @@
     "purposeRti": "RTI ಅರ್ಜಿ: ಮಾಹಿತಿ ಪಡೆಯಿರಿ",
     "purposeLetter": "ಅಧಿಕಾರಿಗೆ ಪತ್ರ: ಸಮಸ್ಯೆ ಬಗೆಹರಿಸಿ",
     "letterReadbackIntro": "ಇದು ನಿಮ್ಮ ಪತ್ರ. ಈಗ ಇದನ್ನು ಓದಿ ಹೇಳುತ್ತೇನೆ.",
-    "letterReadbackDone": "ಇದೇ ಪೂರ್ತಿ ಪತ್ರ. ನೀವು ಸಿದ್ಧವಾದಾಗ ಪ್ರಿಂಟ್ ಒತ್ತಿ."
+    "letterReadbackDone": "ಇದೇ ಪೂರ್ತಿ ಪತ್ರ. ನೀವು ಸಿದ್ಧವಾದಾಗ ಪ್ರಿಂಟ್ ಒತ್ತಿ.",
+    "freeHelp": "ಉಚಿತ RTI ಸಹಾಯ",
+    "typeInstead": "ಮಾತನಾಡುವ ಬದಲು ಟೈಪ್ ಮಾಡಿ",
+    "docApplication": "RTI ಅರ್ಜಿ",
+    "docLetter": "ಅಧಿಕಾರಿಗೆ ಪತ್ರ",
+    "englishCopy": "ಇಂಗ್ಲಿಷ್ ಪ್ರತಿ"
   },
   "rti": {
     "heading": "ಮಾಹಿತಿ ಹಕ್ಕು ಅಧಿನಿಯಮ, 2005 (Right to Information Act, 2005) ರ ಪ್ರಕರಣ 6(1) ರ ಅಡಿಯಲ್ಲಿ ಮಾಹಿತಿಗಾಗಿ ಅರ್ಜಿ",

@@ -10,7 +10,8 @@
           "पेन्सन",
           "पेनशन",
           "penshan",
-          "pension"
+          "pension",
+          "pensan"
         ],
         "ration_card": [
           "राशन",
@@ -20,7 +21,9 @@
           "अंत्योदय",
           "बीपीएल कार्ड",
           "rashan",
-          "ration"
+          "ration",
+          "rashan card",
+          "raashan card"
         ],
         "scholarship": [
           "छात्रवृत्ति",
@@ -32,7 +35,9 @@
           "स्कालरशिप",
           "chhatravritti",
           "chatravriti",
-          "scholarship"
+          "scholarship",
+          "chhatravriti",
+          "vazifa"
         ],
         "certificate": [
           "प्रमाण पत्र",
@@ -42,7 +47,8 @@
           "सर्टीफिकेट",
           "praman patra",
           "pramanpatra",
-          "certificate"
+          "certificate",
+          "pramaan patra"
         ],
         "other_scheme": []
       },
@@ -56,7 +62,10 @@
           "बुज़ुर्ग",
           "वरिष्ठ नागरिक",
           "vridhavastha",
-          "budhapa"
+          "budhapa",
+          "budhape",
+          "vriddha",
+          "vriddhavastha"
         ],
         "pension_widow": [
           "विधवा",
@@ -76,7 +85,8 @@
           "आमदनी",
           "इनकम",
           "aay",
-          "aamdani"
+          "aamdani",
+          "aay praman"
         ],
         "certificate_caste": [
           "जाति",
@@ -84,7 +94,8 @@
           "जाती प्रमाण",
           "कास्ट",
           "jati",
-          "jaati"
+          "jaati",
+          "jati praman"
         ],
         "certificate_residence": [
           "=निवास",
@@ -93,7 +104,8 @@
           "अधिवास",
           "डोमिसाइल",
           "niwas",
-          "nivas"
+          "nivas",
+          "mool niwas"
         ]
       }
     },
@@ -224,7 +236,13 @@
       "haan",
       "han",
       "ha",
-      "ji haan"
+      "ji haan",
+      "haa",
+      "haan ji",
+      "sahi",
+      "sahi hai",
+      "theek hai",
+      "bilkul"
     ],
     "no": [
       "नहीं",
@@ -237,7 +255,13 @@
       "ठीक नहीं",
       "nahi",
       "nahin",
-      "na"
+      "na",
+      "!nahi",
+      "!nahin",
+      "!na",
+      "nahi ji",
+      "galat",
+      "nahi hai"
     ],
     "dontKnow": [
       "मुझे नहीं पता",
@@ -255,7 +279,12 @@
       "नहीं जानती",
       "pata nahi",
       "nahi pata",
-      "maloom nahi"
+      "maloom nahi",
+      "pata nahin",
+      "nahin pata",
+      "malum nahi",
+      "mujhe nahi pata",
+      "mujhe pata nahi"
     ],
     "commands": {
       "repeat": [
@@ -271,7 +300,10 @@
         "दुबारा बोल",
         "एक बार और बोल",
         "एक बार फिर बोल",
-        "phir se bolo"
+        "phir se bolo",
+        "!dobara",
+        "dobara bolo",
+        "dohrao"
       ],
       "back": [
         "!पीछे",
@@ -282,7 +314,9 @@
         "!वापस",
         "पिछला सवाल",
         "पिछले सवाल",
-        "peeche jao"
+        "peeche jao",
+        "!peeche",
+        "wapas jao"
       ],
       "restart": [
         "फिर से शुरू",
@@ -293,7 +327,9 @@
         "नए सिरे से",
         "फिर से चालू",
         "रीस्टार्ट",
-        "shuru se"
+        "shuru se",
+        "phir se shuru karo",
+        "shuru se karo"
       ],
       "slower": [
         "धीरे",
@@ -301,7 +337,9 @@
         "धीमा",
         "आहिस्ता",
         "dheere",
-        "dhire"
+        "dhire",
+        "dheere bolo",
+        "aaram se bolo"
       ]
     },
     "relation": {
@@ -312,13 +350,20 @@
         "=अब्बा",
         "वालिद",
         "pita",
-        "pitaji"
+        "pitaji",
+        "pita ji",
+        "papa",
+        "baap",
+        "abba"
       ],
       "husband": [
         "पति",
         "शौहर",
         "खाविंद",
-        "pati"
+        "pati",
+        "pati ji",
+        "shauhar",
+        "patidev"
       ]
     },
     "fixField": {
@@ -438,7 +483,14 @@
         "मैं",
         "mera",
         "naam",
-        "hai"
+        "hai",
+        "meri",
+        "mere",
+        "pita",
+        "pati",
+        "ka",
+        "ki",
+        "ke"
       ],
       "trailing": [
         "है",
@@ -470,7 +522,14 @@
         "की",
         "के",
         "नाम",
-        "है"
+        "है",
+        "main",
+        "mein",
+        "gaon",
+        "jila",
+        "zila",
+        "mera",
+        "meri"
       ],
       "trailing": [
         "में",
@@ -491,7 +550,13 @@
         "राज्य",
         "का",
         "की",
-        "के"
+        "के",
+        "mein",
+        "rehta",
+        "rehti",
+        "hoon",
+        "hai",
+        "se"
       ]
     }
   },
@@ -509,28 +574,38 @@
           "கைம்பெண் உதவித்தொக",
           "மாற்றுத்திறனாளி உதவித்தொக",
           "மாற்றுத் திறனாளி உதவித்தொக",
-          "ஊனமுற்றோர் உதவித்தொக"
+          "ஊனமுற்றோர் உதவித்தொக",
+          "oyvoothiyam",
+          "oivuthiyam",
+          "oyvuthiyam"
         ],
         "ration_card": [
           "ரேஷன்",
           "ரேசன்",
           "குடும்ப அட்ட",
           "ஸ்மார்ட் கார்ட",
-          "நியாய விலை"
+          "நியாய விலை",
+          "kudumba attai",
+          "ration card"
         ],
         "scholarship": [
           "ஸ்காலர்ஷிப்",
           "ஸ்காலர்சிப்",
           "கல்வி உதவித்தொக",
           "படிப்பு உதவித்தொக",
-          "உதவித்தொக"
+          "உதவித்தொக",
+          "udhavithogai",
+          "uthavithogai"
         ],
         "certificate": [
           "சான்றிதழ்",
           "சான்று",
           "சர்டிபிகேட்",
           "சர்ட்டிபிகேட்",
-          "செர்டிபிகேட்"
+          "செர்டிபிகேட்",
+          "saandrithazh",
+          "sanrithal",
+          "saanrithazh"
         ],
         "other_scheme": []
       },
@@ -540,21 +615,29 @@
           "முதியவர்",
           "முதுமை",
           "வயதான",
-          "மூத்த குடிமக"
+          "மூத்த குடிமக",
+          "muthiyor",
+          "mudhiyor"
         ],
         "pension_widow": [
           "விதவை",
           "கைம்பெண்",
-          "கணவனை இழந்த"
+          "கணவனை இழந்த",
+          "vidhavai",
+          "vithavai"
         ],
         "pension_disability": [
           "மாற்றுத்திறன்",
           "மாற்றுத் திறனாளி",
           "ஊனமுற்ற",
-          "=ஊனம்"
+          "=ஊனம்",
+          "maatruthiranali",
+          "maatru thiranali"
         ],
         "certificate_income": [
-          "வருமான"
+          "வருமான",
+          "varumana",
+          "varumanam"
         ],
         "certificate_caste": [
           "=சாதி",
@@ -564,13 +647,17 @@
           "ஜாதிச்",
           "சமூகச் சான்ற",
           "சமூக சான்ற",
-          "இனச் சான்ற"
+          "இனச் சான்ற",
+          "saathi",
+          "jaathi"
         ],
         "certificate_residence": [
           "இருப்பிட",
           "வசிப்பிட",
           "குடியிருப்பு சான்ற",
-          "நேட்டிவிட்டி"
+          "நேட்டிவிட்டி",
+          "iruppidam",
+          "iruppida"
         ]
       }
     },
@@ -680,7 +767,13 @@
       "ஆமாம்ங்க",
       "சரி",
       "சரிங்க",
-      "ஓகே"
+      "ஓகே",
+      "aama",
+      "aamam",
+      "aam",
+      "sari",
+      "seri",
+      "correct"
     ],
     "no": [
       "இல்லை",
@@ -692,7 +785,12 @@
       "கிடையாது",
       "தவறு",
       "சரி இல்லை",
-      "சரியில்லை"
+      "சரியில்லை",
+      "!illa",
+      "!illai",
+      "venam",
+      "vendam",
+      "thappu"
     ],
     "dontKnow": [
       "தெரியாது",
@@ -701,7 +799,13 @@
       "நினைவில்லை",
       "நினைவு இல்லை",
       "ஞாபகம் இல்லை",
-      "ஞாபகமில்லை"
+      "ஞாபகமில்லை",
+      "theriyadhu",
+      "theriyathu",
+      "theriyala",
+      "therila",
+      "theriyaadhu",
+      "gyabagam illa"
     ],
     "commands": {
       "repeat": [
@@ -715,7 +819,10 @@
         "மறுபடியும் சொல்",
         "மறுபடி சொல்",
         "இன்னொரு முறை சொல்",
-        "!இன்னொரு முறை"
+        "!இன்னொரு முறை",
+        "thirumba sollunga",
+        "!marupadi",
+        "marupadi sollunga"
       ],
       "back": [
         "!பின்னால்",
@@ -725,7 +832,10 @@
         "பின்னாடி போ",
         "!பின்னாடி",
         "பின்னுக்கு போ",
-        "முந்தைய கேள்வி"
+        "முந்தைய கேள்வி",
+        "!pinnala",
+        "pinnadi po",
+        "pinnala po"
       ],
       "restart": [
         "மீண்டும் தொடங்க",
@@ -740,24 +850,37 @@
         "மறுபடியும் ஆரம்பி",
         "மறுபடி ஆரம்பி",
         "மறுபடியும் தொடங்க",
-        "புதிதாக தொடங்க"
+        "புதிதாக தொடங்க",
+        "modhalla irundhu",
+        "thirumba thodangu",
+        "mudhalil irundhu"
       ],
       "slower": [
         "மெதுவா",
         "மெல்ல",
-        "மெதுவாய்"
+        "மெதுவாய்",
+        "medhuva",
+        "methuva",
+        "medhuva sollunga"
       ]
     },
     "relation": {
       "father": [
         "அப்பா",
         "தந்தை",
-        "தகப்பன்"
+        "தகப்பன்",
+        "appa",
+        "thandhai",
+        "thanthai"
       ],
       "husband": [
         "கணவர்",
         "கணவன்",
-        "வீட்டுக்காரர்"
+        "வீட்டுக்காரர்",
+        "kanavar",
+        "kanavan",
+        "purushan",
+        "veetukaarar"
       ]
     },
     "fixField": {
@@ -850,7 +973,11 @@
         "அப்பாவோட",
         "தந்தை",
         "தந்தையின்",
-        "நான்"
+        "நான்",
+        "en",
+        "peyar",
+        "per",
+        "ennoda"
       ],
       "trailing": [
         "ஆகும்",
@@ -870,7 +997,12 @@
         "ஊரு",
         "கிராமம்",
         "மாவட்டம்",
-        "பெயர்"
+        "பெயர்",
+        "en",
+        "ooru",
+        "oor",
+        "gramam",
+        "maavattam"
       ],
       "trailing": [
         "வசிக்கிறேன்",
@@ -882,7 +1014,11 @@
         "மாவட்டம்",
         "ஊர்",
         "தான்",
-        "இருக்கு"
+        "இருக்கு",
+        "la",
+        "le",
+        "irukken",
+        "irukiren"
       ]
     }
   },
@@ -896,7 +1032,9 @@
           "పింఛను",
           "~పింఛన",
           "~పెన్షన",
-          "ఆసరా"
+          "ఆసరా",
+          "pinchan",
+          "pinchanu"
         ],
         "ration_card": [
           "రేషన్",
@@ -909,7 +1047,9 @@
           "ఉపకార వేతన",
           "ఉపకారవేతన",
           "స్కాలర్‌షిప్",
-          "స్కాలర్ షిప్"
+          "స్కాలర్ షిప్",
+          "upakara vetanam",
+          "scholarship"
         ],
         "certificate": [
           "ధ్రువీకరణ పత్ర",
@@ -917,7 +1057,9 @@
           "ధ్రువపత్ర",
           "ధృవపత్ర",
           "సర్టిఫికేట్",
-          "సర్టిఫికెట్"
+          "సర్టిఫికెట్",
+          "pramana patram",
+          "dhruveekarana patram"
         ],
         "other_scheme": []
       },
@@ -928,15 +1070,21 @@
           "వృద్ధుడ",
           "వృద్ధురాల",
           "వయోవృద్ధ",
-          "ముసలి"
+          "ముసలి",
+          "vruddhapya",
+          "vruddhula"
         ],
         "pension_widow": [
           "వితంతు",
-          "విధవ"
+          "విధవ",
+          "vitantu",
+          "vithanthu"
         ],
         "pension_disability": [
           "వికలాంగ",
-          "దివ్యాంగ"
+          "దివ్యాంగ",
+          "vikalanga",
+          "divyanga"
         ],
         "certificate_income": [
           "ఆదాయ"
@@ -1058,7 +1206,11 @@
       "సరేనండి",
       "హా",
       "ఓకే",
-      "కరెక్ట్"
+      "కరెక్ట్",
+      "avunu",
+      "aunu",
+      "sare",
+      "sari"
     ],
     "no": [
       "కాదు",
@@ -1069,14 +1221,22 @@
       "వద్దండి",
       "తప్పు",
       "సరి కాదు",
-      "సరైనది కాదు"
+      "సరైనది కాదు",
+      "!kaadu",
+      "!ledu",
+      "vaddu"
     ],
     "dontKnow": [
       "తెలియదు",
       "తెలీదు",
       "తెలియలేదు",
       "గుర్తు లేదు",
-      "గుర్తులేదు"
+      "గుర్తులేదు",
+      "teliyadu",
+      "teliyadhu",
+      "theliyadu",
+      "teledu",
+      "naaku teliyadu"
     ],
     "commands": {
       "repeat": [
@@ -1087,7 +1247,9 @@
         "ఇంకోసారి చెప్ప",
         "!ఇంకోసారి",
         "మరోసారి చెప్ప",
-        "!మరోసారి"
+        "!మరోసారి",
+        "malli cheppu",
+        "malli cheppandi"
       ],
       "back": [
         "వెనక్కి",
@@ -1095,7 +1257,9 @@
         "వెనుకకు",
         "వెనకకు",
         "వెనుక్కి",
-        "మునుపటి ప్రశ్న"
+        "మునుపటి ప్రశ్న",
+        "!venakki",
+        "venakki vellu"
       ],
       "restart": [
         "మొదటి నుండి",
@@ -1107,25 +1271,38 @@
         "మళ్లీ మొదలు",
         "మళ్ళీ ప్రారంభ",
         "మళ్లీ ప్రారంభ",
-        "కొత్తగా మొదలు"
+        "కొత్తగా మొదలు",
+        "modati nundi",
+        "modatinunchi"
       ],
       "slower": [
         "నెమ్మదిగా",
         "మెల్లగా",
         "మెల్లిగా",
-        "నిదానంగా"
+        "నిదానంగా",
+        "nemmadiga",
+        "nemmadiga cheppandi"
       ]
     },
     "relation": {
       "father": [
         "నాన్న",
         "తండ్రి",
-        "నాయన"
+        "నాయన",
+        "nanna",
+        "nannagaru",
+        "thandri",
+        "tandri"
       ],
       "husband": [
         "భర్త",
         "మొగుడు",
-        "పెనిమిటి"
+        "పెనిమిటి",
+        "bharta",
+        "bhartha",
+        "mogudu",
+        "aayana",
+        "variki"
       ]
     },
     "fixField": {
@@ -1210,7 +1387,10 @@
         "భర్తగారి",
         "భర్తగారు",
         "నేను",
-        "గారి"
+        "గారి",
+        "naa",
+        "peru",
+        "maa"
       ],
       "trailing": [
         "అండి",
@@ -1225,7 +1405,12 @@
         "మాది",
         "ఊరు",
         "గ్రామం",
-        "జిల్లా"
+        "జిల్లా",
+        "naa",
+        "maa",
+        "ooru",
+        "gramam",
+        "jilla"
       ],
       "trailing": [
         "లో",
@@ -1236,7 +1421,10 @@
         "జిల్లా",
         "గ్రామం",
         "ఊరు",
-        "అండి"
+        "అండి",
+        "lo",
+        "untanu",
+        "unnanu"
       ]
     }
   },

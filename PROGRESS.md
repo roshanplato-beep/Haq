@@ -42,3 +42,9 @@
 - New "What shall I write?" step: RTI application or letter to the officer. New letter template and instruction sheet in all six languages (translations machine-made, need review). Other government schemes by name.
 - Third demo person (Telugu, scholarship, letter).
 - Verified: typecheck clean; unit tests pass; build ok; end-to-end tests pass (both checked again after the layout fixes below); checked at 375 px in the browser.
+
+## Phase 7: voice mode, mixed speech, calmer layout (done)
+- Hands-free voice mode with a large circle; buttons and typing are backup. Read-back and print also answer to "yes".
+- Mixed and romanized Tamil, Hindi and Telugu detected and understood.
+- All screen text switches to the detected language; testing aids folded away (open with ?testing=1).
+- Verified: typecheck clean; 506 unit tests passed; build ok; 18 end-to-end tests passed, including three voice-only runs with a scripted speech recogniser (a whole Tamil case from first words to print with one tap; Hinglish; silence then tap). Checked at 375 px.

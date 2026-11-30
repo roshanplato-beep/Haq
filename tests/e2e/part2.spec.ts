@@ -10,7 +10,7 @@ const PNG = Buffer.from(
 
 test("Part 2: proof, reply-by date, day-25 reminder, calendar file, appeal with the demo clock", async ({ page }) => {
   await stubPrint(page);
-  await page.goto("/");
+  await page.goto("/?testing=1");
   await page.getByTestId("clock-reset").click();
   await page.getByTestId("demo-1").click();
   await expectStep(page, "print");

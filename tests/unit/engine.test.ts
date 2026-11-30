@@ -210,3 +210,52 @@ describe("other government schemes", () => {
     expect(st.step).toBe("purpose");
   });
 });
+
+describe("answers in mixed or romanized language reach the end", () => {
+  function run(lang: "hi" | "ta", answers: string[]): InterviewState {
+    let st = startInterview(lang);
+    for (const a of answers) {
+      const out = handleInput(st, text(a), TODAY);
+      expect(out.understood, `step ${st.step} answer "${a}"`).toBe(true);
+      st = out.state;
+    }
+    return st;
+  }
+
+  it("Hinglish (Hindi in English letters, with English words)", () => {
+    const st = run("hi", [
+      "mera vidhwa pension band ho gaya hai",
+      "RTI",
+      "Uttar Pradesh",
+      "Lucknow",
+      "march 2025",
+      "pata nahi",
+      "Sunita Devi",
+      "pati",
+      "Ramesh Kumar",
+      "Gomti Nagar",
+      "haan",
+      "haan",
+    ]);
+    expect(st.step).toBe("readback");
+    expect(st.details).toMatchObject({ scheme: "pension_widow", purpose: "rti", state: "UP", applicationNumber: null, relationType: "husband", bpl: true });
+  });
+
+  it("Tanglish (Tamil script and English letters mixed)", () => {
+    const st = run("ta", [
+      "என் appa oda old age pension innum varala",
+      "officer-க்கு letter",
+      "Tamil Nadu",
+      "Madurai",
+      "March 2025",
+      "theriyala",
+      "Selvi",
+      "appa",
+      "Murugan",
+      "Kottur",
+      "aama",
+    ]);
+    expect(st.step).toBe("readback");
+    expect(st.details).toMatchObject({ scheme: "pension_old_age", purpose: "letter", state: "TN", applicationNumber: null, relationType: "father" });
+  });
+});
