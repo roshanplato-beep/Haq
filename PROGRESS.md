@@ -78,3 +78,8 @@
 - Real test: "my kisan vikas money is not coming" -> asked PM-KISAN or Kisan Vikas Patra -> asked about eKYC -> PM-KISAN plan with eKYC steps and pmkisan.gov.in sources; "yes please write it" -> RTI; Tamil old-age pension conversation -> Salem plan in Tamil. Replies 0.9-2.0 s.
 - Google Search grounding refused on the free key (quota exceeded), so not used.
 - Verified: 568 unit tests, 23 end-to-end tests. Not verified: a real microphone.
+
+## Phase 14: one app language, clean advisor screen (done)
+- English first screen (only "Tap to talk" in four languages); after detection everything, including home, case list and header, is in that language.
+- Advisor shows only the newest exchange; facts from another scheme are dropped with their numbers and sources.
+- Verified: 569 unit tests, 25 end-to-end tests.

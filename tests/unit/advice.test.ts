@@ -101,6 +101,27 @@ describe("the guard: no invented numbers or websites", () => {
     expect(out.sources).toEqual([{ name: "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) · pmkisan.gov.in", url: "https://pmkisan.gov.in/" }]);
   });
 
+  it("a plan about another scheme cannot borrow Kisan Vikas Patra's facts, numbers or source", () => {
+    const reply: ModelReply = {
+      kind: "plan",
+      say: "You can open a Sukanya Samriddhi account for your 9 year old daughter at the post office in K. K. Nagar.",
+      scheme: "Sukanya Samriddhi Yojana",
+      about: "The minimum deposit is ₹1,000.",
+      steps: ["Go to the post office in K. K. Nagar.", "Ask for the Sukanya Samriddhi account opening form."],
+      documents: ["Birth certificate of the girl child"],
+      facts: ["kvp.what", "kvp.where"],
+      write: null,
+      category: "other_scheme",
+      schemeName: "Sukanya Samriddhi",
+    };
+    const out = verifyReply(reply, [{ who: "person", text: "I want to save for my 9 year old daughter, I live in K. K. Nagar" }]);
+    expect(out?.kind).toBe("plan");
+    if (out?.kind !== "plan") return;
+    expect(out.sources).toEqual([]);
+    expect(out.about).toBe("");
+    expect(out.steps).toHaveLength(2);
+  });
+
   it("a plan with nothing verified left is not shown", () => {
     const reply: ModelReply = {
       kind: "plan",

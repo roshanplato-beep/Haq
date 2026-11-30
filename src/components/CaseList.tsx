@@ -9,7 +9,7 @@ import { buildIcs, displayDate } from "@/lib/deadline";
 import { saveCase, type CaseRecord } from "@/lib/db";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi } from "@/lib/speechApi";
-import type { IsoDate } from "@/lib/types";
+import type { IsoDate, Lang } from "@/lib/types";
 
 function downloadIcs(c: CaseRecord, due: IsoDate): void {
   const t = tpl("en");
@@ -39,6 +39,7 @@ export default function CaseList({
   openId,
   onOpen,
   onChanged,
+  uiLang,
 }: {
   cases: CaseRecord[];
   today: IsoDate;
@@ -46,7 +47,10 @@ export default function CaseList({
   openId: string | null;
   onOpen: (id: string | null) => void;
   onChanged: () => void;
+  /** The app's language: English until the person's language is detected. */
+  uiLang: Lang;
 }) {
+  const lang = uiLang;
   const alerts = useMemo(
     () => cases.filter((c) => c.status !== "interview").map((c) => ({ c, alert: alertFor(c, today) })),
     [cases, today],
@@ -57,13 +61,13 @@ export default function CaseList({
   useEffect(() => {
     const first = alerts.find((a) => a.alert.kind !== "none");
     if (!first) return;
-    const text = alertText(first.c, first.alert);
-    const key = `${first.c.id}:${first.alert.kind}:${today}`;
+    const text = alertText(first.c, first.alert, lang);
+    const key = `${first.c.id}:${first.alert.kind}:${today}:${lang}`;
     if (text && spokenKey.current !== key) {
       spokenKey.current = key;
-      void speech.speak(text, first.c.lang, 1);
+      void speech.speak(text, lang, 1);
     }
-  }, [alerts, speech, today]);
+  }, [alerts, lang, speech, today]);
 
   const update = async (c: CaseRecord, patch: Partial<CaseRecord>) => {
     await saveCase({ ...c, ...patch });
@@ -76,6 +80,7 @@ export default function CaseList({
     return (
       <AppealView
         details={c.interview.details}
+        // The appeal is read back in the language the person used for this case.
         lang={c.lang}
         receivedDate={c.receivedDate ?? today}
         dueDate={open.alert.dueDate}
@@ -89,16 +94,16 @@ export default function CaseList({
 
   if (alerts.length === 0) return null;
   return (
-    <section className="flex flex-col gap-3" data-testid="case-list">
-      <h2 className="pt-8 font-serif text-[2rem] font-medium">My cases</h2>
+    <section className="flex flex-col gap-3" data-testid="case-list" lang={lang}>
+      <h2 className="pt-8 font-serif text-[2rem] font-medium">{tpl(lang).ui.myCases}</h2>
       {alerts.map(({ c, alert }) => {
-        const t = tpl(c.lang);
+        const t = tpl(lang);
         const d = c.interview.details;
         const due = dueDateFor(c);
-        const text = c.status === "appealed" ? null : alertText(c, alert);
+        const text = c.status === "appealed" ? null : alertText(c, alert, lang);
         const replied = c.status === "replied";
         return (
-          <article key={c.id} lang={c.lang} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 text-lg" data-testid="case-card">
+          <article key={c.id} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 text-lg" data-testid="case-card">
             <p className="text-xl font-bold">
               {d.name ?? ""} · {d.scheme ? t.schemes[d.scheme] : ""}
             </p>
@@ -108,14 +113,14 @@ export default function CaseList({
             </p>
             {!c.receivedDate && (
               <ProofForm
-                lang={c.lang}
+                lang={lang}
                 today={today}
                 hasPhoto={c.proofPhoto !== undefined}
                 onPhoto={(photo) => void update(c, { proofPhoto: photo, proofSavedAt: new Date().toISOString() })}
                 onReceived={(date) => void update(c, { receivedDate: date, status: "printed" })}
               />
             )}
-            {c.receivedDate && <p data-testid="reply-by">{receivedText(c)}</p>}
+            {c.receivedDate && <p data-testid="reply-by">{receivedText(c, lang)}</p>}
             {c.receivedDate && c.proofPhoto && <p className="inline-flex items-center gap-2 text-base text-muted" data-testid="photo-saved">
                 <Icon name="camera" size={18} /> {t.ui.photoSaved}
               </p>}

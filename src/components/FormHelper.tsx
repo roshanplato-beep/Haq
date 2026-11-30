@@ -14,6 +14,8 @@ import type { Lang } from "@/lib/types";
 type Problem = "keyNotSet" | "failed" | "notForm";
 
 interface Props {
+  /** Tells the app the person switched language, so every screen follows. */
+  onLangChange?: (lang: Lang) => void;
   lang: Lang;
   speech: SpeechApi;
   status: SpeechStatus;
@@ -29,7 +31,8 @@ interface Props {
  * speaking. Haq says each box's label and what it asks for, the person says what to write,
  * and at the end Haq shows (and can print) what to write in every box. Buttons are the backup.
  */
-export default function FormHelper({ lang: startLang, speech, status, handsFree, brainAvailable, onClose }: Props) {
+export default function FormHelper(props: Props) {
+  const { lang: startLang, speech, status, handsFree, brainAvailable, onClose } = props;
   const [lang, setLang] = useState<Lang>(startLang);
   const [phase, setPhase] = useState<"photo" | "reading" | "fill">("photo");
   const [problem, setProblem] = useState<Problem | null>(brainAvailable ? null : "keyNotSet");
@@ -48,6 +51,8 @@ export default function FormHelper({ lang: startLang, speech, status, handsFree,
   const formRef = useRef(form);
   formRef.current = form;
   const langRef = useRef(lang);
+  const onLangChangeRef = useRef(props.onLangChange);
+  onLangChangeRef.current = props.onLangChange;
   langRef.current = lang;
   const handsFreeRef = useRef(handsFree);
   handsFreeRef.current = handsFree;
@@ -159,6 +164,7 @@ export default function FormHelper({ lang: startLang, speech, status, handsFree,
       if (to) {
         langRef.current = to;
         setLang(to);
+        onLangChangeRef.current?.(to);
         void rereadIn(to);
       }
       setBusy(true);

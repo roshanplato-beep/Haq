@@ -12,6 +12,8 @@ import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
 import type { Lang, Purpose } from "@/lib/types";
 
 interface Props {
+  /** Tells the app the person switched language, so every screen follows. */
+  onLangChange?: (lang: Lang) => void;
   lang: Lang;
   /** What the person said on the first screen; empty after a greeting alone. */
   story: string;
@@ -46,9 +48,11 @@ export default function Advisor(props: Props) {
   const opRef = useRef(0);
   const turnsRef = useRef<Turn[]>([]);
   const langRef = useRef(lang);
+  const onLangChangeRef = useRef(props.onLangChange);
+  onLangChangeRef.current = props.onLangChange;
   langRef.current = lang;
-  const planRef = useRef(plan);
-  planRef.current = plan;
+  /** The latest plan, kept after it leaves the screen, for writing the RTI or letter from it. */
+  const planRef = useRef<AdvicePlan | null>(null);
   const handsFreeRef = useRef(handsFree);
   handsFreeRef.current = handsFree;
   const sendRef = useRef<(text: string, op: number) => Promise<void>>(async () => undefined);
@@ -138,12 +142,17 @@ export default function Advisor(props: Props) {
   const send = useCallback(
     async (text: string, opIn?: number): Promise<void> => {
       const op = opIn ?? newOp();
+      // A new turn: only what the person just said stays on screen until Haq's new reply comes.
+      // The last plan is kept (planRef) so "write it" still works, but it is no longer shown.
       setHeard(text);
+      setLine("");
+      setPlan(null);
       setDraft("");
       const to = languageSwitch(text, langRef.current, looksLikeQuestion(text));
       if (to) {
         langRef.current = to;
         setLang(to);
+        onLangChangeRef.current?.(to);
       }
       turnsRef.current.push({ who: "person", text: text.trim().slice(0, 1500) });
       setBusy(true);

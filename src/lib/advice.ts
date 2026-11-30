@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
-import { SCHEME_FACTS, hostOf } from "@/lib/schemes";
+import { SCHEMES, SCHEME_FACTS, hostOf } from "@/lib/schemes";
 import { CATEGORIES, LANGS, PURPOSES, type Category, type IsoDate, type Lang, type Purpose } from "@/lib/types";
 
 /**
@@ -164,6 +164,22 @@ export function keepVerified(s: string, allowed: Allowed): string {
     .trim();
 }
 
+/**
+ * Keep only cited facts whose scheme the reply is really about (its name or another name of it
+ * appears). A reply about Sukanya Samriddhi must not borrow Kisan Vikas Patra's facts, numbers
+ * or source just because both are post office savings schemes.
+ */
+export function relevantFacts(factIds: readonly string[], text: string): string[] {
+  const t = text.toLowerCase();
+  return factIds.filter((id) => {
+    const f = SCHEME_FACTS.get(id);
+    const s = f ? SCHEMES.schemes[f.schemeId] : undefined;
+    if (!s) return false;
+    const names = [s.name, s.name.split(" (")[0] ?? s.name, ...s.aliases];
+    return names.some((n) => t.includes(n.toLowerCase()));
+  });
+}
+
 /** The sources behind the cited facts, one per website page. */
 export function sourcesFor(factIds: readonly string[]): Source[] {
   const seen = new Set<string>();
@@ -192,12 +208,13 @@ export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllo
       return say ? { kind: "end", say } : null;
     }
     case "answer": {
-      const facts = reply.facts.filter((id) => SCHEME_FACTS.has(id));
+      const facts = relevantFacts(reply.facts, [reply.say, ...personWords].join(" "));
       const say = keepVerified(reply.say, allowedFrom(facts, personWords, extraAllowedText));
       return say ? { kind: "answer", say, sources: sourcesFor(facts) } : null;
     }
     case "plan": {
-      const facts = reply.facts.filter((id) => SCHEME_FACTS.has(id));
+      const about = [reply.scheme, reply.schemeName, reply.say, reply.about, ...reply.steps, ...reply.documents].filter(Boolean).join(" ");
+      const facts = relevantFacts(reply.facts, about);
       const allowed = allowedFrom(facts, personWords, extraAllowedText);
       const steps = reply.steps.map((s) => keepVerified(s, allowed)).filter(Boolean);
       const say = keepVerified(reply.say, allowed);

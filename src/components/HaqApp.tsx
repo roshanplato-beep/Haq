@@ -6,7 +6,6 @@ import Interview from "@/components/Interview";
 import TestingPanel from "@/components/TestingPanel";
 import CaseList from "@/components/CaseList";
 import FormHelper from "@/components/FormHelper";
-import { deviceSpeakingLang } from "@/lib/speech/browser";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
 import { detectSpeakingLang } from "@/lib/detectLang";
 import { fill } from "@/lib/fill";
@@ -49,6 +48,11 @@ export default function HaqApp() {
   const [formLang, setFormLang] = useState<Lang | null>(null);
   /** The advisor is open: understanding the person's problem before any document. */
   const [advice, setAdvice] = useState<{ lang: Lang; story: string } | null>(null);
+  /**
+   * The app's language: null (English, with "Tap to talk" in all four languages) until Haq
+   * detects the person's language; then every screen, the case list and the header follow it.
+   */
+  const [uiLang, setUiLang] = useState<Lang | null>(null);
   const today = todayWithOffset(offsetDays);
   const handsFree = !textMode && status.micState !== "blocked" && status.micState !== "unsupported";
 
@@ -56,8 +60,8 @@ export default function HaqApp() {
 
   // Once the language is known, the whole page is in it (screen readers and fonts follow).
   useEffect(() => {
-    document.documentElement.lang = record?.lang ?? "en";
-  }, [record?.lang]);
+    document.documentElement.lang = uiLang ?? "en";
+  }, [uiLang]);
 
   // Load saved state: resume an unfinished interview after a reload.
   useEffect(() => {
@@ -69,7 +73,10 @@ export default function HaqApp() {
       const all = await listCases();
       if (!live) return;
       setOffsetDays(Number.isFinite(offset) ? offset : 0);
-      if (current && (current.status === "interview" || current.status === "ready")) setRecord(current);
+      if (current && (current.status === "interview" || current.status === "ready")) {
+        setRecord(current);
+        setUiLang(current.interview.lang);
+      }
       setCases(all);
       setReady(true);
     })();
@@ -104,6 +111,7 @@ export default function HaqApp() {
    */
   const startCase = async (lang: Lang, person: DemoPerson | null, story: string) => {
     api.cancel();
+    setUiLang(lang);
     if (!person && brainAvailable) {
       setAdvice({ lang, story });
       return;
@@ -116,10 +124,12 @@ export default function HaqApp() {
   const writeFromAdvice = async (which: Purpose, turns: Turn[], plan: AdvicePlan | null, lang: Lang) => {
     api.cancel();
     setAdvice(null);
+    setUiLang(lang);
     await openCase(lang, interviewFromAdvice(lang, turns, plan, which, today), null, false);
   };
 
   const updateInterview = (next: InterviewState) => {
+    setUiLang(next.lang);
     setRecord((prev) => {
       if (!prev) return prev;
       const status = next.step === "print" ? "ready" : prev.status === "printed" ? "printed" : "interview";
@@ -184,8 +194,8 @@ export default function HaqApp() {
           </svg>
           Haq
         </span>
-        <span className="rounded-full bg-sunk px-3 py-1 text-base font-semibold" lang={record?.lang ?? "en"}>
-          {tpl(record?.lang ?? "en").ui.freeHelp}
+        <span className="rounded-full bg-sunk px-3 py-1 text-base font-semibold" lang={uiLang ?? "en"}>
+          {tpl(uiLang ?? "en").ui.freeHelp}
         </span>
       </header>
       {formLang && (
@@ -196,6 +206,7 @@ export default function HaqApp() {
           handsFree={handsFree}
           brainAvailable={brainAvailable}
           onClose={() => setFormLang(null)}
+          onLangChange={setUiLang}
         />
       )}
       {advice && (
@@ -211,6 +222,7 @@ export default function HaqApp() {
             active={!formLang}
             onWrite={(which, turns, plan, lang) => void writeFromAdvice(which, turns, plan, lang)}
             onReadForm={setFormLang}
+            onLangChange={setUiLang}
             onClose={() => {
               api.cancel();
               setAdvice(null);
@@ -250,10 +262,12 @@ export default function HaqApp() {
             status={status}
             textMode={textMode}
             onStart={(l, story) => void startCase(l, null, story)}
-            // Before anyone has spoken, the language of the last case, else the phone's language.
-            onReadForm={() => setFormLang(cases[0]?.lang ?? deviceSpeakingLang())}
+            // Before any language is detected the camera speaks English, like the rest of the screen.
+            onReadForm={() => setFormLang(uiLang ?? "en")}
+            uiLang={uiLang}
           />
           <CaseList
+            uiLang={uiLang ?? "en"}
             cases={cases}
             today={today}
             speech={api}

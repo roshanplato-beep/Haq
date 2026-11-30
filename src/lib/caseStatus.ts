@@ -3,7 +3,7 @@ import { fill } from "@/lib/fill";
 import { factNumber } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
 import type { CaseRecord } from "@/lib/db";
-import type { IsoDate } from "@/lib/types";
+import type { IsoDate, Lang } from "@/lib/types";
 
 /** Reply and appeal periods, only when confirmed in data/legal.json. */
 export function periods(): { reply: number; appeal: number } | null {
@@ -31,8 +31,9 @@ export function dueDateFor(c: CaseRecord): IsoDate | null {
 }
 
 /** The sentence shown and spoken for an alert, in the case's language. */
-export function alertText(c: CaseRecord, alert: CaseAlert): string | null {
-  const t = tpl(c.lang);
+/** The reminder for a case, in `lang` (the app's language; the case's own language by default). */
+export function alertText(c: CaseRecord, alert: CaseAlert, lang: Lang = c.lang): string | null {
+  const t = tpl(lang);
   switch (alert.kind) {
     case "none":
       return null;
@@ -45,7 +46,7 @@ export function alertText(c: CaseRecord, alert: CaseAlert): string | null {
   }
 }
 
-export function receivedText(c: CaseRecord): string | null {
+export function receivedText(c: CaseRecord, lang: Lang = c.lang): string | null {
   const due = dueDateFor(c);
-  return due ? fill(tpl(c.lang).ui.receivedSaved, { dueDate: displayDate(due) }) : null;
+  return due ? fill(tpl(lang).ui.receivedSaved, { dueDate: displayDate(due) }) : null;
 }

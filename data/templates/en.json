@@ -173,7 +173,14 @@
     "adviseSources": "From official websites",
     "adviseNote": "This is information to help you, not legal advice. Check at the office.",
     "adviseFailed": "Sorry, I could not think that through. Please say it again.",
-    "adviseDone": "Done"
+    "adviseDone": "Done",
+    "homeTitleLead": "Tell us your",
+    "homeTitleEmph": "problem.",
+    "homeSubtitle": "Pensions, scholarships, government schemes.",
+    "homePrivacy": "Your information stays on this phone. Haq is free.",
+    "homeTypeLabel": "Type your problem in your language",
+    "homeStart": "Start",
+    "homeMicOff": "The microphone is not available. Please type below."
   },
   "rti": {
     "heading": "Application for information under Section 6(1) of the Right to Information Act, 2005",

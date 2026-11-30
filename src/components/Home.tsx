@@ -5,7 +5,7 @@ import { Button, Icon, Notice, VoiceCircle } from "@/components/ui";
 import { detectSpeakingLang, greetingLanguage } from "@/lib/detectLang";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
-import { SPEAKING_LANGS, type SpeakingLang } from "@/lib/types";
+import { SPEAKING_LANGS, type Lang, type SpeakingLang } from "@/lib/types";
 
 /** Shown when the language could not be told from the speech, in all four languages. */
 const NOT_DETECTED = "Please speak in Tamil, Hindi, Telugu or English. தமிழ் · हिन्दी · తెలుగు · English";
@@ -21,6 +21,7 @@ export default function Home({
   textMode,
   onStart,
   onReadForm,
+  uiLang,
 }: {
   speech: SpeechApi;
   status: SpeechStatus;
@@ -28,6 +29,8 @@ export default function Home({
   onStart: (lang: SpeakingLang, story: string) => void;
   /** The camera button: read any form aloud and help fill it. */
   onReadForm: () => void;
+  /** The person's language once detected; null before (the screen is then in English). */
+  uiLang: Lang | null;
 }) {
   const [notDetected, setNotDetected] = useState(false);
   const [micProblem, setMicProblem] = useState(false);
@@ -53,19 +56,23 @@ export default function Home({
   };
 
   const showBox = textMode || micProblem || status.micState === "blocked" || status.micState === "unsupported";
+  // Before any language is known, the screen is in English and only "Tap to talk" is in all four
+  // languages; once Haq has detected the person's language, all of it is in that language.
+  const t = tpl(uiLang ?? "en");
+  const promptLangs: readonly Lang[] = uiLang ? [uiLang] : SPEAKING_LANGS;
 
   return (
-    <section className="flex flex-col items-center gap-6 pt-4 text-center">
-      <h1 className="font-serif text-[2.8rem] font-medium leading-[0.98] tracking-[-0.02em]">
-        Tell us your <em className="italic">problem.</em>
+    <section className="flex flex-col items-center gap-6 pt-4 text-center" lang={uiLang ?? "en"}>
+      <h1 className="font-serif text-[2.8rem] font-medium leading-[0.98] tracking-[-0.02em]" data-testid="home-title">
+        {t.ui.homeTitleLead} <em className="italic">{t.ui.homeTitleEmph}</em>
       </h1>
-      <p className="text-lg text-muted">Pensions, scholarships, government schemes.</p>
+      <p className="text-lg text-muted">{t.ui.homeSubtitle}</p>
 
       <div className="mt-2">
         <VoiceCircle
           size={200}
           state={status.state}
-          label="Tap and speak"
+          label={t.ui.tapToTalk}
           testId="talk-home"
           onClick={() => {
             if (status.state === "listening") speech.cancel();
@@ -75,7 +82,7 @@ export default function Home({
       </div>
 
       <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-lg font-semibold" data-testid="speak-prompts">
-        {SPEAKING_LANGS.map((l, i) => (
+        {promptLangs.map((l, i) => (
           <span key={l} lang={l} className={i > 0 ? "before:mr-3 before:text-muted before:content-['·']" : ""}>
             {status.state === "listening" ? tpl(l).ui.listening : status.state === "thinking" ? tpl(l).ui.thinking : tpl(l).ui.tapToTalk}
           </span>
@@ -86,24 +93,17 @@ export default function Home({
           speech.cancel();
           onReadForm();
         }}
-        className="w-full max-w-sm rounded-3xl! text-base"
+        className="rounded-full!"
         data-testid="home-read-form"
       >
-        <Icon name="camera" />
-        <span className="flex flex-wrap justify-center gap-x-3 gap-y-0.5">
-          {SPEAKING_LANGS.map((l) => (
-            <span key={l} lang={l} className="whitespace-nowrap">
-              {tpl(l).ui.readForm}
-            </span>
-          ))}
-        </span>
+        <Icon name="camera" /> {t.ui.readForm}
       </Button>
       <p className="text-base text-muted" data-testid="privacy">
-        Your information stays on this phone. Haq is free.
+        {t.ui.homePrivacy}
       </p>
 
       {notDetected && <Notice tone="warn">{NOT_DETECTED}</Notice>}
-      {micProblem && <Notice tone="warn">The microphone is not available. Please type below.</Notice>}
+      {micProblem && <Notice tone="warn">{t.ui.homeMicOff}</Notice>}
 
       {showBox && (
         <form
@@ -114,7 +114,7 @@ export default function Home({
           }}
         >
           <label className="text-base font-semibold text-muted" htmlFor="home-answer">
-            {textMode ? "Testing aid: type your problem in any of the four languages" : "Type your problem in your language"}
+            {textMode ? "Testing aid: type your problem in any of the four languages" : t.ui.homeTypeLabel}
           </label>
           <textarea
             id="home-answer"
@@ -124,7 +124,7 @@ export default function Home({
             onChange={(e) => setDraft(e.target.value)}
           />
           <Button tone="primary" type="submit" className="self-end" data-testid="home-send">
-            <Icon name="check" /> Start
+            <Icon name="check" /> {t.ui.homeStart}
           </Button>
         </form>
       )}
