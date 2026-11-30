@@ -3,13 +3,16 @@ import type { Category } from "@/lib/types";
 
 type Tone = "primary" | "accent" | "secondary" | "quiet" | "danger";
 
-/** Fully round, flat buttons. Ink for the main action, white or a tone step for the rest. */
+/**
+ * Lilac with a thin ink outline for the one main action; soft pills for everything else.
+ * Radius lives in the tone, so a main action reads as a "key" and the rest as pills.
+ */
 const TONES: Record<Tone, string> = {
-  primary: "bg-ink text-white hover:bg-black",
-  accent: "bg-accent text-white hover:bg-accent-ink",
-  secondary: "bg-surface text-ink hover:bg-sunk",
-  quiet: "bg-sunk text-ink hover:bg-[#dededa]",
-  danger: "bg-surface text-danger hover:bg-danger-tint",
+  primary: "rounded-xl border-[1.5px] border-ink bg-lilac text-ink hover:bg-[#e3cbfb]",
+  accent: "rounded-full bg-ink text-white hover:bg-black",
+  secondary: "rounded-full bg-surface text-ink hover:bg-sunk",
+  quiet: "rounded-full bg-sunk text-ink hover:bg-[#e0dfc8]",
+  danger: "rounded-full bg-surface text-danger hover:bg-danger-tint",
 };
 
 export function Button({
@@ -22,7 +25,7 @@ export function Button({
     <button
       type="button"
       {...rest}
-      className={`press inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-lg font-bold leading-tight disabled:cursor-not-allowed disabled:opacity-35 ${TONES[tone]} ${className}`}
+      className={`press inline-flex items-center justify-center gap-2 px-5 py-3 text-lg font-semibold leading-tight disabled:cursor-not-allowed disabled:opacity-35 ${TONES[tone]} ${className}`}
     >
       {children}
     </button>
@@ -119,9 +122,12 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
 
 export type OrbState = "idle" | "listening" | "speaking";
 
+const BARS = [0.5, 0.85, 0.6, 1, 0.7, 0.9, 0.55];
+
 /**
- * The one control people need: tap the orb to talk. It breathes in the accent while it listens
- * and pulses in ink while Haq is speaking, so the person can see whose turn it is.
+ * The dictation pill: a dark pill with a microphone and a small waveform. Tap it to talk.
+ * The bars move in coral while Haq listens and slowly in white while Haq speaks, so the
+ * person can see whose turn it is. (The name VoiceOrb is kept for the callers.)
  */
 export function VoiceOrb({
   state,
@@ -129,7 +135,6 @@ export function VoiceOrb({
   onClick,
   disabled,
   testId,
-  size = 148,
 }: {
   state: OrbState;
   label: string;
@@ -138,34 +143,35 @@ export function VoiceOrb({
   testId?: string;
   size?: number;
 }) {
-  const ring = state === "listening" ? "bg-accent" : "bg-ink";
+  const motion = state === "listening" ? "wave-live" : state === "speaking" ? "wave-slow" : "";
+  const bar = state === "listening" ? "bg-accent" : "bg-white";
   return (
-    <div className="flex flex-col items-center gap-4 py-2">
-      <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-        {state !== "idle" && (
-          <>
-            <span aria-hidden="true" className={`orb-ring absolute inset-0 rounded-full ${ring}`} />
-            <span aria-hidden="true" className={`orb-ring orb-ring-late absolute inset-0 rounded-full ${ring}`} />
-          </>
-        )}
-        <button
-          type="button"
-          onClick={onClick}
-          disabled={disabled}
-          data-testid={testId}
-          data-state={state}
-          aria-label={label}
-          className={`press relative grid place-items-center rounded-full text-white disabled:opacity-60 ${
-            state === "listening" ? "orb-breathe bg-accent" : "bg-ink hover:bg-black"
-          }`}
-          style={{ width: size, height: size }}
+    <div className="flex flex-col items-center gap-3 py-1">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        data-testid={testId}
+        data-state={state}
+        aria-label={label}
+        className="press flex min-h-16 w-full max-w-[22rem] items-center gap-3 rounded-full bg-ink py-3 pl-3 pr-5 text-white hover:bg-black disabled:opacity-70"
+      >
+        <span
+          className={`grid size-11 shrink-0 place-items-center rounded-full ${state === "listening" ? "bg-accent" : "bg-white/15"}`}
         >
-          <Icon name={state === "speaking" ? "speaker" : "mic"} size={Math.round(size * 0.3)} />
-        </button>
-      </div>
-      <p className="text-center text-lg font-bold" aria-hidden="true">
-        {label}
-      </p>
+          <Icon name={state === "speaking" ? "speaker" : "mic"} size={22} />
+        </span>
+        <span className="min-w-0 flex-1 text-left text-lg font-semibold leading-tight">{label}</span>
+        <span aria-hidden="true" className={`flex h-7 items-center gap-[3px] ${motion}`}>
+          {BARS.map((h, i) => (
+            <span
+              key={i}
+              className={`wave-bar block w-[3px] rounded-full ${bar} ${state === "idle" ? "opacity-45" : ""}`}
+              style={{ height: `${Math.round(h * 28)}px`, animationDelay: `${i * 0.09}s` }}
+            />
+          ))}
+        </span>
+      </button>
     </div>
   );
 }

@@ -73,7 +73,7 @@ export default function AppealView({
   return (
     <section className="flex flex-col gap-4" data-testid="appeal-view">
       <div className="no-print flex flex-col gap-3">
-        <h1 className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="appeal">
+        <h1 className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="appeal">
           {t.ui.appealIntro}
         </h1>
         {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}

@@ -29,3 +29,10 @@
 - Spoken notices (no voice, mic blocked) moved under the orb as small text so the question and the orb lead.
 - Project moved to the Desktop; git history copied back and dependencies reinstalled.
 - Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed; checked at 375 px in the browser.
+
+## Phase 5: Wispr Flow-inspired look (done)
+- Warm cream ground, serif headlines (EB Garamond, with Noto Serif for the five Indian scripts) over a Figtree sans body.
+- Main action: lilac with a thin ink outline; other actions: soft khaki or white pills.
+- The voice control is a dark dictation pill with a microphone and a waveform: coral bars while listening, slow white bars while speaking.
+- New font packages checked with npm view and pinned at 5.3.0 (eb-garamond, figtree, noto-serif-devanagari/tamil/telugu/kannada/malayalam).
+- Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed; checked at 375 px.

@@ -73,7 +73,7 @@ export default function PrintView({
   return (
     <section className="flex flex-col gap-4">
       <div className="no-print flex flex-col gap-3">
-        <h1 className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]" lang={personLang} data-testid="prompt" data-step="print">
+        <h1 className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]" lang={personLang} data-testid="prompt" data-step="print">
           {t.ui.printReady}
         </h1>
         <Button

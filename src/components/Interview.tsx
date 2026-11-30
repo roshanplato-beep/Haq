@@ -122,7 +122,7 @@ export default function Interview(props: Props) {
     <section className="flex flex-col gap-5" aria-live="polite">
       <h1
         lang={st.lang}
-        className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]"
+        className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]"
         data-testid="prompt"
         data-step={st.step}
       >

@@ -31,7 +31,7 @@ export default function TestingPanel({
 }) {
   return (
     <aside className="no-print mt-12 flex flex-col gap-3 rounded-3xl bg-sunk p-5" data-testid="testing-panel">
-      <h2 className="text-xl font-bold tracking-[-0.01em]">Testing aids (for judges and testers)</h2>
+      <h2 className="font-serif text-2xl font-medium">Testing aids (for judges and testers)</h2>
 
       <Button tone={textMode ? "primary" : "secondary"} onClick={() => onTextMode(!textMode)} data-testid="toggle-text-mode">
         <Icon name="keyboard" /> Try without a microphone {textMode ? "(on)" : ""}

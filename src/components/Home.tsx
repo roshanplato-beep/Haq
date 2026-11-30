@@ -42,16 +42,18 @@ export default function Home({
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 pt-4" data-testid="which-language">
-        <h1 className="text-[2.5rem] font-bold leading-[1.05] tracking-[-0.03em]">Which language?</h1>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xl leading-snug text-muted">
+      <div className="flex flex-col items-center gap-4 pt-8 text-center" data-testid="which-language">
+        <h1 className="font-serif text-[3.25rem] font-medium leading-[0.98] tracking-[-0.02em]">
+          Which <em className="italic">language?</em>
+        </h1>
+        <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 font-serif text-2xl leading-snug text-muted">
           {others.map((l) => (
             <span key={l} lang={l}>
               {tpl(l).ui.whichLanguage}
             </span>
           ))}
         </p>
-        <p className="text-lg font-bold" data-testid="privacy">
+        <p className="max-w-[22rem] text-lg font-semibold" data-testid="privacy">
           Your information stays on this phone. Haq is free.
         </p>
       </div>
@@ -61,7 +63,7 @@ export default function Home({
           <Button
             key={l}
             lang={l}
-            className="min-h-20 rounded-3xl! text-2xl"
+            className="min-h-18 rounded-2xl! text-2xl"
             onClick={() => onPick(l)}
             data-testid={`lang-${l}`}
           >

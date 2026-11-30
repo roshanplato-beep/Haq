@@ -76,7 +76,7 @@ export default function Readback({
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="readback">
+      <h1 className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="readback">
         {finished ? t.ui.readbackDone : t.ui.readbackIntro}
       </h1>
       {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}

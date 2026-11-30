@@ -90,7 +90,7 @@ export default function CaseList({
   if (alerts.length === 0) return null;
   return (
     <section className="flex flex-col gap-3" data-testid="case-list">
-      <h2 className="pt-6 text-2xl font-bold tracking-[-0.01em]">My cases</h2>
+      <h2 className="pt-8 font-serif text-[2rem] font-medium">My cases</h2>
       {alerts.map(({ c, alert }) => {
         const t = tpl(c.lang);
         const d = c.interview.details;
