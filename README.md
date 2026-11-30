@@ -58,9 +58,10 @@ Copy `.env.example` to `.env` only if you want to try a provider. **Settings →
 | Key | What it does without the key | With the key |
 | --- | --- | --- |
 | `WISPR_API_KEY` | Browser SpeechRecognition | Wispr Flow speech-to-text through `/api/stt` |
+| `ELEVENLABS_API_KEY` | The device's own voices (none on many computers for Tamil, Telugu, Kannada, Malayalam) | A natural ElevenLabs voice for every question and read-back, in the detected language, through `/api/tts`. The device voice is used only if ElevenLabs fails. Optional: `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL` (default `eleven_v4`). |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Keyword rules only | If the rules cannot understand an answer, one field is turned into checked JSON through `/api/llm-field`. Never used for legal text. |
 
-Text-to-speech is always the browser's `speechSynthesis`.
+Without `ELEVENLABS_API_KEY`, speech uses the browser's `speechSynthesis`.
 
 ## Browser support
 

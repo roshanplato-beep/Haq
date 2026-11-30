@@ -8,7 +8,7 @@
  */
 
 export type SttSetting = "auto" | "wispr" | "browser";
-export type TtsSetting = "browser";
+export type TtsSetting = "auto" | "elevenlabs" | "browser";
 export type LlmSetting = "auto" | "anthropic" | "openai" | "none";
 
 export interface ProviderConfig {
@@ -19,7 +19,7 @@ export interface ProviderConfig {
 
 export const providerConfig = {
   stt: "auto", // "auto" | "wispr" | "browser"
-  tts: "browser", // browser speechSynthesis only
+  tts: "auto", // "auto" (ElevenLabs when its key is set, else browser) | "elevenlabs" | "browser"
   llm: "auto", // "auto" | "anthropic" | "openai" | "none"
 } as const satisfies ProviderConfig;
 
@@ -31,11 +31,20 @@ export const DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5";
  * supported), checked 2026-11-30.
  */
 export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
+/**
+ * ElevenLabs text-to-speech defaults; override with ELEVENLABS_MODEL / ELEVENLABS_VOICE_ID.
+ * eleven_v4 lists Hindi, Tamil, Telugu, Kannada, Malayalam and English
+ * (https://elevenlabs.io/docs/overview/models, read 2026-11-30). The voice id is the one used
+ * in ElevenLabs' own API reference examples; pick any voice from your ElevenLabs library.
+ */
+export const DEFAULT_ELEVENLABS_MODEL = "eleven_v4";
+export const DEFAULT_ELEVENLABS_VOICE = "JBFqnCBsd6RMkjVDRZzb";
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
 export type SttProvider = "wispr" | "browser";
 export type LlmProvider = "anthropic" | "openai" | "none";
+export type TtsProvider = "elevenlabs" | "browser";
 
 export type ProviderStatus =
   | "connected"
@@ -48,7 +57,7 @@ export type ProviderStatus =
 export interface ProvidersResponse {
   stt: { provider: SttProvider; status: ProviderStatus };
   llm: { provider: LlmProvider; status: ProviderStatus };
-  tts: { provider: "browser"; status: "using browser speech" };
+  tts: { provider: TtsProvider; status: ProviderStatus };
 }
 
 /** A key counts as set only when it has non-blank content. */
@@ -59,6 +68,27 @@ export function hasKey(value: string | undefined): value is string {
 export function wisprKey(env: Env): string | null {
   const v = env.WISPR_API_KEY;
   return hasKey(v) ? v.trim() : null;
+}
+
+export function elevenlabsKey(env: Env): string | null {
+  const v = env.ELEVENLABS_API_KEY;
+  return hasKey(v) ? v.trim() : null;
+}
+
+/** Text-to-speech provider. ElevenLabs only when its key is set; otherwise the browser's voices. */
+export function resolveTts(env: Env, config: ProviderConfig = providerConfig): TtsProvider {
+  if (config.tts === "browser") return "browser";
+  return elevenlabsKey(env) !== null ? "elevenlabs" : "browser";
+}
+
+export function resolveElevenlabsModel(env: Env): string {
+  const v = env.ELEVENLABS_MODEL;
+  return hasKey(v) ? v.trim() : DEFAULT_ELEVENLABS_MODEL;
+}
+
+export function resolveElevenlabsVoice(env: Env): string {
+  const v = env.ELEVENLABS_VOICE_ID;
+  return hasKey(v) ? v.trim() : DEFAULT_ELEVENLABS_VOICE;
 }
 
 export function anthropicKey(env: Env): string | null {
@@ -107,7 +137,7 @@ export function resolveOpenAIModel(env: Env): string {
 /* Health: "connected" only after a real request succeeded.            */
 /* ------------------------------------------------------------------ */
 
-type RemoteProvider = "wispr" | "anthropic" | "openai";
+type RemoteProvider = "wispr" | "anthropic" | "openai" | "elevenlabs";
 
 /**
  * Outcome of the most recent real call to each provider, per server process.
@@ -143,6 +173,9 @@ export function providersStatus(env: Env, config: ProviderConfig = providerConfi
       llm === "none"
         ? { provider: "none", status: config.llm === "none" ? "disabled" : "key not set" }
         : { provider: llm, status: remoteStatus(llm) },
-    tts: { provider: "browser", status: "using browser speech" },
+    tts:
+      resolveTts(env, config) === "elevenlabs"
+        ? { provider: "elevenlabs", status: remoteStatus("elevenlabs") }
+        : { provider: "browser", status: "using browser speech" },
   };
 }

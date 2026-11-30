@@ -1,7 +1,7 @@
 /**
  * React hook for speech. Use only from client components ("use client").
- * It asks /api/providers once whether Wispr is configured; otherwise it uses
- * the browser's own speech recognition. Speaking is always the browser's.
+ * It asks /api/providers once whether Wispr (listening) and ElevenLabs (speaking) are set
+ * up; otherwise it uses the browser's own speech recognition and voices.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/types";
@@ -31,15 +31,25 @@ function wisprUsable(body: unknown): boolean {
   return body.stt.provider === "wispr" && body.stt.status !== "key not set";
 }
 
-/** Shared by every component on the page: /api/providers is fetched once. */
-let providerPromise: Promise<SttProvider> | null = null;
+function cloudVoiceUsable(body: unknown): boolean {
+  if (!isRecord(body) || !isRecord(body.tts)) return false;
+  return body.tts.provider === "elevenlabs" && body.tts.status !== "key not set";
+}
 
-function loadSttProvider(): Promise<SttProvider> {
+interface Providers {
+  stt: SttProvider;
+  cloudVoice: boolean;
+}
+
+/** Shared by every component on the page: /api/providers is fetched once. */
+let providerPromise: Promise<Providers> | null = null;
+
+function loadProviders(): Promise<Providers> {
   if (providerPromise === null) {
     providerPromise = fetch("/api/providers", { cache: "no-store" })
       .then(async (res): Promise<unknown> => (res.ok ? await res.json() : null))
-      .then((body): SttProvider => (wisprUsable(body) ? "wispr" : "browser"))
-      .catch((): SttProvider => "browser");
+      .then((body): Providers => ({ stt: wisprUsable(body) ? "wispr" : "browser", cloudVoice: cloudVoiceUsable(body) }))
+      .catch((): Providers => ({ stt: "browser", cloudVoice: false }));
   }
   return providerPromise;
 }
@@ -48,13 +58,17 @@ export function useSpeech(): UseSpeech {
   const [state, setState] = useState<SpeechState>("idle");
   const [micState, setMicState] = useState<MicState>("unknown");
   const [provider, setProvider] = useState<SttProvider>("browser");
+  const [cloudVoice, setCloudVoice] = useState(false);
   const serviceRef = useRef<SpeechService | null>(null);
   const opRef = useRef(0);
+  const cloudRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
-    void loadSttProvider().then((p) => {
-      if (alive) setProvider(p);
+    void loadProviders().then((p) => {
+      if (!alive) return;
+      setProvider(p.stt);
+      setCloudVoice(p.cloudVoice);
     });
     void detectMicState().then((m) => {
       if (alive) setMicState(m);
@@ -67,12 +81,13 @@ export function useSpeech(): UseSpeech {
 
   const getService = useCallback((): SpeechService => {
     const current = serviceRef.current;
-    if (current !== null && current.provider === provider) return current;
+    if (current !== null && current.provider === provider && cloudRef.current === cloudVoice) return current;
     current?.cancel();
-    const next = createSpeechService(provider);
+    const next = createSpeechService(provider, cloudVoice);
     serviceRef.current = next;
+    cloudRef.current = cloudVoice;
     return next;
-  }, [provider]);
+  }, [provider, cloudVoice]);
 
   const speak = useCallback(
     async (text: string, lang: Lang, rate?: number): Promise<SpeakResult> => {
@@ -101,7 +116,7 @@ export function useSpeech(): UseSpeech {
         } else if (result.reason === "blocked") {
           setMicState("blocked");
         } else if (result.reason === "key not set" && service.provider === "wispr") {
-          providerPromise = Promise.resolve("browser");
+          providerPromise = Promise.resolve({ stt: "browser", cloudVoice });
           setProvider("browser");
         } else if (result.reason === "error" || result.reason === "unsupported") {
           void detectMicState().then(setMicState);

@@ -55,7 +55,11 @@ export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvaila
     return {
       rows: [
         { key: "stt", label: "Speech to text", status: stt },
-        { key: "tts", label: "Text to speech", status: body.tts.status },
+        {
+          key: "tts",
+          label: "Voice",
+          status: body.tts.provider === "elevenlabs" ? `ElevenLabs: ${body.tts.status}` : "using browser speech (ElevenLabs: key not set)",
+        },
         { key: "llm", label: "Language model (optional, one field at a time)", status: llm },
       ],
       llmAvailable: body.llm.provider !== "none" && body.llm.status !== "key not set",

@@ -48,3 +48,8 @@
 - Mixed and romanized Tamil, Hindi and Telugu detected and understood.
 - All screen text switches to the detected language; testing aids folded away (open with ?testing=1).
 - Verified: typecheck clean; 506 unit tests passed; build ok; 18 end-to-end tests passed, including three voice-only runs with a scripted speech recogniser (a whole Tamil case from first words to print with one tap; Hinglish; silence then tap). Checked at 375 px.
+
+## Phase 8: natural voice with ElevenLabs (done)
+- `/api/tts` calls ElevenLabs (eleven_v4) when `ELEVENLABS_API_KEY` is set; every question and read-back is spoken in that voice, with the device voice only as a fallback. Clips are cached in memory.
+- Settings show "ElevenLabs: key not set / key set, not yet checked / connected / last request failed".
+- Verified: unit tests for the route (request format, key never leaked, errors) and the client wrapper (natural voice used, cache, fallbacks, never listens while speaking); 18 end-to-end tests pass. Not verified with a real ElevenLabs key.
