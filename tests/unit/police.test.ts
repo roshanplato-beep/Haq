@@ -51,7 +51,7 @@ describe("the police complaint (fixed template)", () => {
   it("finds police stations near the person on a map", () => {
     expect(mapLink({ lat: 13.0827, lng: 80.2707 })).toBe("https://www.google.com/maps?q=13.08270,80.27070");
     expect(nearestPoliceLink({ lat: 13.0827, lng: 80.2707 })).toBe("https://www.google.com/maps/search/police+station/@13.08270,80.27070,15z");
-    expect(nearestPoliceLink(null)).toBe("https://www.google.com/maps/search/police+station");
+    expect(nearestPoliceLink(null)).toBe("https://www.google.com/maps/search/police+station+near+me");
   });
 });
 

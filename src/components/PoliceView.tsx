@@ -8,15 +8,13 @@ import { displayDate } from "@/lib/deadline";
 import { buildPolice, nearestPoliceLink, ownWords, policeText, type Gps, type PoliceComplaint } from "@/lib/police";
 import { tpl } from "@/lib/templates";
 import { useListenForYes } from "@/lib/useListenForYes";
+import { lastLocation, requestLocation } from "@/lib/location";
 import type { SpeechApi } from "@/lib/speechApi";
 import type { IsoDate, Lang } from "@/lib/types";
 
-/** The last location the person allowed, for the "nearest police station" map. */
-let lastGps: Gps | null = null;
-
 /** Open a map of police stations near the person (from a tap, so the browser allows it). */
 export function openNearestPolice(): void {
-  window.open(nearestPoliceLink(lastGps), "_blank", "noopener,noreferrer");
+  window.open(nearestPoliceLink(lastLocation()), "_blank", "noopener,noreferrer");
 }
 
 type LocationState = "asking" | "added" | "denied" | "unavailable";
@@ -49,8 +47,8 @@ export default function PoliceView({
   onBack: () => void;
 }) {
   const t = tpl(lang);
-  const [gps, setGps] = useState<Gps | null>(lastGps);
-  const [location, setLocation] = useState<LocationState>(lastGps ? "added" : "asking");
+  const [gps, setGps] = useState<Gps | null>(lastLocation());
+  const [location, setLocation] = useState<LocationState>(lastLocation() ? "added" : "asking");
   const [name, setName] = useState(complaint.name ?? "");
   const [phone, setPhone] = useState(complaint.phone ?? "");
   const [readBackDone, setReadBackDone] = useState(false);
@@ -72,16 +70,12 @@ export default function PoliceView({
       return;
     }
     setLocation("asking");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const g = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        lastGps = g;
+    void requestLocation().then((g) => {
+      if (g) {
         setGps(g);
         setLocation("added");
-      },
-      () => setLocation("denied"),
-      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
-    );
+      } else setLocation("denied");
+    });
   }, []);
 
   // Open: say why the location is needed, ask the phone for it, then read the complaint back.
@@ -89,7 +83,7 @@ export default function PoliceView({
     const op = ++opRef.current;
     const u = tpl(lang).ui;
     void (async () => {
-      if (!lastGps) {
+      if (!lastLocation()) {
         await speech.speak(u.policeLocationAsk, lang);
         if (op !== opRef.current) return;
         askLocation();

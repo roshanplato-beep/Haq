@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fill } from "@/lib/fill";
 import { tpl } from "@/lib/templates";
+import { nearbyLink } from "@/lib/offices";
 import type { Lang } from "@/lib/types";
 
 /**
@@ -36,7 +37,7 @@ export function mapLink(g: Gps): string {
 
 /** A map search for police stations around the person (opened only when they tap it). */
 export function nearestPoliceLink(g: Gps | null): string {
-  return g ? `https://www.google.com/maps/search/police+station/@${g.lat.toFixed(5)},${g.lng.toFixed(5)},15z` : "https://www.google.com/maps/search/police+station";
+  return nearbyLink("police", g);
 }
 
 export interface PoliceBlock {

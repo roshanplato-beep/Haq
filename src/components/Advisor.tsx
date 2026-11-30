@@ -10,6 +10,9 @@ import { askAdvisor, type AdvisorResult } from "@/lib/adviceClient";
 import { languageSwitch } from "@/lib/detectLang";
 import { looksLikeQuestion } from "@/lib/llmClient";
 import { parseYesNo } from "@/lib/parse";
+import { lastLocation, requestLocation } from "@/lib/location";
+import { nearbyLink, officeOfAction } from "@/lib/offices";
+import type { Gps } from "@/lib/police";
 import { fill } from "@/lib/fill";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
@@ -76,6 +79,8 @@ export default function Advisor(props: Props) {
   const [highlight, setHighlight] = useState<string | null>(null);
   /** What Haq can do now (from the latest plan), shown as big buttons. */
   const [actions, setActions] = useState<ResolvedAction[]>([]);
+  /** The person's location, once they allow it, for "near me" maps. */
+  const [gps, setGps] = useState<Gps | null>(lastLocation());
 
   const newOp = useCallback((): number => {
     speech.cancel();
@@ -119,6 +124,7 @@ export default function Advisor(props: Props) {
       switch (r.kind) {
         case "ask":
         case "answer":
+        case "general":
           turnsRef.current.push({ who: "haq", text: r.say });
           await say(r.say, op);
           return;
@@ -140,6 +146,7 @@ export default function Advisor(props: Props) {
           setPlan(p);
           setActions(r.actions);
           setHighlight(null);
+          if (r.actions.some((a) => officeOfAction(a.kind))) void requestLocation().then((g) => g && setGps(g));
           planRef.current = p;
           turnsRef.current.push({ who: "haq", text: `${PLAN_MARK} ${r.say} ${r.steps.join(" ")}`.slice(0, 1500) });
           const canPolice = r.police !== null && r.actions.some((a) => a.kind === "write_police");
@@ -282,6 +289,17 @@ export default function Advisor(props: Props) {
         // Opened from a tap (a browser opens new pages only from a tap), with the phone's location if allowed.
         openNearestPolice();
         return true;
+      case "find_municipal":
+      case "find_post":
+      case "find_csc":
+      case "find_electricity":
+      case "find_ration":
+      case "find_taluk":
+      case "find_hospital": {
+        const office = officeOfAction(kind);
+        if (office) window.open(nearbyLink(office, lastLocation()), "_blank", "noopener,noreferrer");
+        return true;
+      }
       case "write_rti":
         write("rti");
         return true;
@@ -304,6 +322,16 @@ export default function Advisor(props: Props) {
   // on its own: it is lit up, and Haq says "tap the green button"; the person's tap does it.
   actRef.current = async (action: ResolvedAction, op: number): Promise<void> => {
     const u = tpl(langRef.current).ui;
+    const office = officeOfAction(action.kind);
+    if (office) {
+      const p = planRef.current;
+      setActions(p ? [action, ...p.actions.filter((a) => a.id !== action.id)] : [action]);
+      setPlan(p);
+      setHighlight(action.id);
+      void requestLocation().then((g) => g && setGps(g));
+      await say(fill(u.actFindSay, { office: tpl(langRef.current).offices[office] }), op);
+      return;
+    }
     if (action.kind === "call" || action.kind === "open") {
       const p = planRef.current;
       const list = p ? [action, ...p.actions.filter((a) => a.id !== action.id)] : [action];
@@ -385,7 +413,7 @@ export default function Advisor(props: Props) {
 
       {actions.length > 0 && (
         <div className="w-full text-left">
-          <ActionList actions={actions} lang={lang} highlight={highlight} onBuiltin={(k) => void doBuiltin(k)} />
+          <ActionList actions={actions} lang={lang} highlight={highlight} gps={gps} onBuiltin={(k) => void doBuiltin(k)} />
         </div>
       )}
 

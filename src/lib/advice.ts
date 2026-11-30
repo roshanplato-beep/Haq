@@ -32,7 +32,22 @@ const text = (max: number) => z.string().trim().min(1).max(max);
  * application or the letter to the officer, read a form, or add a follow-up reminder. Calls and
  * official web pages come from data/schemes.json (verified actions, e.g. "gcc.call").
  */
-export const BUILTIN_ACTIONS = ["write_complaint", "write_police", "nearest_police", "write_rti", "write_letter", "read_form", "remind"] as const;
+export const BUILTIN_ACTIONS = [
+  "write_complaint",
+  "write_police",
+  "nearest_police",
+  "find_municipal",
+  "find_post",
+  "find_csc",
+  "find_electricity",
+  "find_ration",
+  "find_taluk",
+  "find_hospital",
+  "write_rti",
+  "write_letter",
+  "read_form",
+  "remind",
+] as const;
 export type BuiltinAction = (typeof BUILTIN_ACTIONS)[number];
 
 export const ResolvedActionSchema = z.object({
@@ -67,6 +82,8 @@ export const ModelReplySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
   z.object({ kind: z.literal("act"), action: z.string().min(1).max(60) }),
   z.object({ kind: z.literal("end"), say: text(600) }),
+  // Any other question (general knowledge, how-to, maths, health basics…), answered by Gemini.
+  z.object({ kind: z.literal("general"), say: text(1500) }),
 ]);
 export type ModelReply = z.infer<typeof ModelReplySchema>;
 
@@ -100,7 +117,8 @@ export type AdviceReply =
   | ({ kind: "plan" } & AdvicePlan)
   | { kind: "write"; which: Purpose }
   | { kind: "act"; action: ResolvedAction }
-  | { kind: "end"; say: string };
+  | { kind: "end"; say: string }
+  | { kind: "general"; say: string };
 
 const SourceSchema = z.object({ name: z.string(), url: z.string().url() });
 
@@ -152,6 +170,7 @@ export const AdviceReplySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
   z.object({ kind: z.literal("act"), action: ResolvedActionSchema }),
   z.object({ kind: z.literal("end"), say: text(1200) }),
+  z.object({ kind: z.literal("general"), say: text(1500) }),
 ]);
 
 /** Digit blocks Haq may see: ASCII, Devanagari, Tamil, Telugu, Kannada, Malayalam. */
@@ -211,6 +230,19 @@ function sentenceOk(sentence: string, allowed: Allowed): boolean {
   const numbersOk = numbersIn(sentence).every((n) => allowed.numbers.has(n) || (Number(n) <= FREE_NUMBER_MAX && !n.includes(".")));
   const sitesOk = sitesIn(sentence).every((s) => allowed.sites.has(s));
   return numbersOk && sitesOk;
+}
+
+/** Words that make a number a phone or helpline number, in Haq's languages. */
+const CONTACT_WORDS = /\b(call|dial|phone|helpline|toll[- ]?free|whatsapp|sms|contact|number)\b|அழை|கால்|போன்|ஃபோன்|நம்பர்|எண்ணுக்கு|कॉल|फ़ोन|फोन|नंबर|हेल्पलाइन|डायल|కాల్|ఫోన్|నంబర్|హెల్ప్‌లైన్/i;
+
+/**
+ * In a general answer: does this sentence give a phone number or a website that no official
+ * fact (or the person, or Haq earlier) gave? Ordinary numbers (years, sums, sizes) are fine.
+ */
+export function inventsContact(sentence: string, allowed: Allowed): boolean {
+  if (sitesIn(sentence).some((s) => !allowed.sites.has(s))) return true;
+  if (!CONTACT_WORDS.test(sentence)) return false;
+  return numbersIn(sentence).some((n) => n.replace(/\D/g, "").length >= 3 && !allowed.numbers.has(n));
 }
 
 /**
@@ -274,6 +306,17 @@ export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllo
       const facts = relevantFacts(reply.facts, [reply.say, ...personWords].join(" "));
       const say = keepVerified(reply.say, allowedFrom(facts, personWords, extraAllowedText));
       return say ? { kind: "answer", say, sources: sourcesFor(facts) } : null;
+    }
+    case "general": {
+      // A free answer, except that it can never hand out a phone number or website no official
+      // fact gave: an invented helpline is the one mistake that sends a person the wrong way.
+      const allowed = allowedFrom(relevantFacts([...SCHEME_FACTS.keys()], [reply.say, ...personWords].join(" ")), personWords, extraAllowedText);
+      const say = reply.say
+        .split(/(?<=[.!?।])\s+/)
+        .filter((s) => s.trim() && !inventsContact(s, allowed))
+        .join(" ")
+        .trim();
+      return say ? { kind: "general", say } : null;
     }
     case "act": {
       const about = turns.map((t) => t.text).join(" ");

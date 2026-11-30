@@ -93,3 +93,9 @@
 - Real test: phone snatching in Delhi -> asked name and phone -> police plan with write_police, nearest_police, dp.online; UPI fraud (Hindi) -> 1930 first. Replies 1.6-1.8 s.
 - Silent browser tests. docs/PRODUCT.md: name, pitch, non-technical and technical details.
 - Verified: 590 unit tests, 29 end-to-end tests.
+
+## Phase 17: offices near me, any question, Chennai Tamil (done)
+- find_* actions: map of the nearest offices with location permission; real test: Tamil "corporation office எங்க இருக்கு?" -> find_municipal in 1.3 s.
+- general replies: real test "why is the sun so hot?" in Chennai Tamil (1.5 s), "25 x 4, who wrote Thirukkural?" (1.2 s).
+- All 143 Tamil screen strings rewritten in Chennai Tamil; Gemini told to speak Chennai Tamil.
+- Verified: 599 unit tests, 31 end-to-end tests.

@@ -30,7 +30,7 @@ const MAX_IMAGE_CHARS = 8_000_000;
 
 const LANGUAGE_NAMES: Record<Lang, string> = {
   hi: "Hindi (Devanagari script)",
-  ta: "Tamil (Tamil script)",
+  ta: "Tamil (Tamil script): everyday spoken Chennai Tamil, friendly and simple, not formal written Tamil, mixing in the common English words people in Chennai use (form, office, apply, complaint, status, problem, phone)",
   te: "Telugu (Telugu script)",
   kn: "Kannada (Kannada script)",
   ml: "Malayalam (Malayalam script)",

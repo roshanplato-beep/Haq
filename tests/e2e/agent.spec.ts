@@ -149,6 +149,23 @@ test('"yes" to the offered police complaint opens it at once, without asking the
   expect(calls).toBe(1);
 });
 
+test("'where is the corporation office near me?': location allowed, map of offices around the person lit up", async ({ page }) => {
+  const act = { kind: "act", action: { id: "find_municipal", kind: "find_municipal", value: null, name: null } };
+  await fakeAgent(page, [act]);
+  await tell(page, "where is the corporation office near me?");
+  const map = page.getByTestId("action-find_municipal");
+  await expect(map).toHaveAttribute("data-lit", "yes");
+  await expect(map).toContainText("Show municipal office near me (map)");
+  await expect(map).toHaveAttribute("href", "https://www.google.com/maps/search/municipal+corporation+office/@28.56770,77.24330,15z");
+  await expect(page.getByTestId("advisor-line")).toContainText("I'll show the nearest municipal office on a map");
+});
+
+test("any other question gets an answer", async ({ page }) => {
+  await fakeAgent(page, [{ kind: "general", say: "Plants make their food from sunlight, water and air. This is called photosynthesis." }]);
+  await tell(page, "how do plants make food?");
+  await expect(page.getByTestId("advisor-line")).toHaveText("Plants make their food from sunlight, water and air. This is called photosynthesis.");
+});
+
 test('"call them": the verified call is lit up for the person to tap', async ({ page }) => {
   const act = { kind: "act", action: { id: "gcc.call", kind: "call", value: "1913", name: "Greater Chennai Corporation complaints" } };
   await fakeAgent(page, [STREETLIGHT_PLAN, act]);

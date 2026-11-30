@@ -102,13 +102,13 @@ test("the first screen is in English until the language is detected, then everyt
   await page.getByTestId("home-answer").fill("என் கிசான் பணம் வரவில்லை");
   await page.getByTestId("home-send").click();
   await expect(page.getByTestId("advisor")).toHaveAttribute("lang", "ta");
-  await expect(page.locator("header")).toContainText("இலவச");
+  await expect(page.locator("header")).toContainText("Free உதவி");
   await page.getByTestId("advisor-close").click();
 
-  await expect(page.getByTestId("home-title")).toContainText("சொல்லுங்கள்");
-  await expect(page.getByTestId("home-read-form")).toHaveText("படிவத்தைப் படி");
+  await expect(page.getByTestId("home-title")).toContainText("சொல்லுங்க.");
+  await expect(page.getByTestId("home-read-form")).toHaveText("Form-அ படி");
   await expect(page.getByTestId("speak-prompts").locator("[lang]")).toHaveCount(1);
-  await expect(page.getByTestId("privacy")).toContainText("இலவசம்");
+  await expect(page.getByTestId("privacy")).toContainText("Haq free தான்");
 });
 
 test("without a Gemini key the first screen goes straight to writing, as before", async ({ page }) => {

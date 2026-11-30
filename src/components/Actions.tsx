@@ -6,6 +6,9 @@ import type { BuiltinAction, ResolvedAction } from "@/lib/advice";
 import { addDays, buildIcs } from "@/lib/deadline";
 import { fill } from "@/lib/fill";
 import { hostOf } from "@/lib/schemes";
+import { lastLocation } from "@/lib/location";
+import { nearbyLink, officeOfAction } from "@/lib/offices";
+import type { Gps } from "@/lib/police";
 import { tpl } from "@/lib/templates";
 import type { IsoDate, Lang } from "@/lib/types";
 
@@ -28,6 +31,16 @@ export function actionLabel(a: ResolvedAction, lang: Lang): string {
       return u.actPolice;
     case "nearest_police":
       return u.actNearestPolice;
+    case "find_municipal":
+    case "find_post":
+    case "find_csc":
+    case "find_electricity":
+    case "find_ration":
+    case "find_taluk":
+    case "find_hospital": {
+      const office = officeOfAction(a.kind);
+      return fill(u.actFind, { office: office ? tpl(lang).offices[office] : "" });
+    }
     case "write_rti":
       return u.adviseWriteRti;
     case "write_letter":
@@ -63,11 +76,14 @@ export function ActionList({
   lang,
   highlight,
   onBuiltin,
+  gps = null,
 }: {
   actions: readonly ResolvedAction[];
   lang: Lang;
   highlight: string | null;
   onBuiltin: (kind: BuiltinAction) => void;
+  /** The person's location, when they allowed it, for "near me" maps. */
+  gps?: Gps | null;
 }) {
   const highlighted = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -82,6 +98,30 @@ export function ActionList({
         const tone = lit || (i === 0 && !highlight) ? "primary" : "secondary";
         const ring = lit ? "ring-4 ring-[#2f9e5b]" : "";
         const label = actionLabel(a, lang);
+        const office = officeOfAction(a.kind);
+        if (office) {
+          // A map of these offices around the person; their tap opens it.
+          return (
+            <a
+              key={a.id}
+              ref={
+                lit
+                  ? (el) => {
+                      highlighted.current = el;
+                    }
+                  : undefined
+              }
+              href={nearbyLink(office, gps ?? lastLocation())}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={`${buttonClass(tone)} ${ring} w-full flex-wrap text-left`}
+              data-testid={`action-${a.id}`}
+              data-lit={lit ? "yes" : "no"}
+            >
+              <Icon name="link" /> <span>{label}</span>
+            </a>
+          );
+        }
         if (a.kind === "call" || a.kind === "open") {
           return (
             <a

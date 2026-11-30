@@ -212,7 +212,9 @@
     "policeNoPortal": "Your complaint is ready. Print it or share it, and give it at any police station: under Zero FIR you can file at any police station. The map shows the nearest one.",
     "policeNotDirect": "Haq cannot file it with the police by itself: no police department offers that to apps. The official page or the police station registers it.",
     "policeEmergency": "In danger now? Call 112.",
-    "policePhone": "Your phone number (for the police to call you)"
+    "policePhone": "Your phone number (for the police to call you)",
+    "actFind": "Show {{office}} near me (map)",
+    "actFindSay": "I'll show the nearest {{office}} on a map, with the address and directions. If the phone asks for your location, allow it, then tap the green button."
   },
   "rti": {
     "heading": "Application for information under Section 6(1) of the Right to Information Act, 2005",
@@ -337,5 +339,15 @@
       "accident": "an accident",
       "other": "an incident"
     }
+  },
+  "offices": {
+    "municipal": "municipal office",
+    "police": "police station",
+    "post": "post office",
+    "csc": "Common Service Centre",
+    "electricity": "electricity office",
+    "ration": "ration shop",
+    "taluk": "taluk office",
+    "hospital": "government hospital"
   }
 }
