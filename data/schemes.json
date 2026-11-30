@@ -1,0 +1,212 @@
+{
+  "dateRead": "2026-11-30",
+  "note": "Facts about government schemes, each read from an official government website on dateRead. Gemini may state amounts, eligibility, deadlines, helplines and websites only from these facts; anything else it must send to the office. Quotes are copied from the source page.",
+  "schemes": {
+    "pm_kisan": {
+      "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+      "aliases": ["PM Kisan", "Kisan Samman Nidhi", "PM-KISAN", "kisan money", "farmer 6000", "கிசான்", "பிஎம் கிசான்", "किसान सम्मान निधि", "पीएम किसान", "పీఎం కిసాన్", "కిసాన్ సమ్మాన్ నిధి"],
+      "category": "other_scheme",
+      "facts": {
+        "pm_kisan.amount": {
+          "statement": "PM-KISAN gives income support of ₹6,000 per year, in three equal instalments, to all land-holding farmer families.",
+          "sourceUrl": "https://pmkisan.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "Under the scheme an income support of 6,000/- per year in three equal installments will be provided to all land holding farmer families."
+        },
+        "pm_kisan.family": {
+          "statement": "For PM-KISAN, a family means husband, wife and minor children.",
+          "sourceUrl": "https://pmkisan.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "Definition of family for the scheme is husband, wife and minor children."
+        },
+        "pm_kisan.ekyc": {
+          "statement": "eKYC is mandatory for farmers registered under PM-KISAN.",
+          "sourceUrl": "https://pmkisan.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "eKYC is MANDATORY for PMKISAN Registered Farmers."
+        },
+        "pm_kisan.status": {
+          "statement": "Farmers can check their PM-KISAN eligibility status on 'Know Your Status' on the PM-KISAN website (pmkisan.gov.in) or mobile app, or through the Kisan eMitra chatbot; beneficiary status can be checked with the Aadhaar number.",
+          "sourceUrl": "https://pmkisan.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "Farmers are requested to check their eligibility status on Know Your Status (KYS) of PM KISAN website/ mobile app or Kisan eMitra chatbot for further details."
+        },
+        "pm_kisan.excluded": {
+          "statement": "Not eligible for PM-KISAN: institutional land holders; present or former holders of constitutional posts, ministers, MPs, MLAs, MLCs, mayors and district panchayat chairpersons; serving or retired central or state government employees (except Group D / Class IV / Multi Tasking Staff); retired pensioners with a monthly pension of ₹10,000 or more (with the same exception); anyone who paid income tax in the last assessment year; registered practising doctors, engineers, lawyers, chartered accountants and architects.",
+          "sourceUrl": "https://pmkisan.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "All superannuated/retired pensioners whose monthly pension is Rs.10,000/-or more ... All Persons who paid Income Tax in last assessment year"
+        },
+        "pm_kisan.enrol": {
+          "statement": "To enrol in PM-KISAN a farmer needs an Aadhaar card, land holding papers and a savings bank account; enrolment can be done through a Common Service Centre (CSC).",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-kisan",
+          "dateRead": "2026-11-30",
+          "quote": "Aadhaar Card / Landholding papers / Savings Bank Account. ... After saving the application form make payment through CSC ID. ... Check the Beneficiary status through the Aadhaar number."
+        }
+      }
+    },
+    "kvp": {
+      "name": "Kisan Vikas Patra (KVP)",
+      "aliases": ["Kisan Vikas", "KVP", "கிசான் விகாஸ் பத்ரா", "किसान विकास पत्र", "కిసాన్ వికాస్ పత్ర"],
+      "category": "other_scheme",
+      "facts": {
+        "kvp.what": {
+          "statement": "Kisan Vikas Patra is a National Savings certificate: you deposit money and it doubles on maturity. It is not a payment scheme. Minimum deposit ₹1,000, then in multiples of ₹100, with no maximum.",
+          "sourceUrl": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=56",
+          "dateRead": "2026-11-30",
+          "quote": "Minimum ₹ 1000/- and thereafter in multiples of ₹100. No maximum deposit limit. ... Money Doubles on Maturity."
+        },
+        "kvp.where": {
+          "statement": "Kisan Vikas Patra can be opened at post offices and authorised banks, and can be transferred to another person or another post office.",
+          "sourceUrl": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=56",
+          "dateRead": "2026-11-30",
+          "quote": "Account can be opened in Post offices and in authorised banks. KVP can be transferred from one person to another and from one post office to another."
+        },
+        "kvp.early": {
+          "statement": "Kisan Vikas Patra can be encashed early after two and a half years from the date of investment, at prescribed rates.",
+          "sourceUrl": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=56",
+          "dateRead": "2026-11-30",
+          "quote": "KVP can be encashed after 2 and half years from the date of investment at the following rates."
+        },
+        "kvp.who": {
+          "statement": "An adult can open a Kisan Vikas Patra for himself or herself or for a minor; a minor of 10 years or more can open one; up to three adults can hold one jointly.",
+          "sourceUrl": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=56",
+          "dateRead": "2026-11-30",
+          "quote": "A single holder type account may be opened by by an adult for himself or on behalf of a minor. A single holder type account may also be opened by a minor on attaining the age of 10 years. Joint 'A' Type account may be opened by up to three adults"
+        }
+      }
+    },
+    "nsap": {
+      "name": "National Social Assistance Programme (old age, widow and disability pensions)",
+      "aliases": ["old age pension", "widow pension", "disability pension", "NSAP", "IGNOAPS", "IGNWPS", "IGNDPS", "family benefit", "முதியோர் ஓய்வூதியம்", "விதவை ஓய்வூதியம்", "மாற்றுத்திறனாளி ஓய்வூதியம்", "वृद्धावस्था पेंशन", "विधवा पेंशन", "विकलांग पेंशन", "వృద్ధాప్య పింఛను", "వితంతు పింఛను"],
+      "category": "pension",
+      "facts": {
+        "nsap.old_age": {
+          "statement": "Old age pension (IGNOAPS): for people aged 60 or more in Below Poverty Line families. The central share is ₹200 a month up to 79 years and ₹500 a month from 80 years; states may add more, so people get between ₹200 and ₹1,000 depending on the state.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/nsap-ignoaps",
+          "dateRead": "2026-11-30",
+          "quote": "The central contribution of pension under the Indira Gandhi National Old Age Pension Scheme (IGNOAPS) is Rs. 200/- per month per beneficiary up to 79 years and Rs.500/- per month per beneficiary from 80 year onwards and the State Governments may contribute over and above to this amount. At present old age beneficiaries are getting anywhere between Rs. 200/- to Rs. 1000/- depending on the State Contribution. All the persons who are 60 years of age in a BPL family are eligible to get an old age pension."
+        },
+        "nsap.widow": {
+          "statement": "Widow pension (IGNWPS): central assistance of ₹300 a month, and ₹500 a month for widows aged 80 and above; the state may add its own share.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187327",
+          "dateRead": "2026-11-30",
+          "quote": "300 per month as central assistance. For widows who are 80 years and above, the amount of central assistance is Rs. 500 per month"
+        },
+        "nsap.disability": {
+          "statement": "Disability pension (IGNDPS): central assistance of ₹300 a month, and ₹500 a month from 80 years.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187327",
+          "dateRead": "2026-11-30",
+          "quote": "The beneficiaries are eligible for central assistance of Rs. 300 per month. Beneficiaries who are 80 years and above receive Rs. 500 per month"
+        },
+        "nsap.family": {
+          "statement": "National Family Benefit Scheme: the family receives ₹20,000 to cope with the loss of its earner.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187327",
+          "dateRead": "2026-11-30",
+          "quote": "The family receives Rs. 20,000 as support to help them cope with the immediate financial difficulties arising from the loss."
+        },
+        "nsap.states": {
+          "statement": "These pensions are paid through the State or Union Territory government, which identifies the beneficiaries.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/nsap-ignoaps",
+          "dateRead": "2026-11-30",
+          "quote": "targeting the destitute ... to be identified by the States and UTs, with the objective of providing a basic level of financial aid."
+        },
+        "nsap.documents": {
+          "statement": "Documents for the old age pension: the application form, domicile certificate, residence proof (voter card, electricity bill or Aadhaar), age proof, Aadhaar number, bank passbook, ration card, and an affidavit that no other pension is received. One can also apply through the UMANG app.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/nsap-ignoaps",
+          "dateRead": "2026-11-30",
+          "quote": "Domicile Certificate / Residential Proof (Voter card/ Electricity Bill/Aadhar Card) / Age Proof ... / Aadhar Number / Bank Passbook / Ration Card / Affidavit ... One can download UMANG App"
+        }
+      }
+    },
+    "nsp": {
+      "name": "National Scholarship Portal (NSP)",
+      "aliases": ["scholarship", "National Scholarship Portal", "NSP", "post matric", "pre matric", "OTR", "கல்வி உதவித்தொகை", "ஸ்காலர்ஷிப்", "छात्रवृत्ति", "स्कॉलरशिप", "స్కాలర్‌షిప్", "ఉపకార వేతనం"],
+      "category": "scholarship",
+      "facts": {
+        "nsp.otr": {
+          "statement": "To apply for scholarships on the National Scholarship Portal (scholarships.gov.in) from 2024-25, a student needs a One Time Registration (OTR) number. It is made using Aadhaar or the Aadhaar Enrolment ID and is valid for the whole academic career.",
+          "sourceUrl": "https://scholarships.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "One Time Registration (OTR) is a unique number allotted to the student and is applicable for entire academic career on National Scholarship Portal. OTR is required to apply for the scholarships on National Scholarship Portal from AY 2024-25. OTR can be generated using Aadhaar/Aadhaar Enrollment number(EID)"
+        }
+      }
+    },
+    "mgnrega": {
+      "name": "MGNREGA (rural employment guarantee)",
+      "aliases": ["MGNREGA", "NREGA", "100 days work", "job card", "rural job", "நூறு நாள் வேலை", "மகாத்மா காந்தி வேலை", "मनरेगा", "नरेगा", "जॉब कार्ड", "ఉపాధి హామీ"],
+      "category": "other_scheme",
+      "facts": {
+        "mgnrega.days": {
+          "statement": "MGNREGA gives at least 100 days of guaranteed wage work in a financial year to every rural household whose adult members volunteer for unskilled work; any Indian citizen over 18 living in a rural area can apply.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "dateRead": "2026-11-30",
+          "quote": "providing provide at least 100 days of guaranteed wage employment in a financial year to every rural household whose adult members volunteer to do unskilled work. Any Indian citizen above the age of 18 years and residing in a rural area can apply to this scheme."
+        },
+        "mgnrega.fifteen_days": {
+          "statement": "Under MGNREGA, work must be given within 15 days of applying for it; if not, an unemployment allowance becomes due.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "dateRead": "2026-11-30",
+          "quote": "employment should be provided from the date that employment has been sought, or within 15 days of the date of application, whichever is later. Else, unemployment allowance becomes due."
+        },
+        "mgnrega.wages": {
+          "statement": "MGNREGA wages are paid within a week, or fifteen days at most.",
+          "sourceUrl": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "dateRead": "2026-11-30",
+          "quote": "Wages are paid within a week, or fifteen days at most."
+        }
+      }
+    },
+    "pmjay": {
+      "name": "Ayushman Bharat PM-JAY (health cover)",
+      "aliases": ["Ayushman Bharat", "Ayushman card", "PM-JAY", "PMJAY", "health card", "Vay Vandana", "ஆயுஷ்மான்", "आयुष्मान", "आयुष्मान कार्ड", "ఆయుష్మాన్"],
+      "category": "other_scheme",
+      "facts": {
+        "pmjay.cover": {
+          "statement": "Ayushman Bharat PM-JAY gives health cover of up to ₹5 lakh per family per year for secondary and tertiary hospital care.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1738169",
+          "dateRead": "2026-11-30",
+          "quote": "AB-PMJAY provides health assurance of up to Rs.5 Lakh per family per year for secondary and tertiary healthcare hospitalizations."
+        },
+        "pmjay.seniors": {
+          "statement": "Senior citizens aged 70 and above get free health cover of ₹5 lakh through the Ayushman Vay Vandana Card; the toll-free number is 14555.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288",
+          "dateRead": "2026-11-30",
+          "quote": "Ayushman Vay Vandana Card provides Rs 5 lakh free health cover to all senior citizens of the age 70 years. Citizens can also call on the toll-free number 14555"
+        }
+      }
+    },
+    "nfsa": {
+      "name": "Ration under the National Food Security Act (NFSA)",
+      "aliases": ["ration", "ration card", "PDS", "NFSA", "Antyodaya", "AAY", "free grain", "குடும்ப அட்டை", "ரேஷன்", "राशन", "राशन कार्ड", "రేషన్"],
+      "category": "ration_card",
+      "facts": {
+        "nfsa.entitlement": {
+          "statement": "Under the National Food Security Act, Antyodaya (AAY) households get 35 kg of foodgrains per household per month, and Priority Households get 5 kg per person per month, presently free of cost.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2179514",
+          "dateRead": "2026-11-30",
+          "quote": "the poor are entitled to 35 kg of foodgrains, per household per month, Priority Households (PHH) are entitled to 5 kg of foodgrains per person per month at uniform subsidized prices specified in Schedule-I prices (presently free of cost) of the Act."
+        }
+      }
+    },
+    "cpgrams": {
+      "name": "CPGRAMS (online public grievance portal)",
+      "aliases": ["CPGRAMS", "pgportal", "grievance", "complaint portal", "புகார்", "शिकायत", "ఫిర్యాదు"],
+      "category": null,
+      "facts": {
+        "cpgrams.what": {
+          "statement": "CPGRAMS (pgportal.gov.in) is an online portal, open 24x7, where citizens can lodge a grievance about any government service; it is connected to all central Ministries and Departments and to the States.",
+          "sourceUrl": "https://pgportal.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "an online platform available to the citizens 24x7 to lodge their grievances to the public authorities on any subject related to service delivery. It is a single portal connected to all the Ministries/Departments of Government of India and States."
+        },
+        "cpgrams.track": {
+          "statement": "A CPGRAMS grievance can be tracked with its registration ID; if the person is not satisfied after it is closed, rating it 'Poor' allows an appeal.",
+          "sourceUrl": "https://pgportal.gov.in/",
+          "dateRead": "2026-11-30",
+          "quote": "The status of the grievance filed in CPGRAMS can be tracked with the unique registration ID ... If the rating is 'Poor' the option to file an appeal is enabled."
+        }
+      }
+    }
+  }
+}

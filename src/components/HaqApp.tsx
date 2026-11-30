@@ -27,7 +27,9 @@ import {
 import { todayWithOffset } from "@/lib/clock";
 import type { DemoPerson } from "@/lib/demo";
 import { fetchProviders, useStableSpeech, type ProviderRow } from "@/lib/speechApi";
-import type { Lang } from "@/lib/types";
+import type { Lang, Purpose } from "@/lib/types";
+import Advisor from "@/components/Advisor";
+import { interviewFromAdvice, type AdvicePlan, type Turn } from "@/lib/advice";
 
 export default function HaqApp() {
   const { api, status } = useStableSpeech();
@@ -45,7 +47,10 @@ export default function HaqApp() {
   const [brainAvailable, setBrainAvailable] = useState(false);
   /** The camera's form reader is open, in this language. */
   const [formLang, setFormLang] = useState<Lang | null>(null);
+  /** The advisor is open: understanding the person's problem before any document. */
+  const [advice, setAdvice] = useState<{ lang: Lang; story: string } | null>(null);
   const today = todayWithOffset(offsetDays);
+  const handsFree = !textMode && status.micState !== "blocked" && status.micState !== "unsupported";
 
   const refreshCases = useCallback(async () => setCases(await listCases()), []);
 
@@ -79,25 +84,39 @@ export default function HaqApp() {
     };
   }, []);
 
-  /** Start a case in the detected language; the story the person told is its first answer. */
-  const startCase = async (lang: Lang, person: DemoPerson | null, story: string) => {
-    api.cancel();
+  /** Open a new case at the given point of the interview and save it on the phone. */
+  const openCase = async (lang: Lang, interview: InterviewState, person: DemoPerson | null, greet: boolean) => {
     const now = new Date().toISOString();
-    const rec: CaseRecord = {
-      id: newCaseId(),
-      createdAt: now,
-      updatedAt: now,
-      lang,
-      status: "interview",
-      interview: story ? handleInput(startInterview(lang), { kind: "text", text: story }, today).state : startInterview(lang),
-    };
+    const rec: CaseRecord = { id: newCaseId(), createdAt: now, updatedAt: now, lang, status: "interview", interview };
     await saveCase(rec);
     await setSetting(CURRENT_CASE_KEY, rec.id);
     setDemo(person);
     // Greet in the detected language first: "வணக்கம்! I will talk with you in Tamil."
-    setIntro(`${tpl(lang).ui.hello} ${fill(tpl(lang).ui.speakingIn, { language: tpl(lang).languageNames[lang] })}`);
+    setIntro(greet ? `${tpl(lang).ui.hello} ${fill(tpl(lang).ui.speakingIn, { language: tpl(lang).languageNames[lang] })}` : null);
     if (person) setTextMode(true);
     setRecord(rec);
+  };
+
+  /**
+   * The person told their problem in the detected language. With Gemini, Haq first understands
+   * it and gives a plan made for them (the advisor); otherwise, and for the demo people, it goes
+   * straight to writing the RTI application or letter.
+   */
+  const startCase = async (lang: Lang, person: DemoPerson | null, story: string) => {
+    api.cancel();
+    if (!person && brainAvailable) {
+      setAdvice({ lang, story });
+      return;
+    }
+    const interview = story ? handleInput(startInterview(lang), { kind: "text", text: story }, today).state : startInterview(lang);
+    await openCase(lang, interview, person, true);
+  };
+
+  /** From the advisor: write the RTI application or letter, starting from what was understood. */
+  const writeFromAdvice = async (which: Purpose, turns: Turn[], plan: AdvicePlan | null, lang: Lang) => {
+    api.cancel();
+    setAdvice(null);
+    await openCase(lang, interviewFromAdvice(lang, turns, plan, which, today), null, false);
   };
 
   const updateInterview = (next: InterviewState) => {
@@ -169,16 +188,37 @@ export default function HaqApp() {
           {tpl(record?.lang ?? "en").ui.freeHelp}
         </span>
       </header>
-      {formLang ? (
+      {formLang && (
         <FormHelper
           lang={formLang}
           speech={api}
           status={status}
-          handsFree={!textMode && status.micState !== "blocked" && status.micState !== "unsupported"}
+          handsFree={handsFree}
           brainAvailable={brainAvailable}
           onClose={() => setFormLang(null)}
         />
-      ) : record ? (
+      )}
+      {advice && (
+        // Kept while the camera is on top, so the conversation is still there when it closes.
+        <div className={formLang ? "hidden" : ""}>
+          <Advisor
+            lang={advice.lang}
+            story={advice.story}
+            speech={api}
+            status={status}
+            handsFree={handsFree}
+            textMode={textMode}
+            active={!formLang}
+            onWrite={(which, turns, plan, lang) => void writeFromAdvice(which, turns, plan, lang)}
+            onReadForm={setFormLang}
+            onClose={() => {
+              api.cancel();
+              setAdvice(null);
+            }}
+          />
+        </div>
+      )}
+      {formLang || advice ? null : record ? (
         <Interview
           onReadForm={setFormLang}
           key={record.id}
@@ -223,7 +263,7 @@ export default function HaqApp() {
           />
         </>
       )}
-      {!record && !formLang && (
+      {!record && !formLang && !advice && (
       <TestingPanel
         textMode={textMode}
         onTextMode={setTextMode}

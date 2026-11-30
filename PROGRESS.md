@@ -72,3 +72,9 @@
 - Haq greets in the detected language; the problem-type question is spoken, not "tap a picture"; choices always visible as backup.
 - Camera: Gemini reads any form photo (real test on a sample scholarship form: read in 2.2-3.3 s, 9 boxes, office-use part left out, explained in Tamil); answers, questions, skip understood in 0.7-1.3 s; a Tamil-spoken name is written "Lakshmi Ramasamy" for an English form.
 - Verified: 554 unit tests and 21 end-to-end tests. Not verified: photos of real paper forms, a real microphone.
+
+## Phase 13: the advisor (done)
+- /api/advise with Gemini: asks about the person's situation, then a plan made for them with facts only from data/schemes.json (25 facts from official sites); a guard removes sentences with unverified numbers or websites.
+- Real test: "my kisan vikas money is not coming" -> asked PM-KISAN or Kisan Vikas Patra -> asked about eKYC -> PM-KISAN plan with eKYC steps and pmkisan.gov.in sources; "yes please write it" -> RTI; Tamil old-age pension conversation -> Salem plan in Tamil. Replies 0.9-2.0 s.
+- Google Search grounding refused on the free key (quota exceeded), so not used.
+- Verified: 568 unit tests, 23 end-to-end tests. Not verified: a real microphone.

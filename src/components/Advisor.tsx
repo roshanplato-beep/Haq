@@ -1,0 +1,345 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Icon, VoiceCircle } from "@/components/ui";
+import { PLAN_MARK, type AdvicePlan, type Turn } from "@/lib/advice";
+import { askAdvisor, type AdvisorResult } from "@/lib/adviceClient";
+import { languageSwitch } from "@/lib/detectLang";
+import { looksLikeQuestion } from "@/lib/llmClient";
+import { fill } from "@/lib/fill";
+import { tpl } from "@/lib/templates";
+import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
+import type { Lang, Purpose } from "@/lib/types";
+
+interface Props {
+  lang: Lang;
+  /** What the person said on the first screen; empty after a greeting alone. */
+  story: string;
+  speech: SpeechApi;
+  status: SpeechStatus;
+  /** Listen by itself after Haq speaks (off when typing or without a microphone). */
+  handsFree: boolean;
+  textMode: boolean;
+  /** False while another screen (the camera) is on top: stop talking and listening. */
+  active: boolean;
+  onWrite: (which: Purpose, turns: Turn[], plan: AdvicePlan | null, lang: Lang) => void;
+  onReadForm: (lang: Lang) => void;
+  onClose: () => void;
+}
+
+/**
+ * The advisor: Haq listens to the person's problem, asks a few questions about their own
+ * situation, and gives a plan made for them (scheme facts only from official websites). It can
+ * then write the RTI application or the letter, read a form, or answer more questions.
+ */
+export default function Advisor(props: Props) {
+  const { story, speech, status, handsFree, textMode, active, onWrite, onReadForm, onClose } = props;
+  const [lang, setLang] = useState<Lang>(props.lang);
+  const [line, setLine] = useState("");
+  const [heard, setHeard] = useState("");
+  const [plan, setPlan] = useState<AdvicePlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [waitingForTap, setWaitingForTap] = useState(false);
+  const [draft, setDraft] = useState("");
+  const t = tpl(lang);
+
+  const opRef = useRef(0);
+  const turnsRef = useRef<Turn[]>([]);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const handsFreeRef = useRef(handsFree);
+  handsFreeRef.current = handsFree;
+  const sendRef = useRef<(text: string, op: number) => Promise<void>>(async () => undefined);
+
+  const newOp = useCallback((): number => {
+    speech.cancel();
+    return ++opRef.current;
+  }, [speech]);
+
+  const listen = useCallback(
+    async (op: number, attempt = 0): Promise<void> => {
+      setWaitingForTap(false);
+      const r = await speech.listen(langRef.current);
+      if (op !== opRef.current) return;
+      if (r.ok && r.text.trim()) {
+        await sendRef.current(r.text, op);
+        return;
+      }
+      if (attempt < 1 && handsFreeRef.current && r.reason !== "aborted" && r.reason !== "blocked" && r.reason !== "unsupported") {
+        await listen(op, attempt + 1);
+        return;
+      }
+      setWaitingForTap(true);
+    },
+    [speech],
+  );
+
+  /** Say something, then listen for the answer (interrupting is allowed). */
+  const say = useCallback(
+    async (text: string, op: number): Promise<void> => {
+      setLine(text);
+      const r = await speech.speak(text, langRef.current, 1, { bargeIn: handsFreeRef.current });
+      if (op !== opRef.current || r.reason === "interrupted") return;
+      if (handsFreeRef.current) await listen(op);
+      else setWaitingForTap(true);
+    },
+    [listen, speech],
+  );
+
+  const handle = useCallback(
+    async (r: AdvisorResult, op: number): Promise<void> => {
+      if (op !== opRef.current) return;
+      const u = tpl(langRef.current).ui;
+      switch (r.kind) {
+        case "ask":
+        case "answer":
+          turnsRef.current.push({ who: "haq", text: r.say });
+          await say(r.say, op);
+          return;
+        case "plan": {
+          const p: AdvicePlan = {
+            say: r.say,
+            scheme: r.scheme,
+            about: r.about,
+            steps: r.steps,
+            documents: r.documents,
+            sources: r.sources,
+            write: r.write,
+            category: r.category,
+            schemeName: r.schemeName,
+          };
+          setPlan(p);
+          planRef.current = p;
+          turnsRef.current.push({ who: "haq", text: `${PLAN_MARK} ${r.say} ${r.steps.join(" ")}`.slice(0, 1500) });
+          const offer = r.write === "rti" ? u.adviseOfferRti : r.write === "letter" ? u.adviseOfferLetter : u.adviseAskMore;
+          await say(`${r.say} ${offer}`, op);
+          return;
+        }
+        case "write":
+          onWrite(r.which, turnsRef.current.slice(), planRef.current, langRef.current);
+          return;
+        case "end":
+          setLine(r.say);
+          await speech.speak(r.say, langRef.current);
+          if (op === opRef.current) onClose();
+          return;
+        default:
+          // The helper could not be reached or its reply was unclear: say so and listen again.
+          turnsRef.current.pop();
+          await say(u.adviseFailed, op);
+      }
+    },
+    [onClose, onWrite, say, speech],
+  );
+
+  /** The person said something: add it to the conversation and ask the advisor. */
+  const send = useCallback(
+    async (text: string, opIn?: number): Promise<void> => {
+      const op = opIn ?? newOp();
+      setHeard(text);
+      setDraft("");
+      const to = languageSwitch(text, langRef.current, looksLikeQuestion(text));
+      if (to) {
+        langRef.current = to;
+        setLang(to);
+      }
+      turnsRef.current.push({ who: "person", text: text.trim().slice(0, 1500) });
+      setBusy(true);
+      const r = await askAdvisor(langRef.current, turnsRef.current);
+      setBusy(false);
+      await handle(r, op);
+    },
+    [handle, newOp],
+  );
+  sendRef.current = send;
+
+  // Start: greet in the person's language while the advisor thinks about what they said.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const op = ++opRef.current;
+    const u = tpl(langRef.current).ui;
+    const greeting = `${u.hello} ${fill(u.speakingIn, { language: tpl(langRef.current).languageNames[langRef.current] })}`;
+    void (async () => {
+      if (!story.trim()) {
+        await say(`${greeting} ${u.tellMe}`, op);
+        return;
+      }
+      setHeard(story);
+      turnsRef.current.push({ who: "person", text: story.trim().slice(0, 1500) });
+      setBusy(true);
+      const reply = askAdvisor(langRef.current, turnsRef.current);
+      setLine(greeting);
+      await speech.speak(greeting, langRef.current);
+      const r = await reply;
+      setBusy(false);
+      await handle(r, op);
+    })();
+  }, [handle, say, speech, story]);
+
+  // Another screen on top (the camera): stop; coming back: wait for a tap.
+  useEffect(() => {
+    if (active) return;
+    opRef.current++;
+    speech.cancel();
+    setWaitingForTap(true);
+  }, [active, speech]);
+
+  useEffect(
+    () => () => {
+      opRef.current++;
+      speech.cancel();
+    },
+    [speech],
+  );
+
+  const onCircle = () => {
+    if (status.state === "listening" || status.state === "thinking") {
+      newOp();
+      setWaitingForTap(true);
+      return;
+    }
+    void listen(newOp(), 1);
+  };
+
+  const write = (which: Purpose) => {
+    newOp();
+    onWrite(which, turnsRef.current.slice(), planRef.current, langRef.current);
+  };
+
+  const voiceState = busy ? "thinking" : status.state;
+  const stateLabel =
+    voiceState === "listening" ? t.ui.listening : voiceState === "thinking" ? t.ui.thinking : voiceState === "speaking" ? t.ui.speaking : t.ui.tapToTalk;
+
+  return (
+    <section className="flex flex-col items-center gap-4 text-center" lang={lang} data-testid="advisor" aria-live="polite">
+      <div className="flex flex-col items-center gap-3 py-2">
+        <VoiceCircle state={voiceState} label={stateLabel} onClick={onCircle} testId="advisor-talk" size={plan ? 132 : 184} />
+        <p className="min-h-7 text-lg font-semibold text-muted">{waitingForTap && voiceState === "idle" ? t.ui.tapToTalk : stateLabel}</p>
+      </div>
+
+      {line && (
+        <h1
+          className={`max-w-[26rem] font-serif font-medium tracking-[-0.01em] ${line.length > 140 ? "text-[1.2rem] leading-[1.4]" : "text-[1.6rem] leading-[1.25]"}`}
+          data-testid="advisor-line"
+        >
+          {line}
+        </h1>
+      )}
+      {heard && (
+        <p className="max-w-[26rem] text-lg italic text-muted" data-testid="advisor-heard">
+          {heard}
+        </p>
+      )}
+
+      {plan && (
+        <article className="flex w-full flex-col gap-3 rounded-3xl bg-surface p-4 text-left" data-testid="advisor-plan">
+          {plan.scheme && (
+            <h2 className="font-serif text-2xl font-medium" data-testid="advisor-scheme">
+              {plan.scheme}
+            </h2>
+          )}
+          {plan.about && <p className="text-lg">{plan.about}</p>}
+          <h3 className="text-base font-bold text-muted">{t.ui.adviseSteps}</h3>
+          <ol className="flex list-decimal flex-col gap-2 pl-6 text-lg" data-testid="advisor-steps">
+            {plan.steps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+          {plan.documents.length > 0 && (
+            <>
+              <h3 className="text-base font-bold text-muted">{t.ui.adviseDocuments}</h3>
+              <ul className="list-disc pl-6 text-lg">
+                {plan.documents.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {plan.sources.length > 0 && (
+            <>
+              <h3 className="text-base font-bold text-muted">{t.ui.adviseSources}</h3>
+              <ul className="flex flex-col gap-1 text-base" data-testid="advisor-sources">
+                {plan.sources.map((s) => (
+                  <li key={s.url}>
+                    <a className="underline" href={s.url} target="_blank" rel="noreferrer noopener">
+                      {s.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="text-base font-semibold" data-testid="advisor-note">
+            {t.ui.adviseNote}
+          </p>
+        </article>
+      )}
+
+      {(textMode || !handsFree) && (
+        <form
+          className="flex w-full gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (draft.trim()) void send(draft);
+          }}
+        >
+          <input
+            className="min-h-14 min-w-0 flex-1 rounded-2xl bg-sunk px-4 text-xl outline-none focus:ring-2 focus:ring-accent"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label={t.ui.typeHere}
+            placeholder={t.ui.typeHere}
+            data-testid="advisor-answer"
+          />
+          <Button tone="primary" type="submit" data-testid="advisor-send">
+            {t.ui.send}
+          </Button>
+        </form>
+      )}
+
+      <nav className="flex w-full flex-col gap-2" aria-label="Backup controls">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button tone={plan?.write === "rti" ? "primary" : "secondary"} onClick={() => write("rti")} data-testid="advisor-write-rti">
+            {t.ui.adviseWriteRti}
+          </Button>
+          <Button tone={plan?.write === "letter" ? "primary" : "secondary"} onClick={() => write("letter")} data-testid="advisor-write-letter">
+            {t.ui.adviseWriteLetter}
+          </Button>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button
+            onClick={() => {
+              newOp();
+              onReadForm(langRef.current);
+            }}
+            data-testid="advisor-read-form"
+          >
+            <Icon name="camera" /> {t.ui.readForm}
+          </Button>
+          <Button
+            onClick={() => {
+              const op = newOp();
+              if (line) void say(line, op);
+            }}
+            data-testid="advisor-repeat"
+          >
+            <Icon name="repeat" /> {t.ui.repeat}
+          </Button>
+          <Button
+            onClick={() => {
+              newOp();
+              onClose();
+            }}
+            data-testid="advisor-close"
+          >
+            <Icon name="close" /> {t.ui.adviseDone}
+          </Button>
+        </div>
+      </nav>
+    </section>
+  );
+}
