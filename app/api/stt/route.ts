@@ -13,7 +13,7 @@ import { LANGS } from "@/lib/types";
 import {
   providerConfig,
   recordProviderResult,
-  resolveGeminiModel,
+  resolveGeminiModels,
   resolveSttChain,
   sttKeyFor,
   type RemoteStt,
@@ -42,7 +42,7 @@ async function transcribeWith(p: RemoteStt, key: string, wav: Uint8Array, lang: 
     case "wispr":
       return transcribeWispr(key, wav, lang);
     case "gemini":
-      return transcribeGemini(key, resolveGeminiModel(process.env), wav, lang);
+      return transcribeGemini(key, resolveGeminiModels(process.env), wav, lang);
     case "sarvam":
       return transcribeSarvam(key, wav, lang);
   }

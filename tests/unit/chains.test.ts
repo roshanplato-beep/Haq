@@ -101,7 +101,8 @@ describe("listening through Gemini and Sarvam", () => {
     vi.stubGlobal("fetch", spy);
     const res = await sttPOST(wavRequest("en"));
     expect(await res.json()).toEqual({ text: "Tamil Nadu", language: "en", provider: "sarvam" });
-    expect(spy).toHaveBeenCalledTimes(3);
+    // Wispr once, Gemini once per model (busy each time), then Sarvam.
+    expect(spy).toHaveBeenCalledTimes(5);
     expect(providersStatus(process.env).stt).toEqual({ provider: "wispr", status: "last request failed" });
   });
 
@@ -121,6 +122,17 @@ describe("listening through Gemini and Sarvam", () => {
     expect(res.status).toBe(502);
     expect((await res.json()).reason).toBe("every speech service failed");
   });
+});
+
+it("a busy Gemini model hands over to the backup model", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "g");
+  const spy = vi.fn(async (url: string) =>
+    url.includes("gemini-4-hydrogen") ? jsonReply({ error: { status: "UNAVAILABLE" } }, 503) : geminiReply('{"transcript":"हाँ","language":"hi"}'),
+  );
+  vi.stubGlobal("fetch", spy);
+  const res = await sttPOST(wavRequest("hi"));
+  expect(await res.json()).toEqual({ text: "हाँ", language: "hi", provider: "gemini" });
+  expect(calls(spy)[1]?.[0]).toContain("/models/gemini-3.5-flash:generateContent");
 });
 
 describe("speaking through Sarvam Bulbul", () => {

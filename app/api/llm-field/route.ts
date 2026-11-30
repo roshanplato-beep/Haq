@@ -16,7 +16,7 @@ import { CATEGORIES, FIX_FIELDS, LANGS, PURPOSES, SCHEMES, STATES, type Lang } f
 import {
   anthropicKey,
   geminiKey,
-  resolveGeminiModel,
+  resolveGeminiModels,
   openaiKey,
   providerConfig,
   recordProviderResult,
@@ -302,7 +302,7 @@ async function callOpenAI(key: string, model: string, system: string, user: stri
 }
 
 /** Gemini generateContent with a JSON answer (https://aistudio.google.com/docs, read 2026-11-30). */
-async function callGemini(key: string, model: string, system: string, user: string): Promise<string | null> {
+async function callGemini(key: string, model: readonly string[], system: string, user: string): Promise<string | null> {
   const raw = await geminiJson(key, model, [{ text: `${system}
 
 ${user}` }]);
@@ -335,7 +335,7 @@ export async function POST(req: Request): Promise<Response> {
       provider === "anthropic"
         ? await callAnthropic(key, resolveAnthropicModel(env), system, user)
         : provider === "gemini"
-          ? await callGemini(key, resolveGeminiModel(env), system, user)
+          ? await callGemini(key, resolveGeminiModels(env), system, user)
           : await callOpenAI(key, resolveOpenAIModel(env), system, user);
   } catch {
     recordProviderResult(provider, false);

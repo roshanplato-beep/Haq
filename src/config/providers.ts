@@ -45,6 +45,11 @@ export const DEFAULT_ELEVENLABS_VOICE = "JBFqnCBsd6RMkjVDRZzb";
  */
 export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
 /**
+ * Backups when a Gemini model is busy (503) or rate-limited (429). All three were listed by the
+ * models endpoint for a real key on 2026-11-30.
+ */
+export const GEMINI_BACKUP_MODELS = ["gemini-3.5-flash", "gemini-flash-latest"] as const;
+/**
  * Sarvam Bulbul v3 voice for each language, from Sarvam's recommended speakers per language
  * (https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices).
  * Override every language with SARVAM_SPEAKER.
@@ -114,6 +119,11 @@ export function sarvamKey(env: Env): string | null {
 export function resolveGeminiModel(env: Env): string {
   const v = env.GEMINI_MODEL;
   return hasKey(v) ? v.trim() : DEFAULT_GEMINI_MODEL;
+}
+
+/** The chosen Gemini model, then the backups, without repeats. */
+export function resolveGeminiModels(env: Env): string[] {
+  return [...new Set([resolveGeminiModel(env), ...GEMINI_BACKUP_MODELS])];
 }
 
 export function resolveSarvamSpeaker(env: Env, lang: keyof typeof DEFAULT_SARVAM_SPEAKERS): string {

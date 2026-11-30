@@ -69,8 +69,20 @@ const GeminiReply = z.object({
     .min(1),
 });
 
-/** generateContent with a JSON answer; returns the model's JSON text, or null. */
-export async function geminiJson(key: string, model: string, parts: unknown[], schema?: unknown): Promise<string | null> {
+/**
+ * generateContent with a JSON answer; returns the model's JSON text, or null. `models` are
+ * tried in order; a busy (503) or rate-limited (429) model hands over to the next.
+ */
+export async function geminiJson(key: string, models: string | readonly string[], parts: unknown[], schema?: unknown): Promise<string | null> {
+  for (const model of typeof models === "string" ? [models] : models) {
+    const res = await geminiOnce(key, model, parts, schema);
+    if (res === "busy") continue;
+    return res;
+  }
+  return null;
+}
+
+async function geminiOnce(key: string, model: string, parts: unknown[], schema?: unknown): Promise<string | null | "busy"> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -82,6 +94,7 @@ export async function geminiJson(key: string, model: string, parts: unknown[], s
     }),
     signal: AbortSignal.timeout(STT_TIMEOUT_MS),
   });
+  if (res.status === 503 || res.status === 429) return "busy";
   if (!res.ok) return null;
   const parsed = GeminiReply.safeParse(await res.json().catch(() => null));
   if (!parsed.success) return null;
@@ -91,7 +104,7 @@ export async function geminiJson(key: string, model: string, parts: unknown[], s
 
 const GeminiHeard = z.object({ transcript: z.string(), language: z.string() });
 
-export async function transcribeGemini(key: string, model: string, wav: Uint8Array, lang: ListenLang): Promise<Heard | null> {
+export async function transcribeGemini(key: string, model: string | readonly string[], wav: Uint8Array, lang: ListenLang): Promise<Heard | null> {
   const which =
     lang === "auto"
       ? "The speaker uses Tamil, Hindi, Telugu or English, often mixing English words into the others."
