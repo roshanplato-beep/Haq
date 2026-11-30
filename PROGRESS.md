@@ -87,3 +87,9 @@
 ## Phase 15: My cases behind a button (done)
 - Home shows a "My cases" button with a due dot; the list has its own screen; the reminder is still spoken on home.
 - Verified: 569 unit tests, 25 end-to-end tests.
+
+## Phase 16: police complaints and the product document (done)
+- Police complaint by voice: location permission, read-back, spoken "yes", then copied and the official page lit up (Delhi Police, cyber crime portal), 1930/112, nearest police station map, print for any station (Zero FIR).
+- Real test: phone snatching in Delhi -> asked name and phone -> police plan with write_police, nearest_police, dp.online; UPI fraud (Hindi) -> 1930 first. Replies 1.6-1.8 s.
+- Silent browser tests. docs/PRODUCT.md: name, pitch, non-technical and technical details.
+- Verified: 590 unit tests, 29 end-to-end tests.

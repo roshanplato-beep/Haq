@@ -1,5 +1,7 @@
 # Haq
 
+Haq is a free, voice-first civic agent for India. A person taps one big voice button and talks **in Tamil, Hindi, Telugu or English**: about a street light, garbage, water, a stuck pension or scholarship, a theft or an online fraud, or a form they cannot read. Haq understands, explains, makes a plan for that person, and takes the actions with them (complaint letters, police complaints, RTI applications, verified helplines and official portals, reminders). See [docs/PRODUCT.md](docs/PRODUCT.md) for the full picture.
+
 Haq helps people who are eligible for **scholarships, pensions and other government schemes** when their application is stuck. The person opens the app, taps one big voice button and tells the problem **in Tamil, Hindi, Telugu or English**. There is no language picker: Haq detects the language and guides them in it from then on.
 
 Haq writes one of two things, the person's choice:
@@ -154,6 +156,7 @@ All non-English text was machine-written by an AI model. Nothing has been review
 
 ## More
 
+- [docs/PRODUCT.md](docs/PRODUCT.md): the product, the pitch, and how it is built (start here)
 - [ARCHITECTURE.md](ARCHITECTURE.md): flow diagram and modules
 - [DECISIONS.md](DECISIONS.md): every assumption
 - [PROGRESS.md](PROGRESS.md): build log
