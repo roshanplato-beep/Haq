@@ -69,7 +69,7 @@ npm run test:e2e
 
 ## Needs checking
 
-Every legal statement the app makes is in `data/legal.json` with its official source URL, section and date read (2026-11-30). All 19 Act and central-rule facts were confirmed from official sources. The items below were **not** confirmed, or depend on a reading that needs checking. Where the app cannot be sure, it says "check at the office".
+Every legal statement the app makes is in `data/legal.json` with its official source URL, section and date read (2026-11-30). All 19 facts were confirmed from official sources (see item 15 for which source each came from). The items below were **not** confirmed, or depend on a reading that needs checking. Where the app cannot be sure, it says "check at the office".
 
 1. **Andhra Pradesh official language: not confirmed.** The AP Official Language Act could not be opened on an official site. AP applications are therefore written in **Hindi** + English, which Section 6(1) allows everywhere. Telugu is expected; confirm it, then set `officialLanguageConfirmed` in `data/legal.json`.
 2. **Delhi official language: not confirmed** as text. India Code has only a scanned Hindi gazette. The app uses Hindi, which Section 6(1) allows anyway.
@@ -82,6 +82,15 @@ Every legal statement the app makes is in `data/legal.json` with its official so
 9. **BPL proof.** The fee exemption is in the Act (Section 7(5) proviso), but what proof each state accepts was not confirmed. The Tamil Nadu rules read had no BPL clause. The app says to attach a photocopy of the BPL card; check at the office.
 10. **File notings** are confirmed as disclosable only through DoPT guidance (OM 1/20/2009-IR), not the text of the Act.
 11. **Payment modes** (cash, postal order, demand draft, court-fee stamp) differ by state. The instruction sheet says only to pay at the office and keep the receipt.
+12. **BPL limits by state.** Karnataka's rules waive fees for BPL applicants only up to 100 pages (Rule 4(6)), and Kerala's rules are unclear on whether the application fee itself is waived. The app's line "no fee is payable" follows the Act. Check at the office in those states.
+13. **Rules the app does not apply:**
+    - the extra 5 days when the application is given to an Assistant PIO (Section 5(2));
+    - the 48-hour limit where life or liberty is involved (Section 7(1) proviso);
+    - moving a due date that falls on a holiday to the next open day (General Clauses Act, Section 10);
+    - when the 30 days start for an application that has been transferred.
+14. **Late appeals.** After the 30 days for appeal have passed, the app still offers the appeal. Section 19(1) allows a late appeal only if the appellate authority accepts there was sufficient cause.
+15. **Sources behind the facts.** Of the 19 confirmed facts, 17 come from the RTI Act and the RTI Rules, 2012. One (file notings) comes from DoPT guidance, and one (day counting) from the General Clauses Act.
+16. **Calendar file.** The .ics reminder text is in English only.
 
 ## Needs native-speaker review
 

@@ -745,3 +745,13 @@ describe("demo: Hindi", () => {
     expect(parseCommand(story, "hi")).toBeNull();
   });
 });
+
+describe("ward numbers are kept in places", () => {
+  it.each([
+    ["वार्ड 37, पेरम्बूर", "hi", "वार्ड 37 पेरम्बूर"],
+    ["Ward 12, Kankarbagh", "en", "Ward 12 Kankarbagh"],
+    ["I live in ward 5", "en", "ward 5"],
+  ] as const)("%s", (text, lang, expected) => {
+    expect(cleanPlace(text, lang)).toBe(expected);
+  });
+});

@@ -9,7 +9,20 @@
     "ml": "Malayalam",
     "en": "English"
   },
-  "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
   "monthYear": "{{month}} {{year}}",
   "states": {
     "TN": "Tamil Nadu",
@@ -101,7 +114,7 @@
     "takePhoto": "Take photo",
     "photoSaved": "Photo saved with your case.",
     "askReceivedDate": "On which date did the office receive your application?",
-    "receivedSaved": "Saved. The office must reply by {{dueDate}}.",
+    "receivedSaved": "Saved. By our count, the office must reply by {{dueDate}}.",
     "dueIn": "The reply is due in {{days}} days.",
     "dueToday": "The reply is due today.",
     "overdue": "The office has not replied in time. You can now appeal. Shall I write it?",
@@ -142,7 +155,7 @@
     "submit": "Give it at the office counter and ask for a copy stamped with the date. Or send it by speed post and keep the receipt.",
     "replyPeriod": "The office must reply within 30 days of receiving it.",
     "helpWriting": "If you cannot write, the Public Information Officer must help you put your request in writing.",
-    "transfer": "If this is the wrong office, it must send your application to the right office within 5 days and tell you.",
+    "transfer": "If another public authority holds this information, this office must send your application there within 5 days and tell you.",
     "keep": "Keep this sheet, the stamped copy or receipt, and the English copy together."
   },
   "appeal": {

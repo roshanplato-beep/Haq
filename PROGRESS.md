@@ -17,3 +17,8 @@
 - First appeal drafted from fixed templates, addressed to the First Appellate Authority (Section 19(1)), read back in the person's language, printed in office language + English + instructions.
 - Testing panel "Demo: move time forward" (+1, +5, +25, +31 days, reset).
 - Verified: typecheck clean; 468 unit tests passed; build ok; 9 e2e tests passed.
+
+## Phase 3: verification fixes (done)
+- Legal audit subagent: no fact mismatches. Reworded the reply-by sentence to "By our count" (the Section 9 counting method is not confirmed for Section 7(1)) and the transfer sentence to "another public authority" (Section 6(3)) in all six languages. Registered `ui.dueToday` and `instructions.whichCopy` as legal statements. Added the remaining caveats to README "Needs checking".
+- Visual check found "Ward 37" printed as "37": ward words removed from the place fillers, with a regression test.
+- Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed.

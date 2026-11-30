@@ -148,7 +148,7 @@ export function buildInstructions(details: CaseDetails, personLang: Lang): Built
     blocks.push({ key, text: fill(template, params) });
   };
   add("instructions.heading", t.instructions.heading);
-  if (officeLang !== "en") {
+  if (officeLang !== "en" && legalOk("instructions.whichCopy")) {
     add("instructions.whichCopy", t.instructions.whichCopy, { officeLanguage: t.languageNames[officeLang] });
   }
   add("instructions.sign", t.instructions.sign);

@@ -4,9 +4,11 @@ import type { IsoDate } from "@/lib/types";
  * Date-only arithmetic on YYYY-MM-DD strings, done in UTC so the device's time zone and
  * daylight-saving rules can never shift a day.
  *
- * Counting rule: the day the office receives the application is excluded and the period
- * starts the next day (General Clauses Act, 1897, Section 9, see data/legal.json
- * "days_counting_rule"). So a 30-day period from receipt on 1 January ends on 31 January.
+ * Counting method: the day the office receives the application is excluded and the period
+ * starts the next day, following General Clauses Act, 1897, Section 9 (data/legal.json
+ * "days_counting_rule"). Section 9 strictly covers periods worded "from"; Section 7(1) of the
+ * RTI Act says "within thirty days of the receipt", so the app presents the result as its own
+ * count ("By our count"). A 30-day period from receipt on 1 January ends on 31 January.
  */
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;

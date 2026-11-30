@@ -17,7 +17,7 @@ describe("case reminders with a fake clock", () => {
   it("uses the confirmed 30-day periods", () => {
     expect(periods()).toEqual({ reply: 30, appeal: 30 });
     expect(dueDateFor(base)).toBe("2026-12-30");
-    expect(receivedText(base)).toBe("Saved. The office must reply by 30-12-2026.");
+    expect(receivedText(base)).toBe("Saved. By our count, the office must reply by 30-12-2026.");
   });
   it("is quiet until day 25", () => {
     expect(alertFor(base, "2026-12-24").kind).toBe("none");
