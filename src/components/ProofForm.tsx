@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { isIsoDate } from "@/lib/deadline";
 import { tpl } from "@/lib/templates";
 import type { IsoDate, Lang } from "@/lib/types";
@@ -24,10 +24,10 @@ export default function ProofForm({
   const [date, setDate] = useState<string>(today);
   const valid = isIsoDate(date) && date <= today;
   return (
-    <section className="no-print flex flex-col gap-3 rounded-xl border-2 border-calm bg-cyan-50 p-4" data-testid="proof-form" lang={lang}>
+    <section className="no-print flex flex-col gap-3 rounded-3xl bg-accent-tint p-5" data-testid="proof-form" lang={lang}>
       <p className="text-xl font-bold">{t.ui.askProof}</p>
-      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-stone-400 bg-white px-4 py-3 text-lg font-bold">
-        📷 {t.ui.takePhoto}
+      <label className="press flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-lg font-bold text-white">
+        <Icon name="camera" /> {t.ui.takePhoto}
         <input
           type="file"
           accept="image/*"
@@ -40,7 +40,11 @@ export default function ProofForm({
           }}
         />
       </label>
-      {hasPhoto && <Notice>{t.ui.photoSaved}</Notice>}
+      {hasPhoto && (
+        <p className="inline-flex items-center gap-2 text-lg font-bold text-accent-ink" data-testid="photo-saved">
+          <Icon name="check" /> {t.ui.photoSaved}
+        </p>
+      )}
       <label className="text-xl font-bold" htmlFor="received-date">
         {t.ui.askReceivedDate}
       </label>
@@ -50,11 +54,11 @@ export default function ProofForm({
         max={today}
         value={date}
         onChange={(e) => setDate(e.target.value)}
-        className="rounded-xl border-2 border-stone-400 bg-white px-3 py-2 text-xl"
+        className="rounded-2xl bg-surface px-4 py-2 text-xl"
         data-testid="received-date"
       />
       <Button tone="primary" disabled={!valid} onClick={() => onReceived(date)} data-testid="save-received">
-        ✓ {t.ui.send}
+        <Icon name="check" /> {t.ui.send}
       </Button>
     </section>
   );

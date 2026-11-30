@@ -136,7 +136,18 @@ export default function HaqApp() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-5">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pb-8 pt-3">
+      <header className="no-print flex min-h-12 items-center justify-between">
+        <span className="inline-flex items-center gap-2 text-xl font-bold tracking-[-0.02em]">
+          {/* The mark: a round received-stamp, the moment Haq works towards. */}
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--color-accent)" strokeWidth="2.5" />
+            <circle cx="14" cy="14" r="7" fill="var(--color-accent)" />
+          </svg>
+          Haq
+        </span>
+        <span className="text-base text-muted">Free RTI help</span>
+      </header>
       {record ? (
         <Interview
           key={record.id}

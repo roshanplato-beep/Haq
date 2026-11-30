@@ -1,13 +1,24 @@
 @import "tailwindcss";
 
+/*
+ * Haq's look: a calm voice tool. One warm-neutral ground, one ink, one accent.
+ * The accent is the green of an office's received-stamp: it marks the one thing to do,
+ * the voice while it listens, and the line being read aloud. Surfaces are separated by a
+ * tone step, never by a line or a shadow.
+ */
 @theme {
   --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada",
     "Noto Sans Malayalam", system-ui, sans-serif;
-  --color-ink: #1c1917;
-  --color-paper: #fffbf5;
-  --color-brand: #9a3412;
-  --color-brand-dark: #7c2d12;
-  --color-calm: #155e75;
+  --color-ground: #f4f4f1;
+  --color-surface: #ffffff;
+  --color-sunk: #e9e9e4;
+  --color-ink: #111110;
+  --color-muted: #5b5b55;
+  --color-accent: #0b7a57;
+  --color-accent-ink: #075c41;
+  --color-accent-tint: #dcefe6;
+  --color-danger: #a8261b;
+  --color-danger-tint: #f8e3e0;
 }
 
 html {
@@ -15,10 +26,11 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Every interactive control is at least 48px tall and wide. */
@@ -32,12 +44,61 @@ a.btn {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-calm);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .doc-text {
   white-space: pre-wrap;
+}
+
+/* The voice orb: rings that breathe while listening (accent) or speaking (ink). */
+@keyframes haq-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes haq-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+.orb-ring {
+  animation: haq-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.orb-ring-late {
+  animation-delay: 0.9s;
+}
+.orb-breathe {
+  animation: haq-breathe 2.4s ease-in-out infinite;
+}
+.press {
+  transition: transform 120ms ease, background-color 160ms ease, color 160ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring,
+  .orb-breathe {
+    animation: none;
+  }
+  .orb-ring {
+    opacity: 0.35;
+    transform: scale(1.25);
+  }
+  .press {
+    transition: none;
+  }
 }
 
 @media print {
@@ -54,6 +115,7 @@ a.btn {
     break-after: page;
     border: none !important;
     box-shadow: none !important;
+    background: #fff !important;
     margin: 0 !important;
     padding: 0 !important;
   }

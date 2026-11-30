@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button, Icon, Notice } from "@/components/ui";
 import { DocPage } from "@/components/PrintView";
 import { speakable } from "@/components/Readback";
 import { buildAppeal, buildAppealInstructions, type BuiltDoc } from "@/lib/documents";
@@ -73,13 +73,13 @@ export default function AppealView({
   return (
     <section className="flex flex-col gap-4" data-testid="appeal-view">
       <div className="no-print flex flex-col gap-3">
-        <h1 className="text-3xl font-bold" lang={lang} data-testid="prompt" data-step="appeal">
+        <h1 className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="appeal">
           {t.ui.appealIntro}
         </h1>
         {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}
-        <article lang={lang} data-testid="appeal-readback" data-lang={lang} className="flex flex-col gap-3 rounded-xl border-2 border-stone-300 bg-white p-4 text-xl">
+        <article lang={lang} data-testid="appeal-readback" data-lang={lang} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 text-xl">
           {spoken.blocks.map((b, i) => (
-            <p key={b.key} className={`doc-text rounded-lg px-2 py-1 ${i === current ? "bg-amber-200 outline outline-2 outline-amber-600" : ""}`}>
+            <p key={b.key} className={`doc-text rounded-lg px-2 py-1 ${i === current ? "bg-accent-tint" : ""}`}>
               {b.text}
             </p>
           ))}
@@ -94,10 +94,12 @@ export default function AppealView({
             onPrinted();
           }}
         >
-          🖨 {t.ui.print}
+          <Icon name="print" /> {t.ui.print}
         </Button>
         {printed && <Notice>{t.ui.saved}</Notice>}
-        <Button onClick={onClose} data-testid="close-appeal">⌂ {t.ui.myCases}</Button>
+        <Button tone="quiet" onClick={onClose} data-testid="close-appeal">
+          <Icon name="home" /> {t.ui.myCases}
+        </Button>
       </div>
       <div className="hidden print:block">
         {printDocs.map((d) => (
@@ -105,7 +107,7 @@ export default function AppealView({
         ))}
       </div>
       <details className="no-print">
-        <summary className="min-h-12 cursor-pointer py-3 text-lg font-bold">Show the pages that will print</summary>
+        <summary className="min-h-12 cursor-pointer py-3 text-lg font-bold text-muted">Show the pages that will print</summary>
         <div className="flex flex-col gap-3">
           {printDocs.map((d) => (
             <DocPage key={`${d.testId}-preview`} {...d} testId={`${d.testId}-preview`} />

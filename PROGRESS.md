@@ -22,3 +22,10 @@
 - Legal audit subagent: no fact mismatches. Reworded the reply-by sentence to "By our count" (the Section 9 counting method is not confirmed for Section 7(1)) and the transfer sentence to "another public authority" (Section 6(3)) in all six languages. Registered `ui.dueToday` and `instructions.whichCopy` as legal statements. Added the remaining caveats to README "Needs checking".
 - Visual check found "Ward 37" printed as "37": ward words removed from the place fillers, with a regression test.
 - Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed.
+
+## Phase 4: calm voice-first redesign (done)
+- New look: warm-neutral ground, ink text, one green accent (the received-stamp), flat white sheets, fully round buttons, line icons instead of emoji, a stamp mark in a plain top bar.
+- A voice orb replaces the talk button: it breathes in green while listening and pulses in ink while speaking (reduced-motion fallback).
+- Spoken notices (no voice, mic blocked) moved under the orb as small text so the question and the orb lead.
+- Project moved to the Desktop; git history copied back and dependencies reinstalled.
+- Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed; checked at 375 px in the browser.

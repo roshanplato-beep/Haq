@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button, Icon, Notice } from "@/components/ui";
 import { buildRti } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
@@ -76,7 +76,7 @@ export default function Readback({
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold" lang={lang} data-testid="prompt" data-step="readback">
+      <h1 className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="readback">
         {finished ? t.ui.readbackDone : t.ui.readbackIntro}
       </h1>
       {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}
@@ -85,12 +85,12 @@ export default function Readback({
         data-testid="readback-doc"
         data-lang={lang}
         data-office-lang={officeLang}
-        className="flex flex-col gap-3 rounded-xl border-2 border-stone-300 bg-white p-4 text-xl"
+        className="flex flex-col gap-3 rounded-3xl bg-surface p-4 text-xl"
       >
         {doc.blocks.map((b, i) => (
           <p
             key={b.key}
-            className={`doc-text rounded-lg px-2 py-1 ${i === current ? "bg-amber-200 outline outline-2 outline-amber-600" : ""}`}
+            className={`doc-text rounded-lg px-2 py-1 ${i === current ? "bg-accent-tint" : ""}`}
             aria-current={i === current ? "true" : undefined}
           >
             {b.text}
@@ -99,13 +99,13 @@ export default function Readback({
       </article>
       <div className="grid grid-cols-1 gap-3">
         <Button tone="primary" className="min-h-20 text-2xl" onClick={onDone} data-testid="go-print">
-          🖨 {t.ui.print}
+          <Icon name="print" /> {t.ui.print}
         </Button>
-        <Button onClick={() => setRound((n) => n + 1)} data-testid="read-again">
-          🔁 {t.ui.readAgain}
+        <Button tone="quiet" onClick={() => setRound((n) => n + 1)} data-testid="read-again">
+          <Icon name="repeat" /> {t.ui.readAgain}
         </Button>
-        <Button onClick={onBack} data-testid="cmd-back">
-          ← {t.ui.back}
+        <Button tone="quiet" onClick={onBack} data-testid="cmd-back">
+          <Icon name="back" /> {t.ui.back}
         </Button>
       </div>
     </section>

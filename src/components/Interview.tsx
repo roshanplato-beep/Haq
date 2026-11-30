@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, CategoryPicture, Notice } from "@/components/ui";
+import { Button, CategoryPicture, Icon, Notice, VoiceOrb } from "@/components/ui";
 import Readback from "@/components/Readback";
 import PrintView, { type ProofHandlers } from "@/components/PrintView";
 import { handleInput, promptText, FREE_TEXT_STEPS, STEP_LLM_FIELD, type Input, type InterviewState } from "@/lib/interview/engine";
@@ -119,47 +119,54 @@ export default function Interview(props: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-4" aria-live="polite">
-      <h1 lang={st.lang} className="text-3xl font-bold leading-snug" data-testid="prompt" data-step={st.step}>
+    <section className="flex flex-col gap-5" aria-live="polite">
+      <h1
+        lang={st.lang}
+        className="pt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em]"
+        data-testid="prompt"
+        data-step={st.step}
+      >
         {prompt}
       </h1>
 
-      {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}
-      {(micProblem || status.micState === "blocked") && <Notice tone="warn">{t.ui.micBlocked}</Notice>}
       {heard && (
-        <p className="rounded-xl bg-stone-100 px-4 py-2 text-lg" data-testid="heard" lang={st.lang}>
-          “{heard}”
+        <p className="self-end rounded-3xl rounded-br-md bg-sunk px-4 py-2 text-lg" data-testid="heard" lang={st.lang}>
+          {heard}
         </p>
       )}
 
-      <Button
-        tone="primary"
-        className="min-h-20 text-2xl"
+      <VoiceOrb
+        state={status.state}
+        label={status.state === "listening" ? t.ui.listening : status.state === "speaking" ? t.ui.speaking : t.ui.tapToTalk}
         onClick={() => void talk()}
         disabled={status.state === "listening" || busy}
-        data-testid="talk"
-      >
-        {status.state === "listening" ? t.ui.listening : `🎤 ${t.ui.tapToTalk}`}
-      </Button>
+        testId="talk"
+      />
+      {(noVoice || micProblem || status.micState === "blocked") && (
+        <div className="-mt-2 flex flex-col gap-1 text-center text-base text-muted" role="status" lang={st.lang}>
+          {noVoice && <p data-testid="no-voice">{t.ui.noVoice}</p>}
+          {(micProblem || status.micState === "blocked") && <p>{t.ui.micBlocked}</p>}
+        </div>
+      )}
 
       <Choices step={st.step} interview={st} today={today} onChoose={choose} />
 
       {showTextBox && (
         <form
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-3 rounded-3xl bg-surface p-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (draft.trim()) void submit({ kind: "text", text: draft });
           }}
         >
-          <label className="text-lg font-bold" htmlFor="answer">
+          <label className="text-base font-bold text-muted" htmlFor="answer">
             {textMode ? "Testing aid: type instead of speaking" : t.ui.typeHere}
           </label>
           <textarea
             id="answer"
             lang={st.lang}
             data-testid="answer"
-            className="min-h-24 rounded-xl border-2 border-stone-400 bg-white p-3 text-xl"
+            className="min-h-24 rounded-2xl bg-sunk p-3 text-xl outline-none focus:ring-2 focus:ring-accent"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -169,23 +176,31 @@ export default function Interview(props: Props) {
               }
             }}
           />
-          <Button tone="primary" type="submit" data-testid="send">
+          <Button tone="primary" type="submit" data-testid="send" className="self-end">
             {t.ui.send}
           </Button>
         </form>
       )}
 
       {!textMode && (
-        <Button tone="quiet" onClick={() => props.onTextMode(true)} data-testid="try-without-mic">
-          ⌨ Try without a microphone (testing aid)
+        <Button tone="quiet" className="self-center text-base" onClick={() => props.onTextMode(true)} data-testid="try-without-mic">
+          <Icon name="keyboard" /> Try without a microphone (testing aid)
         </Button>
       )}
 
-      <nav className="grid grid-cols-2 gap-2" aria-label="Commands">
-        <Button onClick={() => choose("cmd:repeat")} data-testid="cmd-repeat">🔁 {t.ui.repeat}</Button>
-        <Button onClick={() => choose("cmd:slower")} data-testid="cmd-slower">🐢 {t.ui.slower}</Button>
-        <Button onClick={() => choose("cmd:back")} data-testid="cmd-back">← {t.ui.back}</Button>
-        <Button tone="danger" onClick={() => choose("cmd:restart")} data-testid="cmd-restart">↺ {t.ui.restart}</Button>
+      <nav className="flex flex-wrap justify-center gap-2 pt-2" aria-label="Commands">
+        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:repeat")} data-testid="cmd-repeat">
+          <Icon name="repeat" size={18} /> {t.ui.repeat}
+        </Button>
+        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:slower")} data-testid="cmd-slower">
+          <Icon name="slower" size={18} /> {t.ui.slower}
+        </Button>
+        <Button tone="quiet" className="text-base" onClick={() => choose("cmd:back")} data-testid="cmd-back">
+          <Icon name="back" size={18} /> {t.ui.back}
+        </Button>
+        <Button tone="quiet" className="text-base text-danger" onClick={() => choose("cmd:restart")} data-testid="cmd-restart">
+          <Icon name="restart" size={18} /> {t.ui.restart}
+        </Button>
       </nav>
     </section>
   );
@@ -210,7 +225,7 @@ function Choices({
     return (
       <div className="grid grid-cols-2 gap-3">
         {CATEGORIES.map((c) => (
-          <Button key={c} className="flex min-h-36 flex-col items-center justify-center gap-2" onClick={() => onChoose(c)} data-testid={`choice-${c}`}>
+          <Button key={c} className="min-h-36 flex-col rounded-3xl! py-5" onClick={() => onChoose(c)} data-testid={`choice-${c}`}>
             <CategoryPicture category={c} />
             <span lang={interview.lang}>{t.categories[c]}</span>
           </Button>
@@ -223,7 +238,7 @@ function Choices({
     return (
       <div className="grid grid-cols-1 gap-3">
         {list.map((s) => (
-          <Button key={s} className="min-h-16 text-xl" onClick={() => onChoose(s)} data-testid={`choice-${s}`}>
+          <Button key={s} className="min-h-16 justify-start text-xl" onClick={() => onChoose(s)} data-testid={`choice-${s}`}>
             <span lang={interview.lang}>{t.schemes[s]}</span>
           </Button>
         ))}
@@ -275,7 +290,7 @@ function Choices({
         <Button className="min-h-16 text-xl" onClick={() => onChoose("dontKnow")} data-testid="choice-dontKnow">
           <span lang={interview.lang}>{t.ui.dontKnow}</span>
         </Button>
-        <output className="min-h-12 rounded-xl border-2 border-stone-300 bg-white px-4 py-2 text-2xl tracking-widest" data-testid="numpad-value">
+        <output className="min-h-14 rounded-2xl bg-surface px-5 py-3 text-center text-3xl font-bold tracking-[0.15em] tabular-nums" data-testid="numpad-value">
           {digits || " "}
         </output>
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Number pad">
@@ -283,7 +298,7 @@ function Choices({
             <Button
               key={k}
               tone={k === "✓" ? "primary" : "secondary"}
-              className="text-2xl"
+              className="min-h-16 text-2xl"
               disabled={k === "✓" && digits === ""}
               onClick={() => {
                 if (k === "⌫") setDigits((d) => d.slice(0, -1));
@@ -309,8 +324,12 @@ function Choices({
   if (step === "bpl" || step === "confirm") {
     return (
       <div className="grid grid-cols-2 gap-3">
-        <Button tone="primary" className="min-h-20 text-2xl" onClick={() => onChoose("yes")} data-testid="choice-yes">✓ {t.ui.yes}</Button>
-        <Button className="min-h-20 text-2xl" onClick={() => onChoose("no")} data-testid="choice-no">✗ {t.ui.no}</Button>
+        <Button tone="primary" className="min-h-18 text-2xl" onClick={() => onChoose("yes")} data-testid="choice-yes">
+          <Icon name="check" /> {t.ui.yes}
+        </Button>
+        <Button className="min-h-18 text-2xl" onClick={() => onChoose("no")} data-testid="choice-no">
+          <Icon name="close" /> {t.ui.no}
+        </Button>
       </div>
     );
   }
@@ -318,7 +337,7 @@ function Choices({
     return (
       <div className="grid grid-cols-1 gap-2">
         {FIX_FIELDS.map((f) => (
-          <Button key={f} onClick={() => onChoose(f)} data-testid={`fix-${f}`}>
+          <Button key={f} className="justify-start" onClick={() => onChoose(f)} data-testid={`fix-${f}`}>
             <span lang={interview.lang}>{t.fieldNames[f]}</span>
           </Button>
         ))}

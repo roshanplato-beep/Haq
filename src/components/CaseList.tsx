@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button, Icon, Notice } from "@/components/ui";
 import ProofForm from "@/components/ProofForm";
 import AppealView from "@/components/AppealView";
 import { alertFor, alertText, dueDateFor, receivedText } from "@/lib/caseStatus";
@@ -90,7 +90,7 @@ export default function CaseList({
   if (alerts.length === 0) return null;
   return (
     <section className="flex flex-col gap-3" data-testid="case-list">
-      <h2 className="text-2xl font-bold">My cases</h2>
+      <h2 className="pt-6 text-2xl font-bold tracking-[-0.01em]">My cases</h2>
       {alerts.map(({ c, alert }) => {
         const t = tpl(c.lang);
         const d = c.interview.details;
@@ -98,7 +98,7 @@ export default function CaseList({
         const text = c.status === "appealed" ? null : alertText(c, alert);
         const replied = c.status === "replied";
         return (
-          <article key={c.id} lang={c.lang} className="flex flex-col gap-3 rounded-xl border-2 border-stone-300 bg-white p-4 text-lg" data-testid="case-card">
+          <article key={c.id} lang={c.lang} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 text-lg" data-testid="case-card">
             <p className="text-xl font-bold">
               {d.name ?? ""} · {d.scheme ? t.schemes[d.scheme] : ""}
             </p>
@@ -116,35 +116,37 @@ export default function CaseList({
               />
             )}
             {c.receivedDate && <p data-testid="reply-by">{receivedText(c)}</p>}
-            {c.receivedDate && c.proofPhoto && <p className="text-base text-stone-600">📷 {t.ui.photoSaved}</p>}
+            {c.receivedDate && c.proofPhoto && <p className="inline-flex items-center gap-2 text-base text-muted" data-testid="photo-saved">
+                <Icon name="camera" size={18} /> {t.ui.photoSaved}
+              </p>}
             {text && (
               <p
                 role="alert"
                 data-testid="case-alert"
                 data-kind={alert.kind}
-                className={`rounded-xl border-2 px-4 py-3 text-2xl font-bold ${alert.kind === "overdue" ? "border-red-700 bg-red-50 text-red-900" : "border-amber-600 bg-amber-50 text-amber-950"}`}
+                className={`rounded-2xl px-4 py-3 text-2xl font-bold leading-snug ${alert.kind === "overdue" ? "bg-danger-tint text-danger" : "bg-accent-tint text-ink"}`}
               >
                 {text}
               </p>
             )}
             {c.status === "appealed" && <Notice>{t.ui.saved}</Notice>}
             {due && alert.kind !== "overdue" && !replied && c.status !== "appealed" && (
-              <Button onClick={() => downloadIcs(c, due)} data-testid="add-calendar">
-                📅 {t.ui.addToCalendar}
+              <Button tone="quiet" onClick={() => downloadIcs(c, due)} data-testid="add-calendar">
+                <Icon name="calendar" /> {t.ui.addToCalendar}
               </Button>
             )}
             {alert.kind === "overdue" && c.status !== "appealed" && (
               <div className="grid grid-cols-2 gap-3">
                 <Button tone="primary" className="min-h-16 text-xl" onClick={() => onOpen(c.id)} data-testid="appeal-yes">
-                  ✓ {t.ui.yes}
+                  <Icon name="check" /> {t.ui.yes}
                 </Button>
-                <Button className="min-h-16" onClick={() => void update(c, { status: "replied", repliedAt: new Date().toISOString() })} data-testid="appeal-no">
+                <Button tone="quiet" className="min-h-16 text-base" onClick={() => void update(c, { status: "replied", repliedAt: new Date().toISOString() })} data-testid="appeal-no">
                   {t.ui.replyReceived}
                 </Button>
               </div>
             )}
             {c.receivedDate && alert.kind !== "overdue" && !replied && c.status !== "appealed" && (
-              <Button onClick={() => void update(c, { status: "replied", repliedAt: new Date().toISOString() })} data-testid="reply-received">
+              <Button tone="quiet" onClick={() => void update(c, { status: "replied", repliedAt: new Date().toISOString() })} data-testid="reply-received">
                 {t.ui.replyReceived}
               </Button>
             )}

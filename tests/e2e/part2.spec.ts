@@ -20,7 +20,7 @@ test("Part 2: proof, reply-by date, day-25 reminder, calendar file, appeal with 
   const proof = page.getByTestId("proof-form");
   await expect(proof).toBeVisible();
   await page.getByTestId("proof-photo").setInputFiles({ name: "stamped.png", mimeType: "image/png", buffer: PNG });
-  await expect(proof).toContainText("📷");
+  await expect(page.getByTestId("photo-saved")).toBeVisible();
   const today = await page.getByTestId("received-date").inputValue();
   expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await page.getByTestId("save-received").click();
@@ -32,7 +32,7 @@ test("Part 2: proof, reply-by date, day-25 reminder, calendar file, appeal with 
 
   // The photo survives a reload.
   await page.reload();
-  await expect(card).toContainText("📷");
+  await expect(card.getByTestId("photo-saved")).toBeVisible();
 
   // Day 25: the reply is due in 5 days; offer a calendar file.
   await page.getByTestId("clock-plus-25").click();
