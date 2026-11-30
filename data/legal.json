@@ -1,0 +1,341 @@
+{
+  "dateRead": "2026-11-30",
+  "facts": {
+    "reply_period_days": {
+      "statement": "The Public Information Officer must either give the information or reject the request within 30 days.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(1)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "as expeditiously as possible, and in any case within thirty days of the receipt of the request",
+      "value": 30,
+      "notes": "Source is the DoPT RTI portal (rti.gov.in redirects to rti.dopt.gov.in), amended text marked 'As on the 18th November, 2025'. Section 7(1) is 'Subject to the proviso to sub-section (2) of section 5 or the proviso to sub-section (3) of section 6' (APIO +5 days; transfers). Section 7(3)(a): the time between the PIO's intimation of further fees and the applicant's payment is excluded when counting the 30 days."
+    },
+    "reply_period_start": {
+      "statement": "The 30 days run from the date the PIO receives the request (Act wording: 'within thirty days of the receipt of the request').",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(1)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "on receipt of a request under section 6 shall, as expeditiously as possible, and in any case within thirty days of the receipt of the request",
+      "value": "receipt of the request",
+      "notes": "Exact wording is 'within thirty days of the receipt of the request', not 'from'. The start date is receipt, not the date of posting. Postal transit time is not covered by the Act text, so the app should ask for the receipt date or tell the user the date is an estimate. For applications sent through an APIO, add 5 days (see apio_extra_days). For transferred applications, 7(1) is made subject to the Section 6(3) proviso, but the Act text read does not say from which receipt the transferee's 30 days run. That is not confirmed here."
+    },
+    "apio_extra_days": {
+      "statement": "If the application is given to an Assistant PIO, 5 days are added to the 30-day reply period.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 5(2), proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "a period of five days shall be added in computing the period for response specified under sub-section (1) of section 7",
+      "value": 5,
+      "notes": "The proviso also applies to appeals given to an APIO. Same proviso covers Central and State APIOs."
+    },
+    "life_liberty_48_hours": {
+      "statement": "Where the information concerns the life or liberty of a person, it must be provided within 48 hours of receipt of the request.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(1), proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "where the information sought for concerns the life or liberty of a person, the same shall be provided within forty-eight hours of the receipt of the request",
+      "value": 48,
+      "notes": "Unit is hours, counted from receipt of the request."
+    },
+    "deemed_refusal": {
+      "statement": "If the PIO does not decide within the time limit, the request is deemed to have been refused.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(2)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "fails to give decision on the request for information within the period specified under sub-section (1) ... shall be deemed to have refused the request",
+      "notes": "The quote has an ellipsis that drops the repeated words 'the Central Public Information Officer or State Public Information Officer, as the case may be'. Section 19(1) lets a person who 'does not receive a decision within the time specified' file a first appeal."
+    },
+    "free_if_late": {
+      "statement": "If the public authority misses the time limit, the information must be provided free of charge.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(6)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "shall be provided the information free of charge where a public authority fails to comply with the time limits specified in sub-section (1)",
+      "notes": "Opens with 'Notwithstanding anything contained in sub-section (5)', so it overrides the copying and other fees of Section 7(5). It refers to the time limits in Section 7(1)."
+    },
+    "bpl_fee_exemption": {
+      "statement": "No fee is charged from persons below the poverty line, as determined by the appropriate Government.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 7(5), proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "no such fee shall be charged from the persons who are of below poverty line as may be determined by the appropriate Government",
+      "notes": "The proviso covers the fee under Section 6(1) (application fee) and Sections 7(1) and 7(5) (information fees). It also says these fees 'shall be reasonable'. Central and state rules say a BPL certificate must be attached (see central_bpl_rule and the states block)."
+    },
+    "duty_to_assist_oral": {
+      "statement": "If a request cannot be made in writing, the PIO must give all reasonable help to the person making it orally to put it in writing.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 6(1), proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "shall render all reasonable assistance to the person making the request orally to reduce the same in writing",
+      "notes": "Section 5(3) separately requires every PIO to 'render reasonable assistance to the persons seeking such information'. Section 7(4) requires assistance for sensorily disabled persons to access records."
+    },
+    "application_languages": {
+      "statement": "An application can be made in English, in Hindi, or in the official language of the area where it is made, in writing or by electronic means.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 6(1)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "in writing or through electronic means in English or Hindi or in the official language of the area in which the application is being made",
+      "notes": "The request goes with the prescribed fee to the PIO (6(1)(a)) or the APIO (6(1)(b)). The rtionline.gov.in portal only accepts A-Z, a-z, 0-9 and some punctuation in the text box (max 3000 characters). It says a longer text can be uploaded as a 'Supporting document'."
+    },
+    "no_reason_required": {
+      "statement": "The applicant does not have to give any reason for asking, or any personal details other than those needed to contact them.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 6(2)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "shall not be required to give any reason for requesting the information or any other personal details except those that may be necessary for contacting him",
+      "notes": "The rtionline.gov.in guidelines also tell applicants not to upload Aadhaar, PAN or other ID, except a BPL card."
+    },
+    "transfer_duty": {
+      "statement": "If the information is held by another public authority, or the subject is more closely connected with another one, the authority must transfer the application (or the relevant part) as soon as practicable, and no later than 5 days from receipt. It must inform the applicant immediately.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 6(3) and proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "as soon as practicable but in no case later than five days from the date of receipt of the application",
+      "value": 5,
+      "notes": "The main text says the authority 'shall transfer the application or such part of it as may be appropriate to that other public authority and inform the applicant immediately about such transfer'."
+    },
+    "first_appeal_authority": {
+      "statement": "The first appeal goes to an officer senior in rank to the PIO in the same public authority (the First Appellate Authority).",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 19(1)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "prefer an appeal to such officer who is senior in rank to the Central Public Information Officer or State Public Information Officer",
+      "notes": "Ends with 'in each public authority'. RTI Rules, 2012, Rule 2(c) defines 'First Appellate Authority' the same way. rtionline.gov.in and the Delhi RTI portal both say no fee is payable for a first appeal. EXCEPTION: Bihar RTI Rules, 2006, Schedule-1 item 3 (marked '(Amended)') says the Appellate Authority shall charge Rs. 50 for each appeal application. See states.BR."
+    },
+    "first_appeal_period": {
+      "statement": "A first appeal must be filed within 30 days from the end of the reply period (if no decision came) or from receipt of the decision. The appellate officer may admit it later if satisfied there was sufficient cause for the delay.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 19(1) and proviso",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "may within thirty days from the expiry of such period or from the receipt of such a decision prefer an appeal",
+      "value": 30,
+      "notes": "Proviso: 'such officer may admit the appeal after the expiry of the period of thirty days if he or she is satisfied that the appellant was prevented by sufficient cause'. This section uses 'from', so General Clauses Act s.9 (first day excluded) applies directly. Second appeal to the Information Commission: 90 days, Section 19(3). That text was seen in the same PDF but not extracted in full."
+    },
+    "first_appeal_disposal": {
+      "statement": "The first appeal must be decided within 30 days of receipt. This can be extended up to a total of 45 days from filing, with reasons recorded in writing.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 19(6)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "shall be disposed of within thirty days of the receipt of the appeal or within such extended period not exceeding a total of forty-five days",
+      "value": 30,
+      "notes": "Full text continues 'from the date of filing thereof, as the case may be, for reasons to be recorded in writing'. Max 45 days in total. RTI Rules, 2012, Rule 10(3)(b) treats remedies as exhausted once 45 days have passed with no final order on the first appeal."
+    },
+    "central_application_fee": {
+      "statement": "An RTI application to a Central public authority must be accompanied by a fee of Rs 10.",
+      "confirmed": true,
+      "law": "Right to Information Rules, 2012 (G.S.R. 603(E), DoPT notification dated 31 July 2012)",
+      "section": "Rule 3 (fee); Rule 6 (mode of payment)",
+      "sourceUrl": "https://www.pmindia.gov.in/wp-content/uploads/2017/04/RTIRules_2012_English_0.pdf",
+      "dateRead": "2026-11-30",
+      "quote": "shall be accompanied by a fee of rupees ten and shall ordinarily not contain more than five hundred words",
+      "value": "INR 10",
+      "notes": "Gazette text read from a PMO-hosted copy (pmindia.gov.in). The DoPT page dopt.gov.in/acts/rti-rules-2012-0 loaded empty, and the rti.dopt.gov.in 'RTI Rules' link points to a 2019 rules file. Rule 3 proviso: no application shall be rejected only because it has more than 500 words. Rule 6 payment modes: (a) cash to the public authority or CAPIO against a proper receipt; (b) demand draft, banker's cheque or Indian Postal Order payable to the Accounts Officer of the public authority; (c) electronic means to the Accounts Officer where available. rtionline.gov.in (guidelines.php?request) lists online modes: internet banking, Master/Visa credit or debit card, UPI, RuPay card. It says 'Fee for making an application is as prescribed in the RTI Rules, 2012'. Rule 4 copy fees: Rs 2 per A-3 or smaller page. Inspection is free for the first hour, then Rs 5 per hour."
+    },
+    "central_bpl_rule": {
+      "statement": "Under the central rules, no application fee or information fee is charged from a person below the poverty line, if a copy of the BPL certificate issued by the appropriate Government is submitted with the application.",
+      "confirmed": true,
+      "law": "Right to Information Rules, 2012",
+      "section": "Rule 5",
+      "sourceUrl": "https://www.pmindia.gov.in/wp-content/uploads/2017/04/RTIRules_2012_English_0.pdf",
+      "dateRead": "2026-11-30",
+      "quote": "No fee under rule 3 and rule 4 shall be charged from any person who is below poverty line provided a copy of the certificate",
+      "notes": "Quote continues 'issued by the appropriate Government in this regard is submitted along with the application'. rtionline.gov.in FAQ (https://rtionline.gov.in/faq.php) says the same: the BPL applicant 'must attach a copy of the certificate issued by the appropriate government'."
+    },
+    "information_includes_file_notings": {
+      "statement": "File notings can be disclosed under the RTI Act, except notings that contain information exempt under Section 8.",
+      "confirmed": true,
+      "law": "DoPT Office Memorandum No. 1/20/2009-IR dated 23 June 2009 (guidance under the Right to Information Act, 2005)",
+      "section": "DoPT OM 1/20/2009-IR; read with RTI Act Sections 2(f), 2(i), 2(j)",
+      "sourceUrl": "https://documents.doptcirculars.nic.in/D2/D02rti/1_20_2009_IR_1.pdf",
+      "dateRead": "2026-11-30",
+      "quote": "It is hereby clarified that file noting can be disclosed except file noting containing information exempt from disclosure under section 8 of the Act.",
+      "notes": "The Act text itself (rti.dopt.gov.in, read the same day) does not use the words 'file noting'. Section 2(f) defines 'information' as 'any material in any form, including records, documents, memos, e-mails, opinions, advices...'. Section 2(i) says 'record' includes 'any document, manuscript and file'. Section 2(j) includes 'inspection of work, documents, records' and 'taking notes, extracts or certified copies'. The disclosability of notings is confirmed only by the DoPT OM. The CIC decisions cited by secondary sources were not read."
+    },
+    "days_counting_rule": {
+      "statement": "In Central Acts, using the word 'from' excludes the first day of a period, and using 'to' includes the last day. Separately, if an act must be done in a court or office that is closed on the last day of a prescribed period, doing it on the next day it is open counts as in time.",
+      "confirmed": true,
+      "law": "General Clauses Act, 1897",
+      "section": "Section 9(1) (commencement and termination of time); Section 10(1) (computation of time)",
+      "sourceUrl": "https://indiacode.gov.in/server/api/core/items/c10f2f40-4ef5-4fab-a710-ab29dc9760ae",
+      "dateRead": "2026-11-30",
+      "quote": "for the purpose of excluding the first in a series of days or any other period of time, to use the word \"from\"",
+      "notes": "Read from India Code, which has moved to indiacode.gov.in; indiacode.nic.in returned HTTP 504. The item page is https://indiacode.gov.in/items/c10f2f40-4ef5-4fab-a710-ab29dc9760ae and the text was read from its API record. Section 10 was read at https://indiacode.gov.in/server/api/core/items/20ed5387-df07-4f40-817b-959d69491ee7: next open day if the court or office is closed on the last day; not for acts governed by the Limitation Act. IMPORTANT for the app: s.9 literally covers periods worded 'from'. RTI s.19(1) (appeal) and s.6(3) proviso use 'from'. But s.7(1) says 'within thirty days of the receipt of the request', not 'from'. No official source read here applies s.9 to s.7(1). Excluding the day of receipt for the PIO deadline is a reasonable reading but not confirmed. The app should say the date is computed and show the method. s.10 helps applicants filing appeals in an office. It does not clearly extend the PIO's own reply deadline."
+    },
+    "pio_definition": {
+      "statement": "Every public authority must designate Central or State Public Information Officers in its administrative units or offices to give information to people who ask for it under the Act. It must also designate Assistant PIOs at sub-divisional or sub-district level to receive applications and appeals.",
+      "confirmed": true,
+      "law": "Right to Information Act, 2005",
+      "section": "Section 5(1) and 5(2)",
+      "sourceUrl": "https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF",
+      "dateRead": "2026-11-30",
+      "quote": "designate as many officers as the Central Public Information Officers or State Public Information Officers, as the case may be, in all administrative units or offices under it",
+      "notes": "Section 5(1) continues 'as may be necessary to provide information to persons requesting for the information under this Act'. Under Section 5(2), APIOs forward applications and appeals 'forthwith'. Under Section 5(4)-(5), an officer whose help the PIO seeks is treated as a PIO for contraventions. Bihar RTI Rules 2006 r.2(1)(e) define PIO to include the State APIO for Bihar's rules."
+    }
+  },
+  "states": {
+    "TN": {
+      "name": "Tamil Nadu",
+      "officialLanguage": "ta",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/bitstreams/45c8c9e7-fc5a-4b84-b61f-1e9f8194335d/content",
+      "officialLanguageSection": "Tamil Nadu Official Language Act, 1956 (Act 39 of 1956), Section 2 (marginal heading 'Tamil to be the official language of the state') and long title",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Tamil Nadu Right to Information (Fees) Rules, 2005, Rule 3(a)",
+        "sourceUrl": "https://www.tnsic.gov.in/pdf/Fees_RTI_English.pdf",
+        "notes": "TNSIC fee table: Rule 3(a) 'Fees to be paid along with application', Rs. 10/-. Modes: cash, postal money order, court fee stamp, demand draft, banker's cheque. The rule text was also read on India Code (item e6994d7d-5b03-4609-9cce-e4289d5782d8): 'application fee of rupees ten by cash or by affixing court fee stamp or by postal money order or by demand draft or bankers cheque'. The TNSIC sheet also says the fee can be remitted by challan under head 0070-60-118-AA. The Madras High Court and the TN Legislative Assembly Secretariat have their own rules, also Rs 10. Copies cost Rs 2 per A4/A3 page."
+      },
+      "bplExemptionNotes": "Not found in the TN fee rules text read on India Code or in the TNSIC fee sheet. Only the Act's Section 7(5) proviso applies; any TN-specific BPL procedure is unconfirmed.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "KA": {
+      "name": "Karnataka",
+      "officialLanguage": "kn",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/bitstreams/684291fc-4df2-4e73-bff5-286d7f78ac9d/content",
+      "officialLanguageSection": "Karnataka Official Language Act, 1963 (Act 26 of 1963), Section 2: 'The official language of the State of Karnataka shall be Kannada.'",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Karnataka Right to Information Rules, 2005, Rule 4(1)",
+        "sourceUrl": "https://translations.karnataka.gov.in/uploads/media_to_upload1755761182.pdf",
+        "notes": "Rule 4(1): application 'along with an initial fee of Rs.10'. Rule 4(4): payable by Indian postal order, DD, banker's cheque or pay order drawn in favour of the SPIO, in cash, or by remitting to the Treasury. Copies cost Rs 2 per A4 page. Hosted by the Karnataka Directorate of Translations (read via its page https://translations.karnataka.gov.in/30/rti-act-2005/en). The Karnataka RTI (Amendment) Rules, 2019 exist (listed on dpal.karnataka.gov.in) but were NOT read, so later changes are unverified."
+      },
+      "bplExemptionNotes": "Rule 4(5): a person claiming the BPL exemption must produce a valid certificate from the concerned authority. Rule 4(6) (inserted later): for BPL card holders no fee if the information is within 100 pages. Above 100 pages the PIO may allow inspection with a fee, or supply the information on payment of the prescribed fee.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "KL": {
+      "name": "Kerala",
+      "officialLanguage": "ml",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/items/d84e13a3-478f-4c00-8c3b-437677a0ec24",
+      "officialLanguageSection": "Kerala Official Languages Act, 1969, Section 1A: 'Malayalam and English shall be the languages to be used for all or any of the official purposes of the State.'",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Kerala Right to Information (Regulation of Fee and Cost) Rules, 2006, Rule 3(1)",
+        "sourceUrl": "https://rti.img.kerala.gov.in/rti/pdf/11259.pdf",
+        "notes": "S.R.O. No. 385/2006. Rule 3(1): 'accompanied by an application fee of rupees ten'. Rule 3(2) modes: court fee stamp; Treasury remittance under head '0070-60-800-42'; cash against receipt at the SPIO/SAPIO office; DD, banker's cheque or pay order payable to the SPIO/SAPIO. The 2021 amendment (S.R.O. 790/2021, https://kwa.kerala.gov.in/wp-content/uploads/2026/05/Kerala-rti-regulation-of-fee-and-cost-amendment-rules-2021-1.pdf) raised copy fees to Rs 3 per A4 page and electronic media to Rs 75. It did not change the Rs 10 application fee."
+      },
+      "bplExemptionNotes": "Rule 4(4): no fee from persons below poverty line as determined by the Competent Authority. They must produce a valid certificate with the application proving they are BPL. The rule says 'Notwithstanding anything contained in sub-rules (1) and (2)', i.e. the information fees. Whether it also waives the Rule 3 application fee is not stated there, although Section 7(5) of the Act covers the application fee.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "TG": {
+      "name": "Telangana",
+      "officialLanguage": "te",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/bitstreams/89fb09cb-f825-487e-adb1-c076a2dae3a6/content",
+      "officialLanguageSection": "Telangana Official Languages Act, 1966 (Act 9 of 1966, adapted from the A.P. Act), Section 2: (a) Telugu is the Official Language; (b) Urdu is the Second Official Language",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Andhra Pradesh Right to Information (Regulation of Fee and Cost) Rules, 2005 (G.O.Ms.No.454, GA (I&PR.II) Dept, 13-10-2005), Rule 3, as published by a Telangana Government body",
+        "sourceUrl": "https://tslsa.telangana.gov.in/rti_rules.pdf",
+        "notes": "TIERED FEE. Rule 3: village-level public authorities, no fee; mandal-level, Rs 5 per application; all others, Rs 10 per application. Paid by cash, DD or banker's cheque to the Accounts Officer or another authorised officer, against receipt. The app must not assume Rs 10 for village or mandal offices. The document is an AP G.O. hosted on the Telangana State Legal Services Authority site. No separate Telangana notification adopting or changing these rules was read."
+      },
+      "bplExemptionNotes": "The G.O.Ms.No.454 text read has no BPL provision. Only the Act's Section 7(5) proviso applies.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "AP": {
+      "name": "Andhra Pradesh",
+      "officialLanguage": "te",
+      "officialLanguageConfirmed": false,
+      "officialLanguageSource": "",
+      "officialLanguageSection": "Andhra Pradesh Official Language(s) Act, 1966 (not read)",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Andhra Pradesh Right to Information (Regulation of Fee and Cost) Rules, 2005 (G.O.Ms.No.454, 13-10-2005), Rule 3",
+        "sourceUrl": "https://tslsa.telangana.gov.in/rti_rules.pdf",
+        "notes": "TIERED FEE: village level, no fee; mandal level, Rs 5; other public authorities, Rs 10 per application. Paid by cash, DD or banker's cheque. This is the AP Government's own G.O., but it was read from a copy on a Telangana Government site because AP's goir.ap.gov.in did not load. Amendments made by AP after June 2014 were NOT checked."
+      },
+      "bplExemptionNotes": "No BPL provision in the G.O. text read. Only the Act's Section 7(5) proviso applies.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "DL": {
+      "name": "Delhi",
+      "officialLanguage": "hi",
+      "officialLanguageConfirmed": false,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/items/deafaa74-4f0e-4988-9cdc-5924eb11b34a",
+      "officialLanguageSection": "Delhi Official Languages Act, 2000 (Delhi Act 8 of 2003); only the long title was read",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Delhi RTI Rules (the portal calls them 'RTI Rules, 2005'; exact title and rule number not read)",
+        "sourceUrl": "https://rtionline.delhi.gov.in/guidelines.php?appeal",
+        "notes": "Govt of NCT of Delhi RTI Online portal guidelines: 'Fee for making an application is as prescribed in the RTI Rules, 2005. Presently it is Rupees ten.' The portal says online payment is by net banking through SBI and associated banks. No fee for a first appeal. The Delhi rules text itself was not read."
+      },
+      "bplExemptionNotes": "Delhi RTI portal: no RTI fee for a BPL citizen as per the RTI Rules, 2005, but a copy of the certificate issued by the appropriate government must be attached.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "UP": {
+      "name": "Uttar Pradesh",
+      "officialLanguage": "hi",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/items/b5d740e4-0f3d-4d9f-9d30-775e982e28da",
+      "officialLanguageSection": "Uttar Pradesh Official Language Act, 1951, Section 2 (Hindi in Devanagari script); Section 3 (Urdu as second official language for notified purposes)",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Uttar Pradesh Right to Information Rules, 2015, Rule 5(1)",
+        "sourceUrl": "https://indiacode.gov.in/server/api/core/bitstreams/5c2bce8c-11d5-4d57-847b-9004afd74296/content",
+        "notes": "Rule 5(1): 'accompanied by an application fee of rupees ten by way of cash against proper receipt or by demand draft or by Bankers cheque or by Indian Postal Order payable to the concerned public authority'. Copies cost Rs 2 per A4/A3 page. Inspection costs Rs 10 for the first hour, then Rs 5 per 15 minutes. These rules superseded the UP RTI (Regulation of Fee and Cost) Rules, 2006. India Code item: https://indiacode.gov.in/items/514eeca1-ea87-42b2-8abf-4e6557d6fd57"
+      },
+      "bplExemptionNotes": "The application form in the UP RTI Rules 2015 asks 'Does the applicant belong to BPL category: Yes/No (If yes, attach BPL certificate)'. No separate BPL rule text was found in the extracted English text.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    },
+    "BR": {
+      "name": "Bihar",
+      "officialLanguage": "hi",
+      "officialLanguageConfirmed": true,
+      "officialLanguageSource": "https://indiacode.gov.in/server/api/core/bitstreams/78b0caf0-ef97-401e-9b50-14e260a43f1c/content",
+      "officialLanguageSection": "Bihar Official Language Act, 1950, Section 2: 'the language to be used for the official purposes of the State shall be Hindi in Devanagari script'",
+      "applicationFee": {
+        "confirmed": true,
+        "amountInr": 10,
+        "rule": "Bihar Right to Information Rules, 2006, Rule 3 read with Schedule-1, item 1",
+        "sourceUrl": "https://sic.bihar.gov.in/documents/acts-and-rules/09.%20The%20Bihar%20RTI%20Rules,2006_English.pdf",
+        "notes": "Schedule-1 item 1: 'Application fee for Providing information, Rs. 10/- (Ten) per Application'. Rule 3(1): payable in cash where available, otherwise by demand draft, pay order or non-judicial stamp. Rule 3(2)(i) proviso: e-medium applicants must pay within 7 days or the application is deemed withdrawn. IMPORTANT: Schedule-1 item 3 '(Amended)' says the Appellate Authority shall charge Rs. 50 for each appeal application. Bihar first appeals are therefore NOT free. Rule 6(1): first appeal within 30 days to the appellate authority appointed by the State Government."
+      },
+      "bplExemptionNotes": "Rule 3(2)(ii) proviso: no fees and charges are payable by a person from a Below Poverty Line family who encloses a certified copy of the BPL card, or a certificate issued by the District Magistrate of the district or the Sub-Divisional Officer of the subdivision.",
+      "districtHeadOfficeName": null,
+      "districtHeadOfficeSource": ""
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Decisions and assumptions
+
+Every choice made without asking, so a reviewer can disagree with a specific line.
+
+## Stack and tooling
+1. **Node 26 LTS in Docker.** On 2026-11-30 nodejs.org's release index listed v26.13.1 "Lithium" as the newest LTS, so the image is `node:26-alpine`. Local development was done on Node 24, which Next.js 16 also supports (`engines: >=20.9.0`).
+2. **Exact versions.** Every dependency version came from `npm view` on 2026-11-30 and is pinned exactly: next 16.4.6, react 19.3.1, dexie 4.4.7, zod 4.6.7, TypeScript 7.0.2, Tailwind 4.3.5, Vitest 5.1.2, Playwright 1.65.1, fake-indexeddb 6.2.8, @fontsource Noto 5.3.0.
+3. **TypeScript 7.** It is the `latest` tag and `next build` type-checks cleanly with it, so it was kept.
+4. **No create-next-app.** The scaffold (package.json, tsconfig, next.config, postcss) was written by hand.
+5. **Fonts from `@fontsource` npm packages** (Noto Sans plus Devanagari, Tamil, Telugu, Kannada and Malayalam, weights 400 and 700). They are bundled into the build, so printing works offline.
+6. **No SDKs for providers.** The server routes use `fetch`, so there are fewer dependencies and nothing loads at build time.
+7. **Vitest runs in the Node environment.** IndexedDB tests use `fake-indexeddb`. Browser behaviour is covered by Playwright.
+8. **E2E tests run against the production build** (`next start`) on port 3100, with every key forced empty, at 360 × 780 px in Chromium.
+
+## Product and flow
+9. **The language screen is outside the interview engine.** "Start again" returns there.
+10. **Saying the language.** The first screen listens with the `en-IN` recogniser and matches language names in English or their own script. Tapping always works.
+11. **The story fills in what it can.** Problem type and state (including major cities such as Chennai → Tamil Nadu) are taken from the story. Month, number and names are always asked, because a story such as "for six months" is not an application date.
+12. **One question per detail, in a fixed order:** problem type (pictures if unsure) → pension or certificate subtype → state → district → month and year → application number → name → father or husband → their name → village or ward → BPL card → confirm sentence.
+13. **Father's or husband's name.** The person chooses which one. The documents write "father's name X" or "husband's name X" rather than S/o, D/o or W/o, because the app does not ask gender.
+14. **Correction.** On "no" the app asks which detail is wrong (spoken, or tapped from a list). It clears only that detail, asks it again, and returns to the confirm sentence. Saying "the name is wrong" straight away also works.
+15. **Commands work at every step** except inside the free story, where a word like "again" is part of the story. Spoken commands count only when the utterance is short (at most 4 words). The buttons always work.
+16. **"Slower"** multiplies the speech rate by 0.75 each time, down to 0.5.
+17. **Read-back** reads the application in the person's own language, paragraph by paragraph, and highlights the paragraph being read. Lines of underscores are skipped when speaking.
+18. **What is printed:** (1) the application in the office language, (2) an English copy, (3) the instruction sheet in the person's language. Each page carries the disclaimer in English, and also in its own language when that is not English. The instruction sheet says to hand in the office-language copy and keep the English one.
+19. **Names and places are printed exactly as spoken or typed,** in whatever script they came in. No transliteration is done. A Hindi speaker's name in a Tamil application therefore appears in Devanagari. This is listed as a known limit.
+20. **Office.** Every application is addressed to "The Public Information Officer, Office of the District Collector, [district], [state]". No mapping from problem type to a specific office was confirmed from an official source, so the app relies on the confirmed transfer rule (Section 6(3)), which the instruction sheet also explains.
+21. **Office language.** This is the state's official language as recorded in `data/legal.json`, but only when confirmed from an official source. Otherwise the app uses Hindi, which Section 6(1) allows everywhere, provided that fact is confirmed; failing that, English.
+22. **A legal sentence is printed only if every fact behind it is confirmed** (`src/lib/legalRefs.ts`). A state fee that is not confirmed prints as "check at the office".
+23. **BPL.** If the person has a BPL card, the application says a copy is attached and that no fee is payable (Section 7(5) proviso), and the instruction sheet says to attach a photocopy.
+24. **Saving.** The case is saved to IndexedDB after every answer, so a reload resumes at the same question. A case abandoned before any story is told is deleted.
+25. **Demo people** feed their typed answers, one per question, into the same pipeline that speech uses. They do this after a short pause, without waiting for speech to finish. When there is a voice, read-back still plays in full before the print page opens.
+26. **Mic blocked or unsupported.** The app shows the message and a text box. Every fixed-answer question always has big tap buttons, and the application number has a number pad.
+27. **Voice wait.** Speech waits up to 1.5 s for Chrome's voices the first time only, so a device with no voices does not stall on every line.
+
+## Speech and providers
+28. **Wispr Flow** is used only when `WISPR_API_KEY` is set, via `POST https://platform-api.wisprflow.ai/api/v1/dash/api` with a bearer key and base64 16 kHz WAV, as read from api-docs.wisprflow.ai on 2026-11-30. The docs site said Wispr is not taking new API partners, so it may not be possible to get a key.
+29. **"Connected"** is shown only after a real request to that provider has succeeded in the running server. Until then the status reads "key set, not yet checked". With no key it reads "key not set", and browser speech reads "using browser speech".
+30. **Language model.** Anthropic (`claude-haiku-5-5`) is preferred when both keys are set; OpenAI defaults to `gpt-6-luna`. Either can be overridden with `ANTHROPIC_MODEL` / `OPENAI_MODEL`. It is used only for category, state, month/year, father-or-husband and yes/no. Free-text fields stay with the rules.
+
+## Translations
+31. All non-English text (templates and lexicon) was machine-written by an AI model and needs native-speaker review. See README, "Needs native-speaker review".

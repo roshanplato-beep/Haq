@@ -1,0 +1,163 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Home from "@/components/Home";
+import Interview from "@/components/Interview";
+import TestingPanel from "@/components/TestingPanel";
+import CaseList from "@/components/CaseList";
+import { startInterview, type InterviewState } from "@/lib/interview/engine";
+import {
+  CURRENT_CASE_KEY,
+  DEMO_OFFSET_KEY,
+  db,
+  getCase,
+  getSetting,
+  listCases,
+  newCaseId,
+  removeSetting,
+  saveCase,
+  setSetting,
+  type CaseRecord,
+} from "@/lib/db";
+import { todayWithOffset } from "@/lib/clock";
+import type { DemoPerson } from "@/lib/demo";
+import { fetchProviders, useStableSpeech, type ProviderRow } from "@/lib/speechApi";
+import type { Lang } from "@/lib/types";
+
+export default function HaqApp() {
+  const { api, status } = useStableSpeech();
+  const [ready, setReady] = useState(false);
+  const [record, setRecord] = useState<CaseRecord | null>(null);
+  const [openCaseId, setOpenCaseId] = useState<string | null>(null);
+  const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [textMode, setTextMode] = useState(false);
+  const [demo, setDemo] = useState<DemoPerson | null>(null);
+  const [offsetDays, setOffsetDays] = useState(0);
+  const [providers, setProviders] = useState<ProviderRow[] | null>(null);
+  const [llmAvailable, setLlmAvailable] = useState(false);
+  const today = todayWithOffset(offsetDays);
+
+  const refreshCases = useCallback(async () => setCases(await listCases()), []);
+
+  // Load saved state: resume an unfinished interview after a reload.
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const offset = Number((await getSetting(DEMO_OFFSET_KEY)) ?? "0");
+      const currentId = await getSetting(CURRENT_CASE_KEY);
+      const current = currentId ? await getCase(currentId) : undefined;
+      const all = await listCases();
+      if (!live) return;
+      setOffsetDays(Number.isFinite(offset) ? offset : 0);
+      if (current && (current.status === "interview" || current.status === "ready")) setRecord(current);
+      setCases(all);
+      setReady(true);
+    })();
+    void fetchProviders().then((r) => {
+      if (!live) return;
+      setProviders(r.rows);
+      setLlmAvailable(r.llmAvailable);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const startCase = async (lang: Lang, person: DemoPerson | null) => {
+    api.cancel();
+    const now = new Date().toISOString();
+    const rec: CaseRecord = {
+      id: newCaseId(),
+      createdAt: now,
+      updatedAt: now,
+      lang,
+      status: "interview",
+      interview: startInterview(lang),
+    };
+    await saveCase(rec);
+    await setSetting(CURRENT_CASE_KEY, rec.id);
+    setDemo(person);
+    if (person) setTextMode(true);
+    setRecord(rec);
+  };
+
+  const updateInterview = (next: InterviewState) => {
+    setRecord((prev) => {
+      if (!prev) return prev;
+      const status = next.step === "print" ? "ready" : prev.status === "printed" ? "printed" : "interview";
+      const rec: CaseRecord = { ...prev, interview: next, status };
+      void saveCase(rec);
+      return rec;
+    });
+  };
+
+  const exitToHome = async () => {
+    api.cancel();
+    if (record && record.status === "interview" && record.interview.step === "story" && !record.interview.details.story) {
+      await db().cases.delete(record.id);
+    }
+    setRecord(null);
+    setDemo(null);
+    await removeSetting(CURRENT_CASE_KEY);
+    await refreshCases();
+  };
+
+  const markPrinted = async () => {
+    if (!record) return;
+    const rec: CaseRecord = { ...record, status: "printed", printedAt: new Date().toISOString() };
+    setRecord(rec);
+    await saveCase(rec);
+    await refreshCases();
+  };
+
+  const changeOffset = async (days: number) => {
+    setOffsetDays(days);
+    await setSetting(DEMO_OFFSET_KEY, String(days));
+  };
+
+  if (!ready) {
+    return <main className="mx-auto max-w-xl px-4 py-6 text-xl">…</main>;
+  }
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-5">
+      {record ? (
+        <Interview
+          key={record.id}
+          interview={record.interview}
+          onChange={updateInterview}
+          onExit={() => void exitToHome()}
+          onPrinted={() => void markPrinted()}
+          speech={api}
+          status={status}
+          today={today}
+          textMode={textMode}
+          onTextMode={setTextMode}
+          demo={demo}
+          llmAvailable={llmAvailable}
+        />
+      ) : (
+        <>
+          <Home speech={api} status={status} onPick={(l) => void startCase(l, null)} />
+          <CaseList
+            cases={cases}
+            today={today}
+            speech={api}
+            openId={openCaseId}
+            onOpen={setOpenCaseId}
+            onChanged={() => void refreshCases()}
+          />
+        </>
+      )}
+      <TestingPanel
+        textMode={textMode}
+        onTextMode={setTextMode}
+        onDemo={(p) => void startCase(p.lang, p)}
+        today={today}
+        offsetDays={offsetDays}
+        onOffset={(d) => void changeOffset(d)}
+        providers={providers}
+      />
+    </main>
+  );
+}

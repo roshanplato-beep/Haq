@@ -1,3 +1,5 @@
+import HaqApp from "@/components/HaqApp";
+
 export default function Page() {
-  return <main>Haq</main>;
+  return <HaqApp />;
 }

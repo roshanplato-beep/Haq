@@ -1,0 +1,13 @@
+services:
+  haq:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Leave empty to run with browser speech and no language model.
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    restart: unless-stopped

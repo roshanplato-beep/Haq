@@ -1,6 +1,14 @@
 {
   "lang": "en",
   "languageName": "English",
+  "languageNames": {
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "kn": "Kannada",
+    "ml": "Malayalam",
+    "en": "English"
+  },
   "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   "monthYear": "{{month}} {{year}}",
   "states": {

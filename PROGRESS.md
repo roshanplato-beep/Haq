@@ -4,3 +4,9 @@
 - Hand-written Next.js 16 App Router scaffold, strict TypeScript 7, Tailwind 4, Vitest 5, Playwright.
 - Every dependency version checked with `npm view` on 2026-11-30 and pinned exactly.
 - Core types (`src/lib/types.ts`) and the English master template (`data/templates/en.json`).
+
+## Phase 1: core flow, spoken problem to printed RTI (done)
+- Legal research from official sources into `data/legal.json` (19 facts, all confirmed; AP and Delhi official languages and district office names not confirmed).
+- Templates in six languages (machine translation, needs native review), multilingual keyword lexicon, interview engine, documents, Dexie storage, speech layer (browser + Wispr), optional one-field LLM route.
+- Screens: language picker, interview with tap buttons / number pad / text box, read-back, print view, testing panel with demo people.
+- Verified: `npm run typecheck` clean; `npm test` 461 passed; `npm run build` ok; `npm run test:e2e` 8 passed (both demo people, correction, commands, reload mid-interview, no-mic tap path, no-keys start).

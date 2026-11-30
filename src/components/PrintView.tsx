@@ -1,0 +1,91 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Button, Notice } from "@/components/ui";
+import { buildInstructions, buildRti, type BuiltDoc } from "@/lib/documents";
+import { officeLanguage } from "@/lib/legal";
+import { tpl } from "@/lib/templates";
+import type { CaseDetails, Lang } from "@/lib/types";
+
+const DISCLAIMER_EN = tpl("en").disclaimer;
+
+export function DocPage({ doc, testId, title }: { doc: BuiltDoc; testId: string; title: string }) {
+  const local = tpl(doc.lang).disclaimer;
+  return (
+    <article
+      lang={doc.lang}
+      data-testid={testId}
+      data-lang={doc.lang}
+      className="print-page flex flex-col gap-3 rounded-xl border-2 border-stone-300 bg-white p-5 text-lg shadow-sm"
+    >
+      <p className="no-print text-base font-bold uppercase tracking-wide text-stone-500">{title}</p>
+      {doc.blocks.map((b) => (
+        <p key={b.key} data-key={b.key} className={`doc-text ${b.key.endsWith("heading") ? "text-xl font-bold" : ""}`}>
+          {b.text}
+        </p>
+      ))}
+      <footer className="mt-4 border-t border-stone-300 pt-2 text-base italic" data-testid="disclaimer">
+        {doc.lang !== "en" && <span className="block">{local}</span>}
+        <span className="block" lang="en">{DISCLAIMER_EN}</span>
+      </footer>
+    </article>
+  );
+}
+
+export default function PrintView({
+  details,
+  personLang,
+  onPrinted,
+  onHome,
+}: {
+  details: CaseDetails;
+  personLang: Lang;
+  onPrinted: () => void;
+  onHome: () => void;
+}) {
+  const t = tpl(personLang);
+  const [printed, setPrinted] = useState(false);
+  const docs = useMemo(() => {
+    const officeLang = details.state ? officeLanguage(details.state) : "en";
+    const list: { doc: BuiltDoc; testId: string; title: string }[] = [];
+    if (officeLang !== "en") {
+      list.push({ doc: buildRti(details, officeLang), testId: "doc-office", title: `Application (${tpl("en").languageNames[officeLang]})` });
+    }
+    list.push({ doc: buildRti(details, "en"), testId: "doc-english", title: "Application (English copy)" });
+    list.push({
+      doc: buildInstructions(details, personLang),
+      testId: "doc-instructions",
+      title: `Instructions (${tpl("en").languageNames[personLang]})`,
+    });
+    return list;
+  }, [details, personLang]);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="no-print flex flex-col gap-3">
+        <h1 className="text-3xl font-bold" lang={personLang} data-testid="prompt" data-step="print">
+          {t.ui.printReady}
+        </h1>
+        <Button
+          tone="primary"
+          className="min-h-20 text-2xl"
+          data-testid="print"
+          onClick={() => {
+            window.print();
+            setPrinted(true);
+            onPrinted();
+          }}
+        >
+          🖨 {t.ui.print}
+        </Button>
+        {printed && <Notice>{t.ui.saved}</Notice>}
+        <Button onClick={onHome} data-testid="home">
+          ⌂ {t.ui.myCases}
+        </Button>
+      </div>
+      {docs.map((d) => (
+        <DocPage key={d.testId} {...d} />
+      ))}
+    </section>
+  );
+}

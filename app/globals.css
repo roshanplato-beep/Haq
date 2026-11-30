@@ -1,1 +1,67 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada",
+    "Noto Sans Malayalam", system-ui, sans-serif;
+  --color-ink: #1c1917;
+  --color-paper: #fffbf5;
+  --color-brand: #9a3412;
+  --color-brand-dark: #7c2d12;
+  --color-calm: #155e75;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Every interactive control is at least 48px tall and wide. */
+button,
+input,
+select,
+textarea,
+a.btn {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-calm);
+  outline-offset: 2px;
+}
+
+.doc-text {
+  white-space: pre-wrap;
+}
+
+@media print {
+  html {
+    font-size: 12pt;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    break-after: page;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .print-page:last-child {
+    break-after: auto;
+  }
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+}
