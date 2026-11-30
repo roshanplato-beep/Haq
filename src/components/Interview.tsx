@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, CategoryPicture, Notice } from "@/components/ui";
 import Readback from "@/components/Readback";
-import PrintView from "@/components/PrintView";
+import PrintView, { type ProofHandlers } from "@/components/PrintView";
 import { handleInput, promptText, FREE_TEXT_STEPS, STEP_LLM_FIELD, type Input, type InterviewState } from "@/lib/interview/engine";
 import { askLlmField } from "@/lib/llmClient";
 import { tpl } from "@/lib/templates";
@@ -16,6 +16,7 @@ interface Props {
   onChange: (next: InterviewState) => void;
   onExit: () => void;
   onPrinted: () => void;
+  proof: ProofHandlers;
   speech: SpeechApi;
   status: SpeechStatus;
   today: IsoDate;
@@ -114,7 +115,7 @@ export default function Interview(props: Props) {
   }
 
   if (st.step === "print") {
-    return <PrintView details={st.details} personLang={st.lang} onPrinted={props.onPrinted} onHome={onExit} />;
+    return <PrintView details={st.details} personLang={st.lang} onPrinted={props.onPrinted} onHome={onExit} proof={props.proof} />;
   }
 
   return (

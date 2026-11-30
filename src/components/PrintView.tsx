@@ -2,10 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { Button, Notice } from "@/components/ui";
+import ProofForm from "@/components/ProofForm";
 import { buildInstructions, buildRti, type BuiltDoc } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
-import type { CaseDetails, Lang } from "@/lib/types";
+import type { CaseDetails, IsoDate, Lang } from "@/lib/types";
+
+export interface ProofHandlers {
+  today: IsoDate;
+  hasPhoto: boolean;
+  onPhoto: (photo: Blob) => void;
+  onReceived: (date: IsoDate) => void;
+}
 
 const DISCLAIMER_EN = tpl("en").disclaimer;
 
@@ -37,11 +45,13 @@ export default function PrintView({
   personLang,
   onPrinted,
   onHome,
+  proof,
 }: {
   details: CaseDetails;
   personLang: Lang;
   onPrinted: () => void;
   onHome: () => void;
+  proof: ProofHandlers;
 }) {
   const t = tpl(personLang);
   const [printed, setPrinted] = useState(false);
@@ -79,6 +89,7 @@ export default function PrintView({
           🖨 {t.ui.print}
         </Button>
         {printed && <Notice>{t.ui.saved}</Notice>}
+        {printed && <ProofForm lang={personLang} {...proof} />}
         <Button onClick={onHome} data-testid="home">
           ⌂ {t.ui.myCases}
         </Button>

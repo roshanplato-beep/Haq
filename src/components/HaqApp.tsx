@@ -110,6 +110,22 @@ export default function HaqApp() {
     await refreshCases();
   };
 
+  const savePhoto = async (photo: Blob) => {
+    if (!record) return;
+    const rec: CaseRecord = { ...record, proofPhoto: photo, proofSavedAt: new Date().toISOString() };
+    setRecord(rec);
+    await saveCase(rec);
+  };
+
+  const saveReceived = async (date: string) => {
+    if (!record) return;
+    await saveCase({ ...record, receivedDate: date, status: "printed" });
+    setRecord(null);
+    setDemo(null);
+    await removeSetting(CURRENT_CASE_KEY);
+    await refreshCases();
+  };
+
   const changeOffset = async (days: number) => {
     setOffsetDays(days);
     await setSetting(DEMO_OFFSET_KEY, String(days));
@@ -128,6 +144,12 @@ export default function HaqApp() {
           onChange={updateInterview}
           onExit={() => void exitToHome()}
           onPrinted={() => void markPrinted()}
+          proof={{
+            today,
+            hasPhoto: record.proofPhoto !== undefined,
+            onPhoto: (p) => void savePhoto(p),
+            onReceived: (d) => void saveReceived(d),
+          }}
           speech={api}
           status={status}
           today={today}

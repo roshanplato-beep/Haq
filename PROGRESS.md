@@ -10,3 +10,10 @@
 - Templates in six languages (machine translation, needs native review), multilingual keyword lexicon, interview engine, documents, Dexie storage, speech layer (browser + Wispr), optional one-field LLM route.
 - Screens: language picker, interview with tap buttons / number pad / text box, read-back, print view, testing panel with demo people.
 - Verified: `npm run typecheck` clean; `npm test` 461 passed; `npm run build` ok; `npm run test:e2e` 8 passed (both demo people, correction, commands, reload mid-interview, no-mic tap path, no-keys start).
+
+## Phase 2: proof, deadline, appeal (done)
+- After printing: photo of the stamped copy or speed-post receipt (stored in IndexedDB with the case) and the date the office received it.
+- Reply-by date from confirmed facts; from day 25 the case shows and speaks "The reply is due in N days" with an .ics download; on day 30 "due today"; after that, the appeal offer.
+- First appeal drafted from fixed templates, addressed to the First Appellate Authority (Section 19(1)), read back in the person's language, printed in office language + English + instructions.
+- Testing panel "Demo: move time forward" (+1, +5, +25, +31 days, reset).
+- Verified: typecheck clean; 468 unit tests passed; build ok; 9 e2e tests passed.
