@@ -18,7 +18,11 @@ export interface Heard {
   language?: Lang;
 }
 
-const STT_TIMEOUT_MS = 20_000;
+/** Per request. Sarvam answers in about a second; a slow service must not hold the person up. */
+const STT_TIMEOUT_MS = 10_000;
+/** Gemini: each model at most this long, and all models together at most GEMINI_BUDGET_MS. */
+const GEMINI_MODEL_TIMEOUT_MS = 8_000;
+const GEMINI_BUDGET_MS = 12_000;
 const TTS_TIMEOUT_MS = 25_000;
 
 const LANGUAGE_NAMES: Record<Lang, string> = {
@@ -74,16 +78,21 @@ const GeminiReply = z.object({
  * tried in order; a busy (503) or rate-limited (429) model hands over to the next.
  */
 export async function geminiJson(key: string, models: string | readonly string[], parts: unknown[], schema?: unknown): Promise<string | null> {
+  const started = Date.now();
   for (const model of typeof models === "string" ? [models] : models) {
-    const res = await geminiOnce(key, model, parts, schema);
+    const left = GEMINI_BUDGET_MS - (Date.now() - started);
+    if (left < 1_000) break;
+    const res = await geminiOnce(key, model, parts, schema, Math.min(GEMINI_MODEL_TIMEOUT_MS, left));
     if (res === "busy") continue;
     return res;
   }
   return null;
 }
 
-async function geminiOnce(key: string, model: string, parts: unknown[], schema?: unknown): Promise<string | null | "busy"> {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+async function geminiOnce(key: string, model: string, parts: unknown[], schema: unknown, timeoutMs: number): Promise<string | null | "busy"> {
+  let res: Response;
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -92,8 +101,11 @@ async function geminiOnce(key: string, model: string, parts: unknown[], schema?:
         ? { response_mime_type: "application/json", response_schema: schema }
         : { response_mime_type: "application/json" },
     }),
-    signal: AbortSignal.timeout(STT_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
+  } catch {
+    return "busy"; // timed out or unreachable: try the next model
+  }
   if (res.status === 503 || res.status === 429) return "busy";
   if (!res.ok) return null;
   const parsed = GeminiReply.safeParse(await res.json().catch(() => null));

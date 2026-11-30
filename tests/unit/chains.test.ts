@@ -30,11 +30,11 @@ type Call = [string, RequestInit];
 const calls = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls as unknown as Call[];
 
 describe("which services are used", () => {
-  it("listening: Wispr, Gemini, Sarvam in that order, only with keys", () => {
+  it("listening: Wispr, Sarvam, Gemini in that order, only with keys", () => {
     expect(resolveSttChain({})).toEqual([]);
-    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g" })).toEqual(["gemini", "sarvam"]);
-    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g", WISPR_API_KEY: "w" })).toEqual(["wispr", "gemini", "sarvam"]);
-    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g", STT_ORDER: "sarvam, gemini" })).toEqual(["sarvam", "gemini"]);
+    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g" })).toEqual(["sarvam", "gemini"]);
+    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g", WISPR_API_KEY: "w" })).toEqual(["wispr", "sarvam", "gemini"]);
+    expect(resolveSttChain({ SARVAM_API_KEY: "s", GEMINI_API_KEY: "g", STT_ORDER: "gemini, sarvam" })).toEqual(["gemini", "sarvam"]);
   });
   it("speaking: ElevenLabs, then Sarvam", () => {
     expect(resolveTtsChain({ SARVAM_API_KEY: "s" })).toEqual(["sarvam"]);
@@ -46,8 +46,8 @@ describe("which services are used", () => {
   });
   it("settings list every chain and never a key", () => {
     const st = providersStatus({ GEMINI_API_KEY: "secret-g", SARVAM_API_KEY: "secret-s" });
-    expect(st.chains).toEqual({ stt: ["gemini", "sarvam"], tts: ["sarvam"] });
-    expect(st.stt.provider).toBe("gemini");
+    expect(st.chains).toEqual({ stt: ["sarvam", "gemini"], tts: ["sarvam"] });
+    expect(st.stt.provider).toBe("sarvam");
     expect(st.tts.provider).toBe("sarvam");
     expect(JSON.stringify(st)).not.toMatch(/secret/);
   });
@@ -91,18 +91,20 @@ describe("listening through Gemini and Sarvam", () => {
     expect((calls(spy)[0]?.[1].body as FormData).get("language_code")).toBe("te-IN");
   });
 
-  it("falls back: Wispr fails, Gemini fails, Sarvam answers", async () => {
+  it("falls back: Wispr fails, Sarvam fails, Gemini answers", async () => {
     vi.stubEnv("WISPR_API_KEY", "w");
     vi.stubEnv("GEMINI_API_KEY", "g");
     vi.stubEnv("SARVAM_API_KEY", "s");
     const spy = vi.fn(async (url: string) =>
-      url.includes("sarvam") ? jsonReply({ transcript: "Tamil Nadu", language_code: "en-IN" }) : jsonReply({ error: "busy" }, 503),
+      url.includes("generativelanguage")
+        ? geminiReply('{"transcript":"Tamil Nadu","language":"en"}')
+        : jsonReply({ error: "busy" }, 503),
     );
     vi.stubGlobal("fetch", spy);
     const res = await sttPOST(wavRequest("en"));
-    expect(await res.json()).toEqual({ text: "Tamil Nadu", language: "en", provider: "sarvam" });
-    // Wispr once, Gemini once per model (busy each time), then Sarvam.
-    expect(spy).toHaveBeenCalledTimes(5);
+    expect(await res.json()).toEqual({ text: "Tamil Nadu", language: "en", provider: "gemini" });
+    // Wispr once, Sarvam once, then Gemini's first model.
+    expect(spy).toHaveBeenCalledTimes(3);
     expect(providersStatus(process.env).stt).toEqual({ provider: "wispr", status: "last request failed" });
   });
 

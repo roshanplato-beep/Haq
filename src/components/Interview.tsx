@@ -147,7 +147,7 @@ export default function Interview(props: Props) {
 
   /** The circle: tap to talk, tap while Haq speaks to interrupt and answer, tap while listening to stop. */
   const onCircle = () => {
-    if (status.state === "listening") {
+    if (status.state === "listening" || status.state === "thinking") {
       speech.cancel();
       setWaitingForTap(true);
       return;
@@ -187,8 +187,15 @@ export default function Interview(props: Props) {
     );
   }
 
+  const voiceState = busy ? "thinking" : status.state;
   const stateLabel =
-    status.state === "listening" ? t.ui.listening : status.state === "speaking" ? t.ui.speaking : t.ui.tapToTalk;
+    voiceState === "listening"
+      ? t.ui.listening
+      : voiceState === "thinking"
+        ? t.ui.thinking
+        : voiceState === "speaking"
+          ? t.ui.speaking
+          : t.ui.tapToTalk;
 
   return (
     <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center gap-4 text-center" aria-live="polite">
@@ -199,9 +206,9 @@ export default function Interview(props: Props) {
       )}
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
-        <VoiceCircle state={busy ? "idle" : status.state} label={stateLabel} onClick={onCircle} testId="talk" />
+        <VoiceCircle state={voiceState} label={stateLabel} onClick={onCircle} testId="talk" />
         <p className="min-h-7 text-lg font-semibold text-muted" lang={st.lang} data-testid="voice-state">
-          {waitingForTap && status.state === "idle" ? t.ui.tapToTalk : stateLabel}
+          {waitingForTap && voiceState === "idle" ? t.ui.tapToTalk : stateLabel}
         </p>
       </div>
 

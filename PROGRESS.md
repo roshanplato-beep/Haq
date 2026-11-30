@@ -57,3 +57,8 @@
 ## Phase 9: Gemini and Sarvam layers (done)
 - Listening chain Wispr → Gemini → Sarvam, voice chain ElevenLabs → Sarvam, understanding chain Anthropic → Gemini → OpenAI; settings show the chains.
 - Verified with mocked providers: request formats, language detection passed back, fallbacks, silence, all-failed error, keys never in replies. Not verified with real Gemini or Sarvam keys.
+
+## Phase 10: hearing fix and three voice animations (done)
+- Real test with generated speech: Gemini models were busy (503) or took 7-77 s, so recordings timed out. Sarvam answered in 0.7 s. Listening order is now Wispr → Sarvam → Gemini; Gemini has 8 s per model and 12 s in total; the recorder waits up to 30 s and hears quieter voices.
+- Haq's /api/stt now answers real speech in 0.5 s (Sarvam).
+- Voice circle: listening (coral, breathing, spreading rings, fast waveform), thinking (lilac, turning arc, rising dots), speaking (ink, slow waveform, soft rings); "Thinking…" in six languages.

@@ -9,7 +9,7 @@ import { detectMicState } from "./browser";
 import { createSpeechService } from "./index";
 import type { ListenResult, MicState, SpeakResult, SpeechService, ListenLanguage } from "./types";
 
-export type SpeechState = "idle" | "listening" | "speaking";
+export type SpeechState = "idle" | "listening" | "thinking" | "speaking";
 type SttProvider = "wispr" | "browser";
 
 export interface UseSpeech {
@@ -110,6 +110,9 @@ export function useSpeech(): UseSpeech {
       setState("listening");
       try {
         const service = getService();
+        service.setOnThinking?.(() => {
+          if (opRef.current === op) setState("thinking");
+        });
         // The service cancels and waits out any speech before it listens.
         const result = await service.listen({ kind: "microphone" }, lang);
         if (result.ok) {

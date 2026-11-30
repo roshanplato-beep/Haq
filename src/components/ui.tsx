@@ -129,7 +129,7 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   );
 }
 
-export type OrbState = "idle" | "listening" | "speaking";
+export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
 const BARS = [0.5, 0.85, 0.6, 1, 0.7, 0.9, 0.55];
 
@@ -186,8 +186,12 @@ export function VoiceOrb({
 }
 
 /**
- * The centre of voice mode: one large circle that shows whose turn it is. It breathes in coral
- * while Haq listens, pulses in ink while Haq speaks, and rests when it waits for a tap.
+ * The centre of voice mode: one large circle that shows whose turn it is, with three distinct
+ * animations.
+ * - Listening (the person talks): coral, breathing, rings spreading out, fast waveform.
+ * - Thinking (Haq works out what was said): lilac, a turning arc around it, three dots rising.
+ * - Speaking (Haq replies): ink, a slow waveform, soft rings.
+ * Idle waits for a tap.
  */
 export function VoiceCircle({
   state,
@@ -202,14 +206,24 @@ export function VoiceCircle({
   testId?: string;
   size?: number;
 }) {
-  const ring = state === "listening" ? "bg-accent" : "bg-ink";
+  const fill =
+    state === "listening"
+      ? "orb-breathe bg-accent text-white"
+      : state === "thinking"
+        ? "bg-lilac text-ink"
+        : state === "speaking"
+          ? "orb-breathe bg-ink text-white"
+          : "bg-ink text-white hover:bg-black";
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      {state !== "idle" && (
+    <div className="relative grid place-items-center" style={{ width: size, height: size }} data-voice-state={state}>
+      {(state === "listening" || state === "speaking") && (
         <>
-          <span aria-hidden="true" className={`orb-ring absolute inset-0 rounded-full opacity-40 ${ring}`} />
-          <span aria-hidden="true" className={`orb-ring orb-ring-late absolute inset-0 rounded-full opacity-40 ${ring}`} />
+          <span aria-hidden="true" className={`orb-ring absolute inset-0 rounded-full opacity-40 ${state === "listening" ? "bg-accent" : "bg-ink"}`} />
+          <span aria-hidden="true" className={`orb-ring orb-ring-late absolute inset-0 rounded-full opacity-40 ${state === "listening" ? "bg-accent" : "bg-ink"}`} />
         </>
+      )}
+      {state === "thinking" && (
+        <span aria-hidden="true" className="orb-spin absolute -inset-2 rounded-full border-[5px] border-transparent border-t-ink border-r-ink/30" />
       )}
       <button
         type="button"
@@ -217,20 +231,29 @@ export function VoiceCircle({
         data-testid={testId}
         data-state={state}
         aria-label={label}
-        className={`press relative grid place-items-center rounded-full text-white ${
-          state === "listening" ? "orb-breathe bg-accent" : state === "speaking" ? "orb-breathe bg-ink" : "bg-ink hover:bg-black"
-        }`}
+        className={`press relative grid place-items-center rounded-full ${fill}`}
         style={{ width: size, height: size }}
       >
-        <span aria-hidden="true" className={`flex h-12 items-center gap-[5px] ${state === "listening" ? "wave-live" : state === "speaking" ? "wave-slow" : ""}`}>
-          {[0.45, 0.8, 1, 0.7, 0.9, 0.55].map((h, i) => (
-            <span
-              key={i}
-              className={`wave-bar block w-[5px] rounded-full bg-white ${state === "idle" ? "opacity-70" : ""}`}
-              style={{ height: `${Math.round(h * 48)}px`, animationDelay: `${i * 0.11}s` }}
-            />
-          ))}
-        </span>
+        {state === "thinking" ? (
+          <span aria-hidden="true" className="flex items-end gap-2">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="think-dot block size-4 rounded-full bg-ink" style={{ animationDelay: `${i * 0.18}s` }} />
+            ))}
+          </span>
+        ) : (
+          <span
+            aria-hidden="true"
+            className={`flex h-12 items-center gap-[5px] ${state === "listening" ? "wave-live" : state === "speaking" ? "wave-slow" : ""}`}
+          >
+            {[0.45, 0.8, 1, 0.7, 0.9, 0.55].map((h, i) => (
+              <span
+                key={i}
+                className={`wave-bar block w-[5px] rounded-full bg-white ${state === "idle" ? "opacity-70" : ""}`}
+                style={{ height: `${Math.round(h * 48)}px`, animationDelay: `${i * 0.11}s` }}
+              />
+            ))}
+          </span>
+        )}
       </button>
     </div>
   );

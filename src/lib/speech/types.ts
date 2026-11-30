@@ -23,6 +23,8 @@ export interface SpeechService {
   speak(text: string, language: Lang, opts?: { rate?: number }): Promise<SpeakResult>;
   cancel(): void;
   hasVoice(language: Lang): Promise<boolean>;
+  /** Called when the recording ends and the speech is being turned into words. */
+  setOnThinking?(cb: (() => void) | null): void;
   readonly provider: "wispr" | "browser";
 }
 

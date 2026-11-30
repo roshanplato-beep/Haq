@@ -36,6 +36,10 @@ class CloudVoiceService implements SpeechService {
     this.inner.cancel();
   }
 
+  setOnThinking(cb: (() => void) | null): void {
+    this.inner.setOnThinking?.(cb);
+  }
+
   async hasVoice(): Promise<boolean> {
     return true;
   }

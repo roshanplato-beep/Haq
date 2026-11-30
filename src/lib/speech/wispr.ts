@@ -14,10 +14,10 @@ export const SILENCE_MS = 1_500;
 /** Give up if nothing is heard for this long. */
 export const NO_SPEECH_MS = 7_000;
 /** RMS level that always counts as voice is at least this. */
-const MIN_VOICE_RMS = 0.015;
+const MIN_VOICE_RMS = 0.01;
 const METER_INTERVAL_MS = 100;
 const CALIBRATION_FRAMES = 3;
-const UPLOAD_TIMEOUT_MS = 20_000;
+const UPLOAD_TIMEOUT_MS = 30_000;
 export const WAV_SAMPLE_RATE = 16_000;
 
 type Reason = NonNullable<ListenResult["reason"]>;
@@ -95,6 +95,7 @@ export class WisprSpeechService implements SpeechService {
       if (!rec.ok) return rec.result;
       blob = rec.blob;
     }
+    this.onThinking?.();
     return this.transcribe(blob, language);
   }
 
@@ -110,6 +111,12 @@ export class WisprSpeechService implements SpeechService {
 
   hasVoice(language: Lang): Promise<boolean> {
     return hasVoiceFor(language);
+  }
+
+  private onThinking: (() => void) | null = null;
+
+  setOnThinking(cb: (() => void) | null): void {
+    this.onThinking = cb;
   }
 
   private stopListening(): void {

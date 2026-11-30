@@ -73,7 +73,7 @@ export default function Home({
       <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-lg font-semibold" data-testid="speak-prompts">
         {SPEAKING_LANGS.map((l, i) => (
           <span key={l} lang={l} className={i > 0 ? "before:mr-3 before:text-muted before:content-['·']" : ""}>
-            {status.state === "listening" ? tpl(l).ui.listening : tpl(l).ui.tapToTalk}
+            {status.state === "listening" ? tpl(l).ui.listening : status.state === "thinking" ? tpl(l).ui.thinking : tpl(l).ui.tapToTalk}
           </span>
         ))}
       </p>

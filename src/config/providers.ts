@@ -62,8 +62,12 @@ export const DEFAULT_SARVAM_SPEAKERS = {
   ml: "pooja",
   en: "ishita",
 } as const;
-/** Listening services, tried in this order; change with STT_ORDER (comma-separated). */
-export const DEFAULT_STT_ORDER = ["wispr", "gemini", "sarvam"] as const;
+/**
+ * Listening services, tried in this order; change with STT_ORDER (comma-separated).
+ * Sarvam comes before Gemini: in a real test (2026-11-30) Sarvam answered in 0.7 s while Gemini
+ * models were busy (503) or took 7 to 77 s.
+ */
+export const DEFAULT_STT_ORDER = ["wispr", "sarvam", "gemini"] as const;
 /** Voices, tried in this order. */
 export const TTS_ORDER = ["elevenlabs", "sarvam"] as const;
 
