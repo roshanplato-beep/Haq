@@ -57,7 +57,7 @@ Indian-language speech recognition and voices (Sarvam), low-cost multilingual mo
 
 ### One voice, every public service
 - **Talk, don't type.** Tap the circle and speak. Haq listens, thinks (the circle changes), and answers aloud. Interrupt it any time by speaking. Buttons are always there as a backup.
-- **Any language, any time.** The first screen is in English, with "Tap to talk" in all four languages. Haq detects the language from the first words ("Vanakkam" is enough), greets you in it, and the whole app switches. Switch mid-conversation and Haq follows.
+- **Any language, any time.** The first screen is in English, with "Tap to talk" in all four languages. Haq detects the language from the first words ("Vanakkam" is enough), greets you in it, and the whole app switches. Switch mid-conversation and Haq follows. Haq talks the way people talk: Tamil is everyday Chennai Tamil with the English words people use ("form", "apply", "complaint"), while letters to offices stay formal.
 - **Understands first, then plans.** Haq asks a few short questions about *your* situation (which scheme, which city, since when), explains who is responsible, and gives a step-by-step plan with documents to keep ready and links to the official pages its facts came from.
 
 ### Actions it takes
@@ -70,6 +70,8 @@ Indian-language speech recognition and voices (Sarvam), low-cost multilingual mo
 | Stuck pension, scholarship, ration card, certificate | RTI application or a letter to the District Collector, in the office's language with an English copy; tracks the 30-day reply date and drafts the first appeal if no reply comes |
 | A scheme you don't understand (PM-KISAN, KVP, NSAP pensions, NSP, MGNREGA, PM-JAY, NFSA) | Explains it from official facts, for your situation |
 | Any paper form | Reads a photo of it, explains every box in your language, fills it box by box by voice, prints what to write |
+| "Where is the corporation office near me?" | Asks for your location and opens a map of the nearest municipal office, police station, post office, Common Service Centre, electricity office, ration shop, taluk office or government hospital around you, with addresses and directions (Haq never states an address itself) |
+| Any other question (science, maths, history, farming, health basics, studies) | Answers it directly in your language, like a knowledgeable friend; says plainly that it cannot see today's news, weather or prices; never gives a phone number or website it has not verified |
 
 ### Trust and safety
 - **No invented facts.** Amounts, helplines, websites, deadlines and rules come only from a file of official facts (pib.gov.in, myscheme.gov.in, pmkisan.gov.in, chennaicorporation.gov.in, mcdonline.nic.in, …), each with its source link and the date it was read. Every reply is checked: a sentence with a number or website not in those facts is removed before Haq says it.
@@ -113,8 +115,8 @@ Measured with real keys: advisor replies 0.9–2.0 s; Sarvam speech-to-text abou
 
 ### The advisor protocol
 The model replies with exactly one JSON object, validated with zod:
-`ask` (one question) · `plan` (say, steps, documents, fact ids, actions, complaint, police) · `answer` · `act` (do one action) · `write` (RTI/letter) · `end`.
-`verifyReply` then: keeps only facts relevant to what is discussed; removes any sentence whose numbers or websites are not in the cited facts, the RTI facts, the person's words or what Haq already said; resolves action ids to verified calls/pages only for the person's own city; strips step numbering. Unclear replies are never spoken. A plain "yes" right after an offer does the offered action without another model call.
+`ask` (one question) · `plan` (say, steps, documents, fact ids, actions, complaint, police) · `answer` · `act` (do one action, including the office finders) · `write` (RTI/letter) · `general` (any other question) · `end`.
+`verifyReply` then: keeps only facts relevant to what is discussed; removes any sentence whose numbers or websites are not in the cited facts, the RTI facts, the person's words or what Haq already said; resolves action ids to verified calls/pages only for the person's own city; strips step numbering; in a general answer, removes any sentence with an unverified website or a phone number next to a contact word. Unclear replies are never spoken. A plain "yes" right after an offer does the offered action without another model call.
 
 ### Data
 - `data/schemes.json`: 19 entries, 40 facts, 19 verified actions (calls and official pages), each fact with `sourceUrl`, `dateRead`, `quote`. Tests check every number in a fact appears in its quote and every source is .gov.in / .nic.in.
@@ -123,8 +125,8 @@ The model replies with exactly one JSON object, validated with zod:
 - `data/lexicon.json`: keyword rules in six languages, including romanized Hindi/Tamil/Telugu.
 
 ### Quality
-- 590 unit tests (Vitest) and 29 end-to-end tests (Playwright): documents, deadlines, language detection, every provider route with mocked services, the guard, civic and police flows, location and share, voice mode with a fake microphone. Tests run silently (speech synthesis stubbed, audio muted).
-- Real-key tests on record: Gemini advisor (Kisan, pension, street light, fallen wire, Delhi garbage, phone theft, UPI fraud), Sarvam speech and voice, Gemini form reading.
+- 599 unit tests (Vitest) and 31 end-to-end tests (Playwright): documents, deadlines, language detection, every provider route with mocked services, the guard, civic and police flows, the office finder, general answers, location and share, voice mode with a fake microphone. Tests run silently (speech synthesis stubbed, audio muted).
+- Real-key tests on record: Gemini advisor (Kisan, pension, street light, fallen wire, Delhi garbage, phone theft, UPI fraud, "corporation office எங்க இருக்கு?", general questions in Chennai Tamil), Sarvam speech and voice, Gemini form reading.
 
 ### Deployment
 `docker compose up --build` → http://localhost:3000. Keys go in a local `.env` (never committed; `.env.example` lists them). Nothing else to install.
