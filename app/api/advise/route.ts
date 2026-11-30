@@ -21,6 +21,8 @@ import { geminiJson } from "@/lib/server/speechProviders";
 import { verifiedFacts } from "@/lib/server/verifiedFacts";
 
 export const dynamic = "force-dynamic";
+/** A plan can take up to ADVISE_TIMING.budgetMs; hosted functions must be allowed that long. */
+export const maxDuration = 60;
 
 /** A plan takes a little longer to think through than a short reply. */
 const ADVISE_TIMING = { perModelMs: 15_000, budgetMs: 25_000 };

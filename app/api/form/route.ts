@@ -22,6 +22,8 @@ import { verifiedFacts } from "@/lib/server/verifiedFacts";
 import { detectScriptLanguage } from "@/lib/detectLang";
 
 export const dynamic = "force-dynamic";
+/** Reading a photo can take up to READ_TIMING.budgetMs; hosted functions must be allowed that long. */
+export const maxDuration = 60;
 
 /** Reading a whole page takes longer than a sentence. */
 const READ_TIMING = { perModelMs: 30_000, budgetMs: 50_000 };
