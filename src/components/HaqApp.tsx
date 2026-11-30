@@ -85,7 +85,7 @@ export default function HaqApp() {
       updatedAt: now,
       lang,
       status: "interview",
-      interview: handleInput(startInterview(lang), { kind: "text", text: story }, today).state,
+      interview: story ? handleInput(startInterview(lang), { kind: "text", text: story }, today).state : startInterview(lang),
     };
     await saveCase(rec);
     await setSetting(CURRENT_CASE_KEY, rec.id);

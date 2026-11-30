@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectScriptLanguage, detectSpeakingLang } from "@/lib/detectLang";
+import { detectScriptLanguage, detectSpeakingLang, greetingLanguage, languageSwitch } from "@/lib/detectLang";
 import { parsePurpose } from "@/lib/purpose";
 import { buildLetter, buildLetterInstructions, docText } from "@/lib/documents";
 import { DEMO_PEOPLE } from "@/lib/demo";
@@ -117,5 +117,24 @@ describe("mixed speech: English words inside Tamil, Hindi or Telugu", () => {
     ["I applied for a ration card in March", "en"],
   ] as const)("%s → %s", (text, lang) => {
     expect(detectSpeakingLang(text)).toBe(lang);
+  });
+});
+
+describe("any language at any time", () => {
+  it("a greeting alone tells the language", () => {
+    expect(greetingLanguage("Vanakkam")).toBe("ta");
+    expect(greetingLanguage("namaste ji")).toBe("hi");
+    expect(greetingLanguage("నమస్కారం")).toBe("te");
+    expect(greetingLanguage("Hello!")).toBe("en");
+    expect(greetingLanguage("vanakkam en pension varala")).toBeNull();
+    expect(detectSpeakingLang("vanakkam")).toBe("ta");
+  });
+  it("switches on a clear change, not on an English name or place", () => {
+    expect(languageSwitch("what is RTI", "ta", true)).toBe("en");
+    expect(languageSwitch("ஆர்டிஐனா என்ன?", "en", true)).toBe("ta");
+    expect(languageSwitch("mera pension band ho gaya", "ta", false)).toBe("hi");
+    expect(languageSwitch("Ravi Kumar", "ta", false)).toBeNull();
+    expect(languageSwitch("Gomti Nagar Lucknow", "hi", false)).toBeNull();
+    expect(languageSwitch("என் பெயர் லட்சுமி", "ta", false)).toBeNull();
   });
 });

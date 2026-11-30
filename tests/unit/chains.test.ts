@@ -61,7 +61,7 @@ describe("listening through Gemini and Sarvam", () => {
     const res = await sttPOST(wavRequest("auto"));
     expect(await res.json()).toEqual({ text: "என் ஓய்வூதியம் நின்றுவிட்டது", language: "ta", provider: "gemini" });
     const [url, init] = calls(spy)[0] ?? ["", {}];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent");
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("g-key");
     const sent = JSON.parse(String(init.body));
     expect(sent.contents[0].parts[1].inline_data.mime_type).toBe("audio/wav");
@@ -129,12 +129,12 @@ describe("listening through Gemini and Sarvam", () => {
 it("a busy Gemini model hands over to the backup model", async () => {
   vi.stubEnv("GEMINI_API_KEY", "g");
   const spy = vi.fn(async (url: string) =>
-    url.includes("gemini-3.5-flash") ? jsonReply({ error: { status: "UNAVAILABLE" } }, 503) : geminiReply('{"transcript":"हाँ","language":"hi"}'),
+    url.includes("gemini-3.5-flash-lite") ? jsonReply({ error: { status: "UNAVAILABLE" } }, 503) : geminiReply('{"transcript":"हाँ","language":"hi"}'),
   );
   vi.stubGlobal("fetch", spy);
   const res = await sttPOST(wavRequest("hi"));
   expect(await res.json()).toEqual({ text: "हाँ", language: "hi", provider: "gemini" });
-  expect(calls(spy)[1]?.[0]).toContain("/models/gemini-4-hydrogen:generateContent");
+  expect(calls(spy)[1]?.[0]).toContain("/models/gemini-flash-lite-latest:generateContent");
 });
 
 describe("speaking through Sarvam Bulbul", () => {

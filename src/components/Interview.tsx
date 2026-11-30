@@ -6,6 +6,9 @@ import Readback from "@/components/Readback";
 import PrintView, { type ProofHandlers } from "@/components/PrintView";
 import { handleInput, promptText, FREE_TEXT_STEPS, STEP_LLM_FIELD, type Input, type InterviewState } from "@/lib/interview/engine";
 import { askBrain, askLlmField, looksLikeQuestion } from "@/lib/llmClient";
+import { greetingLanguage, languageSwitch } from "@/lib/detectLang";
+
+const greetingOnly = (t: string): boolean => greetingLanguage(t) !== null;
 import { tpl } from "@/lib/templates";
 import type { DemoPerson } from "@/lib/demo";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
@@ -76,14 +79,25 @@ export default function Interview(props: Props) {
 
   const submit = useCallback(
     async (input: Input) => {
-      const current = stRef.current;
+      let current = stRef.current;
       speech.cancel();
+      // Any language at any time: a clear change switches the whole conversation.
+      if (input.kind === "text") {
+        const to = languageSwitch(input.text, current.lang, looksLikeQuestion(input.text));
+        if (to) {
+          current = { ...current, lang: to };
+          stRef.current = current;
+          onChange(current);
+        }
+      }
       setWaitingForTap(false);
       if (input.kind === "text") setHeard(input.text);
-      let out = handleInput(current, input, today);
+      // A question or greeting during the story step must not be taken as the story.
+      const aside = brainAvailable && input.kind === "text" && current.step === "story" && (looksLikeQuestion(input.text) || greetingOnly(input.text));
+      let out = aside ? { state: { ...current, notice: "notUnderstood" as const }, effect: "none" as const, understood: false } : handleInput(current, input, today);
       // The brain: a side question gets a spoken answer, then Haq asks its question again; an
       // answer the rules could not read is rewritten plainly and checked by the rules again.
-      if (brainAvailable && input.kind === "text" && out.effect === "none" && (!out.understood || looksLikeQuestion(input.text))) {
+      if (brainAvailable && input.kind === "text" && out.effect === "none" && (!out.understood || looksLikeQuestion(input.text) || (current.step === "story" && greetingOnly(input.text)))) {
         setBusy(true);
         const b = await askBrain(current.lang, current.step, promptText(current), input.text);
         setBusy(false);

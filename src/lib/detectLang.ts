@@ -110,6 +110,8 @@ export function isSpeakingLang(lang: Lang | null | undefined): lang is SpeakingL
  * romanized everyday words; then English.
  */
 export function detectSpeakingLang(text: string, reported?: Lang): SpeakingLang | null {
+  const greeting = greetingLanguage(text);
+  if (greeting) return greeting;
   const script = indianScript(text);
   if (script) return isSpeakingLang(script) ? script : null;
   if (isSpeakingLang(reported) && reported !== "en") return reported;
@@ -117,4 +119,35 @@ export function detectSpeakingLang(text: string, reported?: Lang): SpeakingLang 
   if (romanized) return romanized;
   if (isSpeakingLang(reported)) return reported;
   return detectScriptLanguage(text) === "en" ? "en" : null;
+}
+
+/** Greetings that, said alone, tell the language (machine-assisted; native review). */
+const GREETINGS: Record<SpeakingLang, readonly string[]> = {
+  ta: ["vanakkam", "வணக்கம்", "vanakam"],
+  hi: ["namaste", "namaskar", "नमस्ते", "नमस्कार", "pranam", "प्रणाम"],
+  te: ["namaskaram", "namaskaaram", "నమస్కారం", "నమస్తే"],
+  en: ["hello", "hi", "good morning", "good afternoon", "good evening", "hey"],
+};
+
+/** The language of a greeting said on its own (with "sir", "ji", "madam" allowed), else null. */
+export function greetingLanguage(text: string): SpeakingLang | null {
+  const t = text.normalize("NFC").toLowerCase().replace(/[.,!?।]/g, " ").replace(/(^|\s)(sir|ji|madam|amma|anna)(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+  for (const lang of SPEAKING_LANGS) if (GREETINGS[lang].includes(t)) return lang;
+  return null;
+}
+
+/**
+ * During the conversation: a clear change of language in what the person said, else null.
+ * An Indian script or romanized Hindi/Tamil/Telugu is a clear sign. English letters alone are
+ * not (names and places are often said in English), so English needs a question or a full
+ * sentence of at least seven words.
+ */
+export function languageSwitch(text: string, current: Lang, isQuestion: boolean): SpeakingLang | null {
+  const greeting = greetingLanguage(text);
+  if (greeting && greeting !== current) return greeting;
+  const lang = detectSpeakingLang(text);
+  if (!lang || lang === current) return null;
+  if (lang !== "en") return lang;
+  const words = text.trim().split(/\s+/).filter((w) => /[a-z]/i.test(w));
+  return isQuestion || words.length >= 7 ? "en" : null;
 }

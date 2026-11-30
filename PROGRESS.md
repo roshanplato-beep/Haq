@@ -62,3 +62,8 @@
 - Real test with generated speech: Gemini models were busy (503) or took 7-77 s, so recordings timed out. Sarvam answered in 0.7 s. Listening order is now Wispr → Sarvam → Gemini; Gemini has 8 s per model and 12 s in total; the recorder waits up to 30 s and hears quieter voices.
 - Haq's /api/stt now answers real speech in 0.5 s (Sarvam).
 - Voice circle: listening (coral, breathing, spreading rings, fast waveform), thinking (lilac, turning arc, rising dots), speaking (ink, slow waveform, soft rings); "Thinking…" in six languages.
+
+## Phase 11: any language at any time (done)
+- Greetings alone set the language; any later turn in another script, romanized Hindi/Tamil/Telugu, or an English question switches Haq to that language; questions at the first step go to the brain.
+- Gemini lite models first; real brain test: "what is RTI" after a Tamil start answered in English in 1.6 s.
+- Verified: 537 unit tests and 18 end-to-end tests pass. Not verified with a real microphone.

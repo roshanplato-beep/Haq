@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Icon, Notice, VoiceCircle } from "@/components/ui";
-import { detectSpeakingLang } from "@/lib/detectLang";
+import { detectSpeakingLang, greetingLanguage } from "@/lib/detectLang";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
 import { SPEAKING_LANGS, type SpeakingLang } from "@/lib/types";
@@ -34,7 +34,8 @@ export default function Home({
     const lang = detectSpeakingLang(text, reported);
     if (lang && text.trim()) {
       setNotDetected(false);
-      onStart(lang, text.trim());
+      // A greeting alone ("Vanakkam") sets the language; Haq then asks what happened.
+      onStart(lang, greetingLanguage(text) ? "" : text.trim());
     } else {
       setNotDetected(true);
     }
