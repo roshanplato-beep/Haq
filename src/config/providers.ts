@@ -9,7 +9,7 @@
 
 export type SttSetting = "auto" | "wispr" | "browser";
 export type TtsSetting = "auto" | "elevenlabs" | "browser";
-export type LlmSetting = "auto" | "anthropic" | "openai" | "none";
+export type LlmSetting = "auto" | "anthropic" | "gemini" | "openai" | "none";
 
 export interface ProviderConfig {
   readonly stt: SttSetting;
@@ -20,7 +20,7 @@ export interface ProviderConfig {
 export const providerConfig = {
   stt: "auto", // "auto" | "wispr" | "browser"
   tts: "auto", // "auto" (ElevenLabs when its key is set, else browser) | "elevenlabs" | "browser"
-  llm: "auto", // "auto" | "anthropic" | "openai" | "none"
+  llm: "auto", // "auto" (Anthropic, then Gemini, then OpenAI) | "anthropic" | "gemini" | "openai" | "none"
 } as const satisfies ProviderConfig;
 
 /** Default Anthropic model; override with ANTHROPIC_MODEL. */
@@ -39,12 +39,36 @@ export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
  */
 export const DEFAULT_ELEVENLABS_MODEL = "eleven_v4";
 export const DEFAULT_ELEVENLABS_VOICE = "JBFqnCBsd6RMkjVDRZzb";
+/**
+ * Gemini model for listening and for one-field understanding; override with GEMINI_MODEL.
+ * The model named in Google's audio-understanding docs (read 2026-11-30).
+ */
+export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+/**
+ * Sarvam Bulbul v3 voice for each language, from Sarvam's recommended speakers per language
+ * (https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices).
+ * Override every language with SARVAM_SPEAKER.
+ */
+export const DEFAULT_SARVAM_SPEAKERS = {
+  ta: "ishita",
+  hi: "priya",
+  te: "priya",
+  kn: "ishita",
+  ml: "pooja",
+  en: "ishita",
+} as const;
+/** Listening services, tried in this order; change with STT_ORDER (comma-separated). */
+export const DEFAULT_STT_ORDER = ["wispr", "gemini", "sarvam"] as const;
+/** Voices, tried in this order. */
+export const TTS_ORDER = ["elevenlabs", "sarvam"] as const;
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
-export type SttProvider = "wispr" | "browser";
-export type LlmProvider = "anthropic" | "openai" | "none";
-export type TtsProvider = "elevenlabs" | "browser";
+export type RemoteStt = (typeof DEFAULT_STT_ORDER)[number];
+export type RemoteTts = (typeof TTS_ORDER)[number];
+export type SttProvider = RemoteStt | "browser";
+export type LlmProvider = "anthropic" | "gemini" | "openai" | "none";
+export type TtsProvider = RemoteTts | "browser";
 
 export type ProviderStatus =
   | "connected"
@@ -58,6 +82,8 @@ export interface ProvidersResponse {
   stt: { provider: SttProvider; status: ProviderStatus };
   llm: { provider: LlmProvider; status: ProviderStatus };
   tts: { provider: TtsProvider; status: ProviderStatus };
+  /** Every service with a key, in the order it is tried (first is used, the rest are backups). */
+  chains: { stt: RemoteStt[]; tts: RemoteTts[] };
 }
 
 /** A key counts as set only when it has non-blank content. */
@@ -75,10 +101,49 @@ export function elevenlabsKey(env: Env): string | null {
   return hasKey(v) ? v.trim() : null;
 }
 
-/** Text-to-speech provider. ElevenLabs only when its key is set; otherwise the browser's voices. */
+export function geminiKey(env: Env): string | null {
+  const v = env.GEMINI_API_KEY;
+  return hasKey(v) ? v.trim() : null;
+}
+
+export function sarvamKey(env: Env): string | null {
+  const v = env.SARVAM_API_KEY;
+  return hasKey(v) ? v.trim() : null;
+}
+
+export function resolveGeminiModel(env: Env): string {
+  const v = env.GEMINI_MODEL;
+  return hasKey(v) ? v.trim() : DEFAULT_GEMINI_MODEL;
+}
+
+export function resolveSarvamSpeaker(env: Env, lang: keyof typeof DEFAULT_SARVAM_SPEAKERS): string {
+  const v = env.SARVAM_SPEAKER;
+  return hasKey(v) ? v.trim() : DEFAULT_SARVAM_SPEAKERS[lang];
+}
+
+/** The key for one listening service, or null. */
+export function sttKeyFor(env: Env, p: RemoteStt): string | null {
+  return p === "wispr" ? wisprKey(env) : p === "gemini" ? geminiKey(env) : sarvamKey(env);
+}
+
+/** Listening services that have a key, in the order they are tried. */
+export function resolveSttChain(env: Env, config: ProviderConfig = providerConfig): RemoteStt[] {
+  if (config.stt === "browser") return [];
+  const raw = env.STT_ORDER;
+  const wanted = hasKey(raw) ? raw.split(",").map((x) => x.trim().toLowerCase()) : [...DEFAULT_STT_ORDER];
+  const order = wanted.filter((x): x is RemoteStt => (DEFAULT_STT_ORDER as readonly string[]).includes(x));
+  return [...new Set(order)].filter((p) => sttKeyFor(env, p) !== null);
+}
+
+/** Voices that have a key, in the order they are tried. */
+export function resolveTtsChain(env: Env, config: ProviderConfig = providerConfig): RemoteTts[] {
+  if (config.tts === "browser") return [];
+  return TTS_ORDER.filter((p) => (p === "elevenlabs" ? elevenlabsKey(env) : sarvamKey(env)) !== null);
+}
+
+/** The first voice with a key; otherwise the browser's voices. */
 export function resolveTts(env: Env, config: ProviderConfig = providerConfig): TtsProvider {
-  if (config.tts === "browser") return "browser";
-  return elevenlabsKey(env) !== null ? "elevenlabs" : "browser";
+  return resolveTtsChain(env, config)[0] ?? "browser";
 }
 
 export function resolveElevenlabsModel(env: Env): string {
@@ -103,11 +168,10 @@ export function openaiKey(env: Env): string | null {
 
 /** Speech-to-text provider. Wispr only when its key is set; otherwise browser speech. */
 export function resolveStt(env: Env, config: ProviderConfig = providerConfig): SttProvider {
-  if (config.stt === "browser") return "browser";
-  return wisprKey(env) !== null ? "wispr" : "browser";
+  return resolveSttChain(env, config)[0] ?? "browser";
 }
 
-/** Language model. In "auto", Anthropic is preferred over OpenAI when both keys are set. */
+/** Language model. In "auto": Anthropic, then Gemini, then OpenAI, by which keys are set. */
 export function resolveLlm(env: Env, config: ProviderConfig = providerConfig): LlmProvider {
   switch (config.llm) {
     case "none":
@@ -116,8 +180,11 @@ export function resolveLlm(env: Env, config: ProviderConfig = providerConfig): L
       return anthropicKey(env) !== null ? "anthropic" : "none";
     case "openai":
       return openaiKey(env) !== null ? "openai" : "none";
+    case "gemini":
+      return geminiKey(env) !== null ? "gemini" : "none";
     case "auto":
       if (anthropicKey(env) !== null) return "anthropic";
+      if (geminiKey(env) !== null) return "gemini";
       if (openaiKey(env) !== null) return "openai";
       return "none";
   }
@@ -137,7 +204,7 @@ export function resolveOpenAIModel(env: Env): string {
 /* Health: "connected" only after a real request succeeded.            */
 /* ------------------------------------------------------------------ */
 
-type RemoteProvider = "wispr" | "anthropic" | "openai" | "elevenlabs";
+type RemoteProvider = "wispr" | "anthropic" | "openai" | "elevenlabs" | "gemini" | "sarvam";
 
 /**
  * Outcome of the most recent real call to each provider, per server process.
@@ -164,18 +231,14 @@ function remoteStatus(provider: RemoteProvider): ProviderStatus {
 export function providersStatus(env: Env, config: ProviderConfig = providerConfig): ProvidersResponse {
   const stt = resolveStt(env, config);
   const llm = resolveLlm(env, config);
+  const tts = resolveTts(env, config);
   return {
-    stt:
-      stt === "wispr"
-        ? { provider: "wispr", status: remoteStatus("wispr") }
-        : { provider: "browser", status: "using browser speech" },
+    stt: stt === "browser" ? { provider: "browser", status: "using browser speech" } : { provider: stt, status: remoteStatus(stt) },
     llm:
       llm === "none"
         ? { provider: "none", status: config.llm === "none" ? "disabled" : "key not set" }
         : { provider: llm, status: remoteStatus(llm) },
-    tts:
-      resolveTts(env, config) === "elevenlabs"
-        ? { provider: "elevenlabs", status: remoteStatus("elevenlabs") }
-        : { provider: "browser", status: "using browser speech" },
+    tts: tts === "browser" ? { provider: "browser", status: "using browser speech" } : { provider: tts, status: remoteStatus(tts) },
+    chains: { stt: resolveSttChain(env, config), tts: resolveTtsChain(env, config) },
   };
 }

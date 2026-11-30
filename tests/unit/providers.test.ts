@@ -88,6 +88,7 @@ describe("provider resolution from env", () => {
       stt: { provider: "browser", status: "using browser speech" },
       llm: { provider: "none", status: "key not set" },
       tts: { provider: "browser", status: "using browser speech" },
+      chains: { stt: [], tts: [] },
     });
   });
 
@@ -156,6 +157,7 @@ describe("GET /api/providers", () => {
       stt: { provider: "browser", status: "using browser speech" },
       llm: { provider: "anthropic", status: "key set, not yet checked" },
       tts: { provider: "browser", status: "using browser speech" },
+      chains: { stt: [], tts: [] },
     });
   });
 });
@@ -288,7 +290,7 @@ describe("POST /api/stt", () => {
     const fetchSpy = mockFetch({ id: "550e8400-e29b-41d4-a716-446655440000", text: " வணக்கம் ", detected_language: "ta" });
     const res = await sttPOST(wavRequest("ta"));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ text: "வணக்கம்", language: "ta" });
+    expect(await res.json()).toEqual({ text: "வணக்கம்", language: "ta", provider: "wispr" });
 
     const [url, init] = fetchSpy.mock.calls[0] ?? [];
     expect(String(url)).toBe("https://platform-api.wisprflow.ai/api/v1/dash/api");
@@ -304,7 +306,7 @@ describe("POST /api/stt", () => {
     const fetchSpy = mockFetch({ id: "550e8400-e29b-41d4-a716-446655440001", text: "मेरी पेंशन रुक गई", detected_language: "hi" });
     const res = await sttPOST(wavRequest("auto"));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ text: "मेरी पेंशन रुक गई", language: "hi" });
+    expect(await res.json()).toEqual({ text: "मेरी पेंशन रुक गई", language: "hi", provider: "wispr" });
     const [, init] = fetchSpy.mock.calls[0] ?? [];
     const sent = JSON.parse(String(init?.body)) as { language: string[] };
     expect(sent.language).toEqual(["ta", "hi", "te", "en"]);
@@ -328,7 +330,7 @@ describe("POST /api/stt", () => {
     mockFetch({ detail: "Error running inference" }, 500);
     const res = await sttPOST(wavRequest("hi"));
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ status: "error", reason: "speech service error" });
+    expect(await res.json()).toEqual({ status: "error", reason: "every speech service failed" });
     expect(providersStatus(process.env).stt.status).toBe("last request failed");
   });
 });

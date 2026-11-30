@@ -37,7 +37,7 @@ test("the app starts with no environment variables and opens on one big voice bu
   expect((await llm.json()).status).toBe("key not set");
   await expect(page.getByTestId("provider-llm")).toContainText("key not set");
   await expect(page.getByTestId("provider-stt")).toContainText("using browser speech");
-  await expect(page.getByTestId("provider-tts")).toContainText("ElevenLabs: key not set");
+  await expect(page.getByTestId("provider-tts")).toContainText("no voice key set");
   const tts = await request.post("/api/tts", { data: { text: "Hello", lang: "en" } });
   expect(tts.status()).toBe(503);
   expect((await tts.json()).status).toBe("key not set");

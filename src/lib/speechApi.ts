@@ -47,18 +47,18 @@ export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvaila
   try {
     const res = await fetch("/api/providers", { cache: "no-store" });
     const body = (await res.json()) as ProvidersResponse;
-    const stt =
-      body.stt.provider === "browser"
-        ? `using browser speech (Wispr Flow: key not set)`
-        : `Wispr Flow: ${body.stt.status}`;
-    const llm = body.llm.provider === "none" ? "key not set" : `${body.llm.provider}: ${body.llm.status}`;
+    const NAMES: Record<string, string> = { wispr: "Wispr Flow", gemini: "Gemini", sarvam: "Sarvam", elevenlabs: "ElevenLabs" };
+    const chainText = (chain: string[], status: string): string =>
+      chain.length === 0 ? "" : `${chain.map((p) => NAMES[p] ?? p).join(" → ")}: ${status}`;
+    const stt = chainText(body.chains?.stt ?? [], body.stt.status) || "using browser speech (no speech key set)";
+    const llm = body.llm.provider === "none" ? "key not set" : `${NAMES[body.llm.provider] ?? body.llm.provider}: ${body.llm.status}`;
     return {
       rows: [
         { key: "stt", label: "Speech to text", status: stt },
         {
           key: "tts",
           label: "Voice",
-          status: body.tts.provider === "elevenlabs" ? `ElevenLabs: ${body.tts.status}` : "using browser speech (ElevenLabs: key not set)",
+          status: chainText(body.chains?.tts ?? [], body.tts.status) || "using browser speech (no voice key set)",
         },
         { key: "llm", label: "Language model (optional, one field at a time)", status: llm },
       ],

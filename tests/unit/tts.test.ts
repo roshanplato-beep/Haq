@@ -89,7 +89,7 @@ describe("POST /api/tts", () => {
     const res = await ttsPOST(ttsRequest({ text: "Hello", lang: "en" }));
     expect(res.status).toBe(502);
     const text = await res.text();
-    expect(text).toContain("voice service rejected the key");
+    expect(text).toContain("every voice service failed");
     expect(text).not.toContain(FAKE_KEY);
     expect(providersStatus(process.env).tts.status).toBe("last request failed");
   });

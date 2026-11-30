@@ -28,12 +28,13 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 function wisprUsable(body: unknown): boolean {
   if (!isRecord(body) || !isRecord(body.stt)) return false;
-  return body.stt.provider === "wispr" && body.stt.status !== "key not set";
+  // Any server listening service (Wispr, Gemini or Sarvam) uses the recorder that posts to /api/stt.
+  return typeof body.stt.provider === "string" && body.stt.provider !== "browser" && body.stt.status !== "key not set";
 }
 
 function cloudVoiceUsable(body: unknown): boolean {
   if (!isRecord(body) || !isRecord(body.tts)) return false;
-  return body.tts.provider === "elevenlabs" && body.tts.status !== "key not set";
+  return typeof body.tts.provider === "string" && body.tts.provider !== "browser" && body.tts.status !== "key not set";
 }
 
 interface Providers {

@@ -53,3 +53,7 @@
 - `/api/tts` calls ElevenLabs (eleven_v4) when `ELEVENLABS_API_KEY` is set; every question and read-back is spoken in that voice, with the device voice only as a fallback. Clips are cached in memory.
 - Settings show "ElevenLabs: key not set / key set, not yet checked / connected / last request failed".
 - Verified: unit tests for the route (request format, key never leaked, errors) and the client wrapper (natural voice used, cache, fallbacks, never listens while speaking); 18 end-to-end tests pass. Not verified with a real ElevenLabs key.
+
+## Phase 9: Gemini and Sarvam layers (done)
+- Listening chain Wispr → Gemini → Sarvam, voice chain ElevenLabs → Sarvam, understanding chain Anthropic → Gemini → OpenAI; settings show the chains.
+- Verified with mocked providers: request formats, language detection passed back, fallbacks, silence, all-failed error, keys never in replies. Not verified with real Gemini or Sarvam keys.

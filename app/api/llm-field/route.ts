@@ -11,9 +11,12 @@
  *  - OpenAI:    https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
  */
 import { z } from "zod";
+import { geminiJson } from "@/lib/server/speechProviders";
 import { CATEGORIES, FIX_FIELDS, LANGS, PURPOSES, SCHEMES, STATES, type Lang } from "@/lib/types";
 import {
   anthropicKey,
+  geminiKey,
+  resolveGeminiModel,
   openaiKey,
   providerConfig,
   recordProviderResult,
@@ -298,6 +301,15 @@ async function callOpenAI(key: string, model: string, system: string, user: stri
   return choice.message.content;
 }
 
+/** Gemini generateContent with a JSON answer (https://aistudio.google.com/docs, read 2026-11-30). */
+async function callGemini(key: string, model: string, system: string, user: string): Promise<string | null> {
+  const raw = await geminiJson(key, model, [{ text: `${system}
+
+${user}` }]);
+  recordProviderResult("gemini", raw !== null);
+  return raw;
+}
+
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -307,7 +319,7 @@ export async function POST(req: Request): Promise<Response> {
   const config: ProviderConfig = providerConfig;
   const provider = resolveLlm(env, config);
   if (provider === "none") return json({ status: config.llm === "none" ? "disabled" : "key not set" }, 503);
-  const key = provider === "anthropic" ? anthropicKey(env) : openaiKey(env);
+  const key = provider === "anthropic" ? anthropicKey(env) : provider === "gemini" ? geminiKey(env) : openaiKey(env);
   if (key === null) return json({ status: "key not set" }, 503);
 
   const body = RequestSchema.safeParse(await req.json().catch(() => undefined));
@@ -322,7 +334,9 @@ export async function POST(req: Request): Promise<Response> {
     raw =
       provider === "anthropic"
         ? await callAnthropic(key, resolveAnthropicModel(env), system, user)
-        : await callOpenAI(key, resolveOpenAIModel(env), system, user);
+        : provider === "gemini"
+          ? await callGemini(key, resolveGeminiModel(env), system, user)
+          : await callOpenAI(key, resolveOpenAIModel(env), system, user);
   } catch {
     recordProviderResult(provider, false);
     raw = null;

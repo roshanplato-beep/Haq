@@ -53,6 +53,18 @@ To try it yourself without a microphone, tap **Try without a microphone**. The f
 
 ## Optional keys
 
+Each layer uses the first service that has a key, and falls back to the next if one fails:
+
+| Layer | Order (only services with a key) | Without any key |
+| --- | --- | --- |
+| Listening | Wispr Flow → Gemini → Sarvam (`STT_ORDER` changes it) | The browser's speech recognition |
+| Speaking | ElevenLabs → Sarvam Bulbul | The device's own voices |
+| Understanding an unclear answer (one field) | Anthropic → Gemini → OpenAI | Keyword rules only |
+
+One free Gemini key gives listening with language detection from the audio. A Sarvam key gives Indian-language listening and a natural Indian voice in one.
+
+### All keys
+
 Copy `.env.example` to `.env` only if you want to try a provider. **Settings → providers** (in the Testing aids box) shows each one as "connected", "key set, not yet checked", "key not set" or "using browser speech".
 
 | Key | What it does without the key | With the key |

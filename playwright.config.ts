@@ -25,7 +25,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { WISPR_API_KEY: "", ELEVENLABS_API_KEY: "", ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { WISPR_API_KEY: "", ELEVENLABS_API_KEY: "", GEMINI_API_KEY: "", SARVAM_API_KEY: "", ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
   projects: [{ name: "chromium-360", use: { browserName: "chromium" } }],
 });
