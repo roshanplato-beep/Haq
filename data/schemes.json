@@ -1,10 +1,22 @@
 {
   "dateRead": "2026-11-30",
-  "note": "Facts about government schemes, each read from an official government website on dateRead. Gemini may state amounts, eligibility, deadlines, helplines and websites only from these facts; anything else it must send to the office. Quotes are copied from the source page.",
+  "note": "Facts about government schemes and civic complaint channels, each read from an official government website on dateRead. Gemini may state amounts, eligibility, deadlines, helplines and websites only from these facts; anything else it must send to the office. Quotes are copied from the source page. An action (call a number, open a page) is allowed only with the fact that confirms it.",
   "schemes": {
     "pm_kisan": {
       "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
-      "aliases": ["PM Kisan", "Kisan Samman Nidhi", "PM-KISAN", "kisan money", "farmer 6000", "கிசான்", "பிஎம் கிசான்", "किसान सम्मान निधि", "पीएम किसान", "పీఎం కిసాన్", "కిసాన్ సమ్మాన్ నిధి"],
+      "aliases": [
+        "PM Kisan",
+        "Kisan Samman Nidhi",
+        "PM-KISAN",
+        "kisan money",
+        "farmer 6000",
+        "கிசான்",
+        "பிஎம் கிசான்",
+        "किसान सम्मान निधि",
+        "पीएम किसान",
+        "పీఎం కిసాన్",
+        "కిసాన్ సమ్మాన్ నిధి"
+      ],
       "category": "other_scheme",
       "facts": {
         "pm_kisan.amount": {
@@ -43,11 +55,25 @@
           "dateRead": "2026-11-30",
           "quote": "Aadhaar Card / Landholding papers / Savings Bank Account. ... After saving the application form make payment through CSC ID. ... Check the Beneficiary status through the Aadhaar number."
         }
-      }
+      },
+      "actions": [
+        {
+          "id": "pm_kisan.online",
+          "kind": "open",
+          "value": "https://pmkisan.gov.in/",
+          "fact": "pm_kisan.status"
+        }
+      ]
     },
     "kvp": {
       "name": "Kisan Vikas Patra (KVP)",
-      "aliases": ["Kisan Vikas", "KVP", "கிசான் விகாஸ் பத்ரா", "किसान विकास पत्र", "కిసాన్ వికాస్ పత్ర"],
+      "aliases": [
+        "Kisan Vikas",
+        "KVP",
+        "கிசான் விகாஸ் பத்ரா",
+        "किसान विकास पत्र",
+        "కిసాన్ వికాస్ పత్ర"
+      ],
       "category": "other_scheme",
       "facts": {
         "kvp.what": {
@@ -74,11 +100,29 @@
           "dateRead": "2026-11-30",
           "quote": "A single holder type account may be opened by by an adult for himself or on behalf of a minor. A single holder type account may also be opened by a minor on attaining the age of 10 years. Joint 'A' Type account may be opened by up to three adults"
         }
-      }
+      },
+      "actions": []
     },
     "nsap": {
       "name": "National Social Assistance Programme (old age, widow and disability pensions)",
-      "aliases": ["old age pension", "widow pension", "disability pension", "NSAP", "IGNOAPS", "IGNWPS", "IGNDPS", "family benefit", "முதியோர் ஓய்வூதியம்", "விதவை ஓய்வூதியம்", "மாற்றுத்திறனாளி ஓய்வூதியம்", "वृद्धावस्था पेंशन", "विधवा पेंशन", "विकलांग पेंशन", "వృద్ధాప్య పింఛను", "వితంతు పింఛను"],
+      "aliases": [
+        "old age pension",
+        "widow pension",
+        "disability pension",
+        "NSAP",
+        "IGNOAPS",
+        "IGNWPS",
+        "IGNDPS",
+        "family benefit",
+        "முதியோர் ஓய்வூதியம்",
+        "விதவை ஓய்வூதியம்",
+        "மாற்றுத்திறனாளி ஓய்வூதியம்",
+        "वृद्धावस्था पेंशन",
+        "विधवा पेंशन",
+        "विकलांग पेंशन",
+        "వృద్ధాప్య పింఛను",
+        "వితంతు పింఛను"
+      ],
       "category": "pension",
       "facts": {
         "nsap.old_age": {
@@ -117,11 +161,25 @@
           "dateRead": "2026-11-30",
           "quote": "Domicile Certificate / Residential Proof (Voter card/ Electricity Bill/Aadhar Card) / Age Proof ... / Aadhar Number / Bank Passbook / Ration Card / Affidavit ... One can download UMANG App"
         }
-      }
+      },
+      "actions": []
     },
     "nsp": {
       "name": "National Scholarship Portal (NSP)",
-      "aliases": ["scholarship", "National Scholarship Portal", "NSP", "post matric", "pre matric", "OTR", "கல்வி உதவித்தொகை", "ஸ்காலர்ஷிப்", "छात्रवृत्ति", "स्कॉलरशिप", "స్కాలర్‌షిప్", "ఉపకార వేతనం"],
+      "aliases": [
+        "scholarship",
+        "National Scholarship Portal",
+        "NSP",
+        "post matric",
+        "pre matric",
+        "OTR",
+        "கல்வி உதவித்தொகை",
+        "ஸ்காலர்ஷிப்",
+        "छात्रवृत्ति",
+        "स्कॉलरशिप",
+        "స్కాలర్‌షిప్",
+        "ఉపకార వేతనం"
+      ],
       "category": "scholarship",
       "facts": {
         "nsp.otr": {
@@ -130,11 +188,31 @@
           "dateRead": "2026-11-30",
           "quote": "One Time Registration (OTR) is a unique number allotted to the student and is applicable for entire academic career on National Scholarship Portal. OTR is required to apply for the scholarships on National Scholarship Portal from AY 2024-25. OTR can be generated using Aadhaar/Aadhaar Enrollment number(EID)"
         }
-      }
+      },
+      "actions": [
+        {
+          "id": "nsp.online",
+          "kind": "open",
+          "value": "https://scholarships.gov.in/",
+          "fact": "nsp.otr"
+        }
+      ]
     },
     "mgnrega": {
       "name": "MGNREGA (rural employment guarantee)",
-      "aliases": ["MGNREGA", "NREGA", "100 days work", "job card", "rural job", "நூறு நாள் வேலை", "மகாத்மா காந்தி வேலை", "मनरेगा", "नरेगा", "जॉब कार्ड", "ఉపాధి హామీ"],
+      "aliases": [
+        "MGNREGA",
+        "NREGA",
+        "100 days work",
+        "job card",
+        "rural job",
+        "நூறு நாள் வேலை",
+        "மகாத்மா காந்தி வேலை",
+        "मनरेगा",
+        "नरेगा",
+        "जॉब कार्ड",
+        "ఉపాధి హామీ"
+      ],
       "category": "other_scheme",
       "facts": {
         "mgnrega.days": {
@@ -155,11 +233,23 @@
           "dateRead": "2026-11-30",
           "quote": "Wages are paid within a week, or fifteen days at most."
         }
-      }
+      },
+      "actions": []
     },
     "pmjay": {
       "name": "Ayushman Bharat PM-JAY (health cover)",
-      "aliases": ["Ayushman Bharat", "Ayushman card", "PM-JAY", "PMJAY", "health card", "Vay Vandana", "ஆயுஷ்மான்", "आयुष्मान", "आयुष्मान कार्ड", "ఆయుష్మాన్"],
+      "aliases": [
+        "Ayushman Bharat",
+        "Ayushman card",
+        "PM-JAY",
+        "PMJAY",
+        "health card",
+        "Vay Vandana",
+        "ஆயுஷ்மான்",
+        "आयुष्मान",
+        "आयुष्मान कार्ड",
+        "ఆయుష్మాన్"
+      ],
       "category": "other_scheme",
       "facts": {
         "pmjay.cover": {
@@ -174,11 +264,32 @@
           "dateRead": "2026-11-30",
           "quote": "Ayushman Vay Vandana Card provides Rs 5 lakh free health cover to all senior citizens of the age 70 years. Citizens can also call on the toll-free number 14555"
         }
-      }
+      },
+      "actions": [
+        {
+          "id": "pmjay.call",
+          "kind": "call",
+          "value": "14555",
+          "fact": "pmjay.seniors"
+        }
+      ]
     },
     "nfsa": {
       "name": "Ration under the National Food Security Act (NFSA)",
-      "aliases": ["ration", "ration card", "PDS", "NFSA", "Antyodaya", "AAY", "free grain", "குடும்ப அட்டை", "ரேஷன்", "राशन", "राशन कार्ड", "రేషన్"],
+      "aliases": [
+        "ration",
+        "ration card",
+        "PDS",
+        "NFSA",
+        "Antyodaya",
+        "AAY",
+        "free grain",
+        "குடும்ப அட்டை",
+        "ரேஷன்",
+        "राशन",
+        "राशन कार्ड",
+        "రేషన్"
+      ],
       "category": "ration_card",
       "facts": {
         "nfsa.entitlement": {
@@ -187,11 +298,20 @@
           "dateRead": "2026-11-30",
           "quote": "the poor are entitled to 35 kg of foodgrains, per household per month, Priority Households (PHH) are entitled to 5 kg of foodgrains per person per month at uniform subsidized prices specified in Schedule-I prices (presently free of cost) of the Act."
         }
-      }
+      },
+      "actions": []
     },
     "cpgrams": {
       "name": "CPGRAMS (online public grievance portal)",
-      "aliases": ["CPGRAMS", "pgportal", "grievance", "complaint portal", "புகார்", "शिकायत", "ఫిర్యాదు"],
+      "aliases": [
+        "CPGRAMS",
+        "pgportal",
+        "grievance",
+        "complaint portal",
+        "புகார்",
+        "शिकायत",
+        "ఫిర్యాదు"
+      ],
       "category": null,
       "facts": {
         "cpgrams.what": {
@@ -206,7 +326,289 @@
           "dateRead": "2026-11-30",
           "quote": "The status of the grievance filed in CPGRAMS can be tracked with the unique registration ID ... If the rating is 'Poor' the option to file an appeal is enabled."
         }
-      }
+      },
+      "actions": [
+        {
+          "id": "cpgrams.online",
+          "kind": "open",
+          "value": "https://pgportal.gov.in/",
+          "fact": "cpgrams.what"
+        }
+      ]
+    },
+    "chennai_gcc": {
+      "name": "Greater Chennai Corporation complaints",
+      "aliases": [
+        "Chennai",
+        "Madras",
+        "Greater Chennai Corporation",
+        "GCC",
+        "சென்னை",
+        "சென்னை மாநகராட்சி",
+        "चेन्नई",
+        "చెన్నై"
+      ],
+      "category": null,
+      "facts": {
+        "gcc.helpline": {
+          "statement": "In Chennai, civic complaints, including street lights that do not burn, can be registered with the Greater Chennai Corporation by calling 1913.",
+          "sourceUrl": "https://chennaicorporation.gov.in/gcc/complaints/",
+          "dateRead": "2026-11-30",
+          "quote": "COMPLAINT NUMBER - 1913 ... Complaints ... Non-burning of street lights."
+        },
+        "gcc.online": {
+          "statement": "Greater Chennai Corporation complaints can also be registered online on its Public Grievance and Redressal System, which gives a complaint number.",
+          "sourceUrl": "https://gccservices.chennaicorporation.gov.in/pgr/registercomplaints",
+          "dateRead": "2026-11-30",
+          "quote": "Please fill your complaint details below and click the 'Submit' button at the bottom. You will be given a Complaint Number upon submitting the complaint"
+        }
+      },
+      "actions": [
+        {
+          "id": "gcc.call",
+          "kind": "call",
+          "value": "1913",
+          "fact": "gcc.helpline"
+        },
+        {
+          "id": "gcc.online",
+          "kind": "open",
+          "value": "https://gccservices.chennaicorporation.gov.in/pgr/registercomplaints",
+          "fact": "gcc.online"
+        }
+      ]
+    },
+    "bengaluru": {
+      "name": "Bengaluru civic complaints",
+      "aliases": [
+        "Bengaluru",
+        "Bangalore",
+        "BBMP",
+        "GBA",
+        "Greater Bengaluru",
+        "பெங்களூரு",
+        "बेंगलुरु",
+        "బెంగళూరు",
+        "ಬೆಂಗಳೂರು"
+      ],
+      "category": null,
+      "facts": {
+        "blr.waste": {
+          "statement": "In Bengaluru, complaints about garbage and waste can be registered on the toll-free number 1533, on the Greater Bengaluru Authority web portal (bbmp.gov.in) or on the WhatsApp chatbot 9448197197.",
+          "sourceUrl": "https://bswml.karnataka.gov.in/174/register-complaint/en",
+          "dateRead": "2026-11-30",
+          "quote": "1. 1533 Toll Free Number. Phone ; 2. By Visiting Greater Bengaluru Authority (GBA) Web Portal www.bbmp.gov.in. Laptop ; 4. WhatsApp Chatbot 9448197197."
+        }
+      },
+      "actions": [
+        {
+          "id": "blr.call",
+          "kind": "call",
+          "value": "1533",
+          "fact": "blr.waste"
+        },
+        {
+          "id": "blr.online",
+          "kind": "open",
+          "value": "https://bbmp.gov.in/",
+          "fact": "blr.waste"
+        }
+      ]
+    },
+    "delhi_mcd": {
+      "name": "Municipal Corporation of Delhi complaints",
+      "aliases": [
+        "Delhi",
+        "MCD",
+        "MCD 311",
+        "दिल्ली",
+        "டெல்லி",
+        "ఢిల్లీ"
+      ],
+      "category": null,
+      "facts": {
+        "mcd.helpline": {
+          "statement": "In Delhi, the Municipal Corporation of Delhi's citizen call centre is 155305, and complaints can be lodged and tracked on the MCD 311 mobile app.",
+          "sourceUrl": "https://mcdonline.nic.in/portal/contactUs",
+          "dateRead": "2026-11-30",
+          "quote": "Citizen's Call Center : 155305; Mobile App : MCD311 ... Lodge complaint MCD 311  Track complaint MCD 311."
+        }
+      },
+      "actions": [
+        {
+          "id": "mcd.call",
+          "kind": "call",
+          "value": "155305",
+          "fact": "mcd.helpline"
+        },
+        {
+          "id": "mcd.online",
+          "kind": "open",
+          "value": "https://mcdonline.nic.in/portal/contactUs",
+          "fact": "mcd.helpline"
+        }
+      ]
+    },
+    "mumbai_bmc": {
+      "name": "Mumbai (BMC) civic complaints",
+      "aliases": [
+        "Mumbai",
+        "Bombay",
+        "BMC",
+        "MCGM",
+        "मुंबई",
+        "மும்பை",
+        "ముంబై"
+      ],
+      "category": null,
+      "facts": {
+        "bmc.complaints": {
+          "statement": "In Mumbai, civic complaints about solid waste, drainage, roads, water supply and more can be lodged by calling 1916, with the online complaint form on the BMC portal, or at a Citizen Facilitation Centre in the ward.",
+          "sourceUrl": "https://portal.mcgm.gov.in/irj/portal/anonymous?NavigationTarget=navurl://292767acb759a47eeb3b07911ad27c98&guest_user=english",
+          "dateRead": "2026-11-30",
+          "quote": "Citizens can lodge complaints related to solid waste management, drainage, storm water drain, roads & traffic, factories, license issues, water supply, pest control, buildings, encroachment, etc. ... By filling in online complaint registration form ... By visiting the nearest Citizen Facilitation Center (CFC) ... By calling the telephone number 1916."
+        }
+      },
+      "actions": [
+        {
+          "id": "bmc.call",
+          "kind": "call",
+          "value": "1916",
+          "fact": "bmc.complaints"
+        },
+        {
+          "id": "bmc.online",
+          "kind": "open",
+          "value": "https://portal.mcgm.gov.in/irj/portal/anonymous/qlChecklistLGc",
+          "fact": "bmc.complaints"
+        }
+      ]
+    },
+    "hyderabad_ghmc": {
+      "name": "Greater Hyderabad Municipal Corporation complaints",
+      "aliases": [
+        "Hyderabad",
+        "GHMC",
+        "Secunderabad",
+        "हैदराबाद",
+        "ஹைதராபாத்",
+        "హైదరాబాద్"
+      ],
+      "category": null,
+      "facts": {
+        "ghmc.helpline": {
+          "statement": "In Hyderabad, the GHMC helpline is 040-21 11 11 11.",
+          "sourceUrl": "https://csr.ghmc.gov.in/Home/ContactUs",
+          "dateRead": "2026-11-30",
+          "quote": "GHMC Helpline:21111111 ... GHMC Help Line 040-21 11 11 11"
+        }
+      },
+      "actions": [
+        {
+          "id": "ghmc.call",
+          "kind": "call",
+          "value": "04021111111",
+          "fact": "ghmc.helpline"
+        }
+      ]
+    },
+    "electricity": {
+      "name": "Electricity complaints (power cuts, meters, lines)",
+      "aliases": [
+        "electricity",
+        "power cut",
+        "power supply",
+        "current",
+        "EB",
+        "transformer",
+        "1912",
+        "மின்சாரம்",
+        "கரண்ட்",
+        "மின்வெட்டு",
+        "बिजली",
+        "करंट",
+        "కరెంట్",
+        "విద్యుత్"
+      ],
+      "category": null,
+      "facts": {
+        "power.1912": {
+          "statement": "Electricity complaints, such as a power cut, can be lodged on the helpline number 1912.",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1487513",
+          "dateRead": "2026-11-30",
+          "quote": "Complaints can also be lodged on helpline number 1912."
+        }
+      },
+      "actions": [
+        {
+          "id": "power.call",
+          "kind": "call",
+          "value": "1912",
+          "fact": "power.1912"
+        }
+      ]
+    },
+    "emergency": {
+      "name": "Emergency number 112",
+      "aliases": [
+        "emergency",
+        "112",
+        "danger",
+        "accident",
+        "fire",
+        "live wire",
+        "wire fallen",
+        "electric shock",
+        "ஆபத்து",
+        "அவசரம்",
+        "आपात",
+        "खतरा",
+        "ప్రమాదం",
+        "అత్యవసర"
+      ],
+      "category": null,
+      "facts": {
+        "emergency.112": {
+          "statement": "112 is India's single emergency number for all emergencies; it brings together 100 (police), 101 (fire) and 108 (ambulance).",
+          "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116557",
+          "dateRead": "2026-11-30",
+          "quote": "an integrated emergency service launched by the Government of India with a single emergency number – 112 to handle all types of emergencies. This system unifies all existing emergency numbers, including 100 (Police), 101 (Fire), 108 (Ambulance), and 181 (Women & Child Care), under 112"
+        }
+      },
+      "actions": [
+        {
+          "id": "emergency.call",
+          "kind": "call",
+          "value": "112",
+          "fact": "emergency.112"
+        }
+      ]
+    },
+    "swachhata": {
+      "name": "Swachhata App (sanitation and garbage complaints)",
+      "aliases": [
+        "Swachhata",
+        "Swachh Bharat",
+        "garbage",
+        "sanitation",
+        "dustbin",
+        "waste",
+        "குப்பை",
+        "கழிவு",
+        "कचरा",
+        "कूड़ा",
+        "చెత్త"
+      ],
+      "category": null,
+      "facts": {
+        "swachhata.app": {
+          "statement": "In towns and cities, the Swachhata App of the Swachh Bharat Mission (Urban) is the government's grievance platform where citizens can post complaints about sanitation and garbage.",
+          "sourceUrl": "https://www.mohua.gov.in/static/uploads/2025/11/a001e2622a6a9dc64c57a1faa664863d.pdf",
+          "dateRead": "2026-11-30",
+          "quote": "SBM-U 2.0's Swachhata App is the one-stop grievance redressal platform available to citizens to submit any complaints related to ... sanitation, garbage disposal"
+        }
+      },
+      "actions": []
     }
   }
 }

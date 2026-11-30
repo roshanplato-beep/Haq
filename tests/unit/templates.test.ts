@@ -77,6 +77,8 @@ describe("legal statements trace to data/legal.json", () => {
       // Fee amounts come from the state's entry in legal.json, not from LEGAL_REFS.
       "rti.feePaid",
       "instructions.feeConfirmed",
+      // A follow-up reminder the person chooses ("Remind me in 7 days"), not a legal time limit.
+      "ui.actRemind",
     ]);
     for (const [path, text] of en) {
       if (LEGAL_WORDS.test(text) && !exempt.has(path)) expect(registered.has(path), `${path}: "${text}"`).toBe(true);

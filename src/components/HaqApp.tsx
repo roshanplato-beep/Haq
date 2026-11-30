@@ -229,6 +229,7 @@ export default function HaqApp() {
             handsFree={handsFree}
             textMode={textMode}
             active={!formLang}
+            today={today}
             onWrite={(which, turns, plan, lang) => void writeFromAdvice(which, turns, plan, lang)}
             onReadForm={setFormLang}
             onLangChange={setUiLang}

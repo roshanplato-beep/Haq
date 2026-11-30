@@ -92,6 +92,8 @@ describe("the guard: no invented numbers or websites", () => {
       write: "rti",
       category: "other_scheme",
       schemeName: "PM-KISAN",
+      actions: [],
+      complaint: null,
     };
     const out = verifyReply(reply, TURNS);
     expect(out?.kind).toBe("plan");
@@ -113,6 +115,8 @@ describe("the guard: no invented numbers or websites", () => {
       write: null,
       category: "other_scheme",
       schemeName: "Sukanya Samriddhi",
+      actions: [],
+      complaint: null,
     };
     const out = verifyReply(reply, [{ who: "person", text: "I want to save for my 9 year old daughter, I live in K. K. Nagar" }]);
     expect(out?.kind).toBe("plan");
@@ -134,6 +138,8 @@ describe("the guard: no invented numbers or websites", () => {
       write: null,
       category: null,
       schemeName: null,
+      actions: [],
+      complaint: null,
     };
     expect(verifyReply(reply, TURNS)).toBeNull();
   });

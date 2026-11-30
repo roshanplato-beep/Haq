@@ -15,6 +15,11 @@ const TONES: Record<Tone, string> = {
   danger: "rounded-full bg-surface text-danger hover:bg-danger-tint",
 };
 
+/** The look of a button, for links that act as buttons (call a number, open an official page). */
+export function buttonClass(tone: Tone = "secondary"): string {
+  return `press inline-flex items-center justify-center gap-2 px-5 py-3 text-lg font-semibold leading-tight disabled:cursor-not-allowed disabled:opacity-35 ${TONES[tone]}`;
+}
+
 export function Button({
   tone = "secondary",
   className = "",
@@ -25,7 +30,7 @@ export function Button({
     <button
       type="button"
       {...rest}
-      className={`press inline-flex items-center justify-center gap-2 px-5 py-3 text-lg font-semibold leading-tight disabled:cursor-not-allowed disabled:opacity-35 ${TONES[tone]} ${className}`}
+      className={`${buttonClass(tone)} ${className}`}
     >
       {children}
     </button>
@@ -47,7 +52,10 @@ export type IconName =
   | "play"
   | "check"
   | "close"
-  | "grid";
+  | "grid"
+  | "phone"
+  | "link"
+  | "share";
 
 const PATHS: Record<IconName, ReactNode> = {
   mic: (
@@ -100,6 +108,21 @@ const PATHS: Record<IconName, ReactNode> = {
   play: <path d="M8 5v14l11-7z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  link: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </>
+  ),
+  share: (
+    <>
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="6" r="2.5" />
+      <circle cx="18" cy="18" r="2.5" />
+      <path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
+    </>
+  ),
   grid: (
     <>
       <rect x="4" y="4" width="7" height="7" rx="1.5" />

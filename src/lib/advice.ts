@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
-import { SCHEMES, SCHEME_FACTS, hostOf } from "@/lib/schemes";
+import { CHANNEL_ACTIONS, SCHEMES, SCHEME_FACTS, hostOf, namesOf } from "@/lib/schemes";
+import { ComplaintSchema, type Complaint } from "@/lib/complaint";
 import { CATEGORIES, LANGS, PURPOSES, type Category, type IsoDate, type Lang, type Purpose } from "@/lib/types";
 
 /**
@@ -25,6 +26,24 @@ export const AdviseRequestSchema = z.object({
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
+/**
+ * What Haq can do itself: write the complaint letter (with photo and location), write the RTI
+ * application or the letter to the officer, read a form, or add a follow-up reminder. Calls and
+ * official web pages come from data/schemes.json (verified actions, e.g. "gcc.call").
+ */
+export const BUILTIN_ACTIONS = ["write_complaint", "write_rti", "write_letter", "read_form", "remind"] as const;
+export type BuiltinAction = (typeof BUILTIN_ACTIONS)[number];
+
+export const ResolvedActionSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["call", "open", ...BUILTIN_ACTIONS]),
+  /** The number to call or the page to open; null for Haq's own actions. */
+  value: z.string().nullable(),
+  /** Whose number or page it is. */
+  name: z.string().nullable(),
+});
+export type ResolvedAction = z.infer<typeof ResolvedActionSchema>;
+
 /** What Gemini must reply, checked before anything reaches the person. */
 export const ModelReplySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ask"), say: text(600) }),
@@ -40,8 +59,11 @@ export const ModelReplySchema = z.discriminatedUnion("kind", [
     write: z.enum(PURPOSES).nullable().catch(null),
     category: z.enum(CATEGORIES).nullable().catch(null),
     schemeName: z.string().trim().max(120).nullable().catch(null),
+    actions: z.array(z.string()).max(8).catch([]),
+    complaint: ComplaintSchema.nullable().catch(null),
   }),
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
+  z.object({ kind: z.literal("act"), action: z.string().min(1).max(60) }),
   z.object({ kind: z.literal("end"), say: text(600) }),
 ]);
 export type ModelReply = z.infer<typeof ModelReplySchema>;
@@ -61,6 +83,10 @@ export interface AdvicePlan {
   write: Purpose | null;
   category: Category | null;
   schemeName: string | null;
+  /** What Haq can do now, in order. */
+  actions: ResolvedAction[];
+  /** A civic complaint, when one would help; every value is the person's own words. */
+  complaint: Complaint | null;
 }
 
 /** What the page receives. */
@@ -69,9 +95,33 @@ export type AdviceReply =
   | { kind: "answer"; say: string; sources: Source[] }
   | ({ kind: "plan" } & AdvicePlan)
   | { kind: "write"; which: Purpose }
+  | { kind: "act"; action: ResolvedAction }
   | { kind: "end"; say: string };
 
 const SourceSchema = z.object({ name: z.string(), url: z.string().url() });
+
+function isBuiltin(id: string): id is BuiltinAction {
+  return (BUILTIN_ACTIONS as readonly string[]).includes(id);
+}
+
+/** Does the conversation or reply name this channel's place or service (e.g. "Chennai")? */
+function channelRelevant(schemeId: string, about: string): boolean {
+  const t = about.toLowerCase();
+  return namesOf(schemeId).some((n) => t.includes(n.toLowerCase()));
+}
+
+/**
+ * Turn an action id into something Haq can do. A call or page must be a verified one, and must
+ * belong to what the conversation is about: Haq never offers Chennai's number to someone in Delhi.
+ */
+export function resolveAction(raw: string, about: string): ResolvedAction | null {
+  // The model may write "[gcc.call]" or "gcc.call (call 1913)": take the id itself.
+  const id = /\b(write_complaint|write_rti|write_letter|read_form|remind|[a-z_]+\.[a-z_]+)\b/.exec(raw.toLowerCase())?.[1] ?? "";
+  if (isBuiltin(id)) return { id, kind: id, value: null, name: null };
+  const a = CHANNEL_ACTIONS.get(id);
+  if (!a || !channelRelevant(a.schemeId, about)) return null;
+  return { id, kind: a.kind, value: a.value, name: a.schemeName };
+}
 
 /** The page checks the route's reply too, so a broken reply is never spoken. */
 export const AdviceReplySchema = z.discriminatedUnion("kind", [
@@ -88,8 +138,11 @@ export const AdviceReplySchema = z.discriminatedUnion("kind", [
     write: z.enum(PURPOSES).nullable(),
     category: z.enum(CATEGORIES).nullable(),
     schemeName: z.string().nullable(),
+    actions: z.array(ResolvedActionSchema),
+    complaint: ComplaintSchema.nullable(),
   }),
   z.object({ kind: z.literal("write"), which: z.enum(PURPOSES) }),
+  z.object({ kind: z.literal("act"), action: ResolvedActionSchema }),
   z.object({ kind: z.literal("end"), say: text(1200) }),
 ]);
 
@@ -196,6 +249,8 @@ export function sourcesFor(factIds: readonly string[]): Source[] {
 /** Check the model's reply against the facts and turn it into what the page shows and says. */
 export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllowedText = ""): AdviceReply | null {
   const personWords = turns.filter((t) => t.who === "person").map((t) => t.text);
+  // What Haq already said was checked when it was said, so its numbers may be repeated ("call 1913").
+  extraAllowedText = [extraAllowedText, ...turns.filter((t) => t.who === "haq").map((t) => t.text)].join(" ");
   switch (reply.kind) {
     case "ask": {
       const say = keepVerified(reply.say, allowedFrom([], personWords, extraAllowedText));
@@ -212,11 +267,27 @@ export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllo
       const say = keepVerified(reply.say, allowedFrom(facts, personWords, extraAllowedText));
       return say ? { kind: "answer", say, sources: sourcesFor(facts) } : null;
     }
+    case "act": {
+      const about = turns.map((t) => t.text).join(" ");
+      const action = resolveAction(reply.action, about);
+      return action ? { kind: "act", action } : null;
+    }
     case "plan": {
-      const about = [reply.scheme, reply.schemeName, reply.say, reply.about, ...reply.steps, ...reply.documents].filter(Boolean).join(" ");
-      const facts = relevantFacts(reply.facts, about);
+      const about = [reply.scheme, reply.schemeName, reply.say, reply.about, ...reply.steps, ...reply.documents, ...personWords]
+        .filter(Boolean)
+        .join(" ");
+      const actions = [...new Set(reply.actions)]
+        .map((id) => resolveAction(id, about))
+        .filter((a): a is ResolvedAction => a !== null);
+      // A verified call or page carries its fact: its number may then be said ("call 1913").
+      const actionFacts = actions.flatMap((a) => {
+        const c = CHANNEL_ACTIONS.get(a.id);
+        return c ? [c.fact] : [];
+      });
+      const facts = relevantFacts([...new Set([...reply.facts, ...actionFacts])], about);
       const allowed = allowedFrom(facts, personWords, extraAllowedText);
-      const steps = reply.steps.map((s) => keepVerified(s, allowed)).filter(Boolean);
+      // The page numbers the steps itself, so "1. Do this" loses its "1.".
+      const steps = reply.steps.map((s) => keepVerified(s.replace(/^\s*\d{1,2}\s*[.)]\s*/, ""), allowed)).filter(Boolean);
       const say = keepVerified(reply.say, allowed);
       if (!say || steps.length === 0) return null;
       return {
@@ -230,6 +301,8 @@ export function verifyReply(reply: ModelReply, turns: readonly Turn[], extraAllo
         write: reply.write,
         category: reply.category,
         schemeName: reply.schemeName,
+        actions,
+        complaint: reply.complaint,
       };
     }
   }

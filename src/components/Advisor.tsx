@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Icon, VoiceCircle } from "@/components/ui";
-import { PLAN_MARK, type AdvicePlan, type Turn } from "@/lib/advice";
+import { ActionList, actionLabel, downloadReminder } from "@/components/Actions";
+import ComplaintView from "@/components/ComplaintView";
+import { PLAN_MARK, type AdvicePlan, type BuiltinAction, type ResolvedAction, type Turn } from "@/lib/advice";
 import { askAdvisor, type AdvisorResult } from "@/lib/adviceClient";
 import { languageSwitch } from "@/lib/detectLang";
 import { looksLikeQuestion } from "@/lib/llmClient";
 import { fill } from "@/lib/fill";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
-import type { Lang, Purpose } from "@/lib/types";
+import type { IsoDate, Lang, Purpose } from "@/lib/types";
 
 interface Props {
   /** Tells the app the person switched language, so every screen follows. */
@@ -27,6 +29,8 @@ interface Props {
   onWrite: (which: Purpose, turns: Turn[], plan: AdvicePlan | null, lang: Lang) => void;
   onReadForm: (lang: Lang) => void;
   onClose: () => void;
+  /** Today (the demo clock in testing), for the follow-up reminder. */
+  today: IsoDate;
 }
 
 /**
@@ -56,6 +60,14 @@ export default function Advisor(props: Props) {
   const handsFreeRef = useRef(handsFree);
   handsFreeRef.current = handsFree;
   const sendRef = useRef<(text: string, op: number) => Promise<void>>(async () => undefined);
+  /** Set below: carry out an action the person asked for by voice. */
+  const actRef = useRef<(action: ResolvedAction, op: number) => Promise<void>>(async () => undefined);
+  /** The complaint letter screen is open. */
+  const [complaintOpen, setComplaintOpen] = useState(false);
+  /** A call or page the person asked for by voice: lit up, waiting for their tap. */
+  const [highlight, setHighlight] = useState<string | null>(null);
+  /** What Haq can do now (from the latest plan), shown as big buttons. */
+  const [actions, setActions] = useState<ResolvedAction[]>([]);
 
   const newOp = useCallback((): number => {
     speech.cancel();
@@ -113,16 +125,30 @@ export default function Advisor(props: Props) {
             write: r.write,
             category: r.category,
             schemeName: r.schemeName,
+            actions: r.actions,
+            complaint: r.complaint,
           };
           setPlan(p);
+          setActions(r.actions);
+          setHighlight(null);
           planRef.current = p;
           turnsRef.current.push({ who: "haq", text: `${PLAN_MARK} ${r.say} ${r.steps.join(" ")}`.slice(0, 1500) });
-          const offer = r.write === "rti" ? u.adviseOfferRti : r.write === "letter" ? u.adviseOfferLetter : u.adviseAskMore;
+          const canComplain = r.complaint !== null && r.actions.some((a) => a.kind === "write_complaint");
+          const offer = canComplain
+            ? u.adviseOfferComplaint
+            : r.write === "rti"
+              ? u.adviseOfferRti
+              : r.write === "letter"
+                ? u.adviseOfferLetter
+                : u.adviseAskMore;
           await say(`${r.say} ${offer}`, op);
           return;
         }
         case "write":
           onWrite(r.which, turnsRef.current.slice(), planRef.current, langRef.current);
+          return;
+        case "act":
+          await actRef.current(r.action, op);
           return;
         case "end":
           setLine(r.say);
@@ -147,6 +173,8 @@ export default function Advisor(props: Props) {
       setHeard(text);
       setLine("");
       setPlan(null);
+      setActions([]);
+      setHighlight(null);
       setDraft("");
       const to = languageSwitch(text, langRef.current, looksLikeQuestion(text));
       if (to) {
@@ -219,9 +247,71 @@ export default function Advisor(props: Props) {
     onWrite(which, turnsRef.current.slice(), planRef.current, langRef.current);
   };
 
+  /** Haq's own actions run at once (from a tap or from the person's words). */
+  const doBuiltin = (kind: BuiltinAction): boolean => {
+    switch (kind) {
+      case "write_complaint":
+        if (!planRef.current?.complaint) return false;
+        newOp();
+        setComplaintOpen(true);
+        return true;
+      case "write_rti":
+        write("rti");
+        return true;
+      case "write_letter":
+        write("letter");
+        return true;
+      case "read_form":
+        newOp();
+        onReadForm(langRef.current);
+        return true;
+      case "remind":
+        downloadReminder(langRef.current, props.today);
+        return true;
+    }
+  };
+
+  // The person asked for an action by voice. A call or an official page is never placed by Haq
+  // on its own: it is lit up, and Haq says "tap the green button"; the person's tap does it.
+  actRef.current = async (action: ResolvedAction, op: number): Promise<void> => {
+    const u = tpl(langRef.current).ui;
+    if (action.kind === "call" || action.kind === "open") {
+      const p = planRef.current;
+      const list = p ? [action, ...p.actions.filter((a) => a.id !== action.id)] : [action];
+      setActions(list);
+      setPlan(p);
+      setHighlight(action.id);
+      await say(fill(u.actTap, { label: actionLabel(action, langRef.current) }), op);
+      return;
+    }
+    if (!doBuiltin(action.kind)) {
+      await say(u.adviseAskMore, op);
+      return;
+    }
+    if (action.kind === "remind") await say(u.saved, op);
+  };
+
   const voiceState = busy ? "thinking" : status.state;
   const stateLabel =
     voiceState === "listening" ? t.ui.listening : voiceState === "thinking" ? t.ui.thinking : voiceState === "speaking" ? t.ui.speaking : t.ui.tapToTalk;
+
+  const complaint = planRef.current?.complaint ?? null;
+  if (complaintOpen && complaint) {
+    return (
+      <ComplaintView
+        complaint={complaint}
+        lang={lang}
+        actions={planRef.current?.actions ?? []}
+        speech={speech}
+        today={props.today}
+        onBack={() => {
+          newOp();
+          setComplaintOpen(false);
+          setWaitingForTap(true);
+        }}
+      />
+    );
+  }
 
   return (
     <section className="flex flex-col items-center gap-4 text-center" lang={lang} data-testid="advisor" aria-live="polite">
@@ -242,6 +332,12 @@ export default function Advisor(props: Props) {
         <p className="max-w-[26rem] text-lg italic text-muted" data-testid="advisor-heard">
           {heard}
         </p>
+      )}
+
+      {actions.length > 0 && (
+        <div className="w-full text-left">
+          <ActionList actions={actions} lang={lang} highlight={highlight} onBuiltin={(k) => void doBuiltin(k)} />
+        </div>
       )}
 
       {plan && (

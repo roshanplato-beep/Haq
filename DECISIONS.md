@@ -103,3 +103,7 @@ Every choice made without asking, so a reviewer can disagree with a specific lin
 
 ## "My cases" behind a button (requested 2026-11-30)
 74. **The home screen no longer shows the case list.** A "My cases (n)" button appears when there are saved cases, with a coral dot when a reply is due soon, due today or late; the list (proof photo, reply-by date, calendar file, appeal) opens on its own screen with a Back button. The most urgent reminder is still spoken on the home screen, and after saving the date the office received the application the list opens by itself to show the reply-by date. Nothing was deleted.
+
+## All-in-one civic agent (requested 2026-11-30)
+75. **Civic problems join schemes.** The advisor now handles street lights, garbage, water, drains, roads, power cuts and danger (keep away, call 112 first), explains who is usually responsible, and plans actions.
+76. **Haq takes actions; the person confirms external ones.** Its own actions run on a tap or a spoken "yes": write a civic complaint (fixed template in six languages, filled only with the person's words, plus photo and GPS), write an RTI or letter, read a form, add a 7-day follow-up reminder. Calls and official pages come only from verified entries in data/schemes.json (Chennai 1913 and online form, Bengaluru 1533, Delhi 155305, Mumbai 1916, Hyderabad GHMC, electricity 1912, emergency 112, CPGRAMS and others) and only for the person's own city; Haq lights the button up and the person's tap places the call or opens the page. Sharing uses the phone's share sheet (WhatsApp, SMS, email).
