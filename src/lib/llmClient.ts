@@ -43,3 +43,38 @@ export async function askLlmField(field: string, text: string, lang: Lang): Prom
     return null;
   }
 }
+
+export type BrainReply = { kind: "question"; reply: string } | { kind: "answer"; value: string } | { kind: "other" };
+
+/** Ask the brain (Gemini, server side) what the person meant. Null when it is unavailable. */
+export async function askBrain(lang: Lang, step: string, question: string, said: string): Promise<BrainReply | null> {
+  try {
+    const res = await fetch("/api/converse", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ lang, step, question, said }),
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { kind?: unknown; reply?: unknown; value?: unknown };
+    if (body.kind === "question" && typeof body.reply === "string" && body.reply.trim()) return { kind: "question", reply: body.reply.trim() };
+    if (body.kind === "answer" && typeof body.value === "string" && body.value.trim()) return { kind: "answer", value: body.value.trim() };
+    return { kind: "other" };
+  } catch {
+    return null;
+  }
+}
+
+/** Question words in Haq's languages (native script and English letters); machine-assisted. */
+const QUESTION_WORDS = [
+  "what", "why", "how", "when", "where", "who", "which", "can i", "should i", "do i", "is it", "will",
+  "क्या", "कैसे", "क्यों", "कब", "कहाँ", "कहां", "कौन", "kya", "kaise", "kyon", "kyun", "kab", "kahan", "kaun",
+  "என்ன", "எப்படி", "ஏன்", "எப்போது", "எங்கே", "யார்", "enna", "eppadi", "yen", "eppo", "enga", "yaar",
+  "ఏమిటి", "ఏమి", "ఎలా", "ఎందుకు", "ఎప్పుడు", "ఎక్కడ", "ఎవరు", "emiti", "ela", "enduku", "eppudu", "ekkada",
+];
+
+/** True when the words sound like a question rather than an answer. */
+export function looksLikeQuestion(text: string): boolean {
+  const t = ` ${text.toLowerCase().replace(/[.,!]/g, " ")} `;
+  if (text.includes("?")) return true;
+  return QUESTION_WORDS.some((w) => (/^[a-z ]+$/.test(w) ? t.includes(` ${w} `) : t.includes(w)));
+}

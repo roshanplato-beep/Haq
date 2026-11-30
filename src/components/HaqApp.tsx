@@ -40,6 +40,7 @@ export default function HaqApp() {
   const [offsetDays, setOffsetDays] = useState(0);
   const [providers, setProviders] = useState<ProviderRow[] | null>(null);
   const [llmAvailable, setLlmAvailable] = useState(false);
+  const [brainAvailable, setBrainAvailable] = useState(false);
   const today = todayWithOffset(offsetDays);
 
   const refreshCases = useCallback(async () => setCases(await listCases()), []);
@@ -67,6 +68,7 @@ export default function HaqApp() {
       if (!live) return;
       setProviders(r.rows);
       setLlmAvailable(r.llmAvailable);
+      setBrainAvailable(r.brainAvailable);
     });
     return () => {
       live = false;
@@ -182,6 +184,7 @@ export default function HaqApp() {
           onTextMode={setTextMode}
           demo={demo}
           llmAvailable={llmAvailable}
+          brainAvailable={brainAvailable}
           intro={intro}
           onIntroShown={() => setIntro(null)}
         />

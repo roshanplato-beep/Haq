@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/types";
 import { detectMicState } from "./browser";
 import { createSpeechService } from "./index";
+import { startBargeIn } from "./bargeIn";
 import type { ListenResult, MicState, SpeakResult, SpeechService, ListenLanguage } from "./types";
 
 export type SpeechState = "idle" | "listening" | "thinking" | "speaking";
@@ -16,7 +17,7 @@ export interface UseSpeech {
   state: SpeechState;
   micState: MicState;
   provider: SttProvider;
-  speak(text: string, lang: Lang, rate?: number): Promise<SpeakResult>;
+  speak(text: string, lang: Lang, rate?: number, opts?: { bargeIn?: boolean }): Promise<SpeakResult>;
   listen(lang: ListenLanguage): Promise<ListenResult>;
   cancel(): void;
   hasVoice(lang: Lang): Promise<boolean>;
@@ -91,13 +92,27 @@ export function useSpeech(): UseSpeech {
   }, [provider, cloudVoice]);
 
   const speak = useCallback(
-    async (text: string, lang: Lang, rate?: number): Promise<SpeakResult> => {
+    async (text: string, lang: Lang, rate?: number, opts?: { bargeIn?: boolean }): Promise<SpeakResult> => {
       const op = ++opRef.current;
       setState("speaking");
+      let barged = false;
+      let stopMonitor: () => void = () => undefined;
+      if (opts?.bargeIn) {
+        void startBargeIn(() => {
+          if (opRef.current !== op) return;
+          barged = true;
+          serviceRef.current?.cancel();
+        }).then((stop) => {
+          if (opRef.current === op) stopMonitor = stop;
+          else stop();
+        });
+      }
       try {
         // The service stops any listening before it speaks.
-        return await getService().speak(text, lang, { rate });
+        const r = await getService().speak(text, lang, { rate });
+        return barged ? { spoken: false, reason: "barge-in" } : r;
       } finally {
+        stopMonitor();
         if (opRef.current === op) setState("idle");
       }
     },

@@ -15,7 +15,8 @@ export interface ListenResult {
 
 export interface SpeakResult {
   spoken: boolean;
-  reason?: "no-voice" | "unsupported" | "interrupted";
+  /** "barge-in": the person started talking, so Haq stopped to listen. */
+  reason?: "no-voice" | "unsupported" | "interrupted" | "barge-in";
 }
 
 export interface SpeechService {

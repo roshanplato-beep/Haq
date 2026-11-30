@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/types";
  * re-run every time the speaking state flips), plus the status as a separate value.
  */
 export interface SpeechApi {
-  speak(text: string, lang: Lang, rate?: number): Promise<SpeakResult>;
+  speak(text: string, lang: Lang, rate?: number, opts?: { bargeIn?: boolean }): Promise<SpeakResult>;
   listen(lang: ListenLanguage): Promise<ListenResult>;
   cancel(): void;
 }
@@ -27,7 +27,7 @@ export function useStableSpeech(): { api: SpeechApi; status: SpeechStatus } {
   ref.current = s;
   const api = useMemo<SpeechApi>(
     () => ({
-      speak: (text, lang, rate) => ref.current.speak(text, lang, rate),
+      speak: (text, lang, rate, opts) => ref.current.speak(text, lang, rate, opts),
       listen: (lang) => ref.current.listen(lang),
       cancel: () => ref.current.cancel(),
     }),
@@ -43,7 +43,7 @@ export interface ProviderRow {
 }
 
 /** Settings rows: each provider shows "connected", "key not set" or "using browser speech". */
-export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvailable: boolean }> {
+export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvailable: boolean; brainAvailable: boolean }> {
   try {
     const res = await fetch("/api/providers", { cache: "no-store" });
     const body = (await res.json()) as ProvidersResponse;
@@ -63,6 +63,7 @@ export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvaila
         { key: "llm", label: "Language model (optional, one field at a time)", status: llm },
       ],
       llmAvailable: body.llm.provider !== "none" && body.llm.status !== "key not set",
+      brainAvailable: body.llm.provider === "gemini" && body.llm.status !== "key not set",
     };
   } catch {
     return {
@@ -72,6 +73,7 @@ export async function fetchProviders(): Promise<{ rows: ProviderRow[]; llmAvaila
         { key: "llm", label: "Language model", status: "not reachable" },
       ],
       llmAvailable: false,
+      brainAvailable: false,
     };
   }
 }

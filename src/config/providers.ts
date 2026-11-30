@@ -43,12 +43,12 @@ export const DEFAULT_ELEVENLABS_VOICE = "JBFqnCBsd6RMkjVDRZzb";
  * Gemini model for listening and for one-field understanding; override with GEMINI_MODEL.
  * The model named in Google's audio-understanding docs (read 2026-11-30).
  */
-export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 /**
  * Backups when a Gemini model is busy (503) or rate-limited (429). All three were listed by the
  * models endpoint for a real key on 2026-11-30.
  */
-export const GEMINI_BACKUP_MODELS = ["gemini-3.5-flash", "gemini-flash-latest"] as const;
+export const GEMINI_BACKUP_MODELS = ["gemini-4-hydrogen", "gemini-flash-latest"] as const;
 /**
  * Sarvam Bulbul v3 voice for each language, from Sarvam's recommended speakers per language
  * (https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices).

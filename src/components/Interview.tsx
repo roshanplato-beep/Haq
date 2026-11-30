@@ -5,7 +5,7 @@ import { Button, CategoryPicture, Icon, VoiceCircle, type IconName } from "@/com
 import Readback from "@/components/Readback";
 import PrintView, { type ProofHandlers } from "@/components/PrintView";
 import { handleInput, promptText, FREE_TEXT_STEPS, STEP_LLM_FIELD, type Input, type InterviewState } from "@/lib/interview/engine";
-import { askLlmField } from "@/lib/llmClient";
+import { askBrain, askLlmField, looksLikeQuestion } from "@/lib/llmClient";
 import { tpl } from "@/lib/templates";
 import type { DemoPerson } from "@/lib/demo";
 import type { SpeechApi, SpeechStatus } from "@/lib/speechApi";
@@ -24,6 +24,8 @@ interface Props {
   onTextMode: (on: boolean) => void;
   demo: DemoPerson | null;
   llmAvailable: boolean;
+  /** Gemini is set up: side questions get spoken answers. */
+  brainAvailable: boolean;
   /** "I will talk with you in …", said once before the first question after the language was detected. */
   intro: string | null;
   onIntroShown: () => void;
@@ -34,7 +36,8 @@ const DEMO_DELAY_MS = 700;
 const MAX_SILENT_RETRIES = 1;
 
 export default function Interview(props: Props) {
-  const { interview: st, onChange, onExit, speech, status, today, textMode, demo, llmAvailable } = props;
+  const { interview: st, onChange, onExit, speech, status, today, textMode, demo, llmAvailable, brainAvailable } = props;
+  const [aside, setAside] = useState("");
   const t = tpl(st.lang);
   const [repeatTick, setRepeatTick] = useState(0);
   const [noVoice, setNoVoice] = useState(false);
@@ -45,6 +48,8 @@ export default function Interview(props: Props) {
   const [waitingForTap, setWaitingForTap] = useState(false);
   const stRef = useRef(st);
   stRef.current = st;
+  // Set after listenOnce is defined; used by submit for barge-in during a spoken answer.
+  const listenOnceRef = useRef<(attempt: number) => Promise<void>>(async () => undefined);
 
   /**
    * Voice mode: after every question Haq listens by itself, so the person only talks.
@@ -76,6 +81,30 @@ export default function Interview(props: Props) {
       setWaitingForTap(false);
       if (input.kind === "text") setHeard(input.text);
       let out = handleInput(current, input, today);
+      // The brain: a side question gets a spoken answer, then Haq asks its question again; an
+      // answer the rules could not read is rewritten plainly and checked by the rules again.
+      if (brainAvailable && input.kind === "text" && out.effect === "none" && (!out.understood || looksLikeQuestion(input.text))) {
+        setBusy(true);
+        const b = await askBrain(current.lang, current.step, promptText(current), input.text);
+        setBusy(false);
+        if (stRef.current !== current) return;
+        if (b?.kind === "question") {
+          setAside(b.reply);
+          setDraft("");
+          const r = await speech.speak(b.reply, current.lang, current.rate, { bargeIn: handsFreeRef.current });
+          if (stRef.current !== current) return;
+          if (r.reason === "barge-in" && handsFreeRef.current) {
+            void listenOnceRef.current(0);
+            return;
+          }
+          setRepeatTick((n) => n + 1);
+          return;
+        }
+        if (b?.kind === "answer") {
+          const again = handleInput(current, { kind: "text", text: b.value }, today);
+          if (again.understood) out = again;
+        }
+      }
       const llmField = STEP_LLM_FIELD[current.step];
       if (!out.understood && input.kind === "text" && llmAvailable && llmField) {
         setBusy(true);
@@ -91,7 +120,7 @@ export default function Interview(props: Props) {
       setDraft("");
       onChange(out.state);
     },
-    [llmAvailable, onChange, onExit, speech, today],
+    [brainAvailable, llmAvailable, onChange, onExit, speech, today],
   );
 
   /** Listen for one answer. A result that arrives after the question changed is ignored. */
@@ -116,7 +145,6 @@ export default function Interview(props: Props) {
     [speech, submit],
   );
 
-  const listenOnceRef = useRef(listenOnce);
   listenOnceRef.current = listenOnce;
 
   // Ask every new question aloud (and again on "repeat" / "slower"), then listen by itself.
@@ -126,7 +154,7 @@ export default function Interview(props: Props) {
     const first = introRef.current;
     introRef.current = null;
     if (first) onIntroShownRef.current();
-    void speech.speak(first ? `${first} ${prompt}` : prompt, st.lang, st.rate).then((r) => {
+    void speech.speak(first ? `${first} ${prompt}` : prompt, st.lang, st.rate, { bargeIn: handsFreeRef.current }).then((r) => {
       if (!live) return;
       if (!r.spoken && r.reason === "no-voice") setNoVoice(true);
       if (r.reason !== "interrupted" && handsFreeRef.current) void listenOnceRef.current(0);
@@ -223,6 +251,11 @@ export default function Interview(props: Props) {
         {prompt}
       </h1>
 
+      {aside && (
+        <p className="max-w-[26rem] rounded-3xl bg-surface px-5 py-3 text-left text-lg" data-testid="brain-reply" lang={st.lang}>
+          {aside}
+        </p>
+      )}
       {heard && (
         <p className="max-w-[26rem] text-lg italic text-muted" data-testid="heard" lang={st.lang}>
           {heard}
