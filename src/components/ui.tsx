@@ -222,6 +222,15 @@ export function CategoryPicture({ category }: { category: Category }) {
           <path d="M14 52c6-3 12-3 18 0 6-3 12-3 18 0" />
         </svg>
       );
+    case "other_scheme":
+      // A government building with columns.
+      return (
+        <svg {...common}>
+          <path d="M8 24L32 10l24 14z" />
+          <path d="M12 24v24M22 24v24M32 24v24M42 24v24M52 24v24" />
+          <path d="M6 52h52M8 48h48" />
+        </svg>
+      );
     case "certificate":
       // A paper with lines and a round seal.
       return (

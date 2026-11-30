@@ -36,3 +36,9 @@
 - The voice control is a dark dictation pill with a microphone and a waveform: coral bars while listening, slow white bars while speaking.
 - New font packages checked with npm view and pinned at 5.3.0 (eb-garamond, figtree, noto-serif-devanagari/tamil/telugu/kannada/malayalam).
 - Verified: typecheck clean; 471 unit tests passed; build ok; 9 e2e tests passed; checked at 375 px.
+
+## Phase 6: voice-first restructure (done)
+- First screen: one big voice button, no language picker. The language (Tamil, Hindi, Telugu, English) is detected from the first thing said: Wispr Flow detects it from audio when its key is set; the script of the words decides otherwise.
+- New "What shall I write?" step: RTI application or letter to the officer. New letter template and instruction sheet in all six languages (translations machine-made, need review). Other government schemes by name.
+- Third demo person (Telugu, scholarship, letter).
+- Verified: typecheck clean; unit tests pass; build ok; end-to-end tests pass (both checked again after the layout fixes below); checked at 375 px in the browser.

@@ -48,7 +48,8 @@ describe("demo person 1: Tamil-speaking widow", () => {
     const person = DEMO_PEOPLE[0];
     if (!person?.answers.story) throw new Error("missing");
     st = handleInput(st, text(person.answers.story), TODAY).state;
-    expect(st.step).toBe("state");
+    expect(st.details.scheme).toBe("pension_widow");
+    expect(st.step).toBe("purpose");
   });
 });
 
@@ -59,7 +60,7 @@ describe("demo person 2: Hindi-speaking worker in Chennai", () => {
     const afterStory = handleInput(startInterview("hi"), text(person.answers.story), TODAY).state;
     expect(afterStory.details.scheme).toBe("ration_card");
     expect(afterStory.details.state).toBe("TN");
-    expect(afterStory.step).toBe("district");
+    expect(afterStory.step).toBe("purpose");
     const st = runDemo("worker-hi");
     expect(st.details).toMatchObject({
       scheme: "ration_card",
@@ -119,6 +120,7 @@ describe("confirmation and correction", () => {
 describe("commands at every step", () => {
   it("'repeat' and 'slower' re-speak the question; slower lowers the rate to a floor", () => {
     let st = handleInput(startInterview("en"), text("my widow pension stopped"), TODAY).state;
+    st = handleInput(st, choice("rti"), TODAY).state;
     expect(st.step).toBe("state");
     const rep = handleInput(st, text("repeat"), TODAY);
     expect(rep.effect).toBe("repeat");
@@ -128,6 +130,7 @@ describe("commands at every step", () => {
   });
   it("'go back' returns to the previous question", () => {
     let st = handleInput(startInterview("en"), text("my widow pension stopped"), TODAY).state;
+    st = handleInput(st, text("an RTI application"), TODAY).state;
     st = handleInput(st, choice("TN"), TODAY).state;
     expect(st.step).toBe("district");
     st = handleInput(st, text("go back"), TODAY).state;
@@ -164,6 +167,7 @@ describe("unclear answers", () => {
   });
   it("rejects a tapped month in the future", () => {
     let st = handleInput(startInterview("en"), text("scholarship"), TODAY).state;
+    st = handleInput(st, choice("letter"), TODAY).state;
     st = handleInput(st, choice("BR"), TODAY).state;
     st = handleInput(st, text("Patna"), TODAY).state;
     expect(st.step).toBe("monthYear");
@@ -175,5 +179,34 @@ describe("unclear answers", () => {
     expect(handleInput(base, choice("dontKnow"), TODAY).state.details.applicationNumber).toBeNull();
     expect(handleInput(base, text("I don't know"), TODAY).state.details.applicationNumber).toBeNull();
     expect(handleInput(base, choice("4512"), TODAY).state.details.applicationNumber).toBe("4512");
+  });
+});
+
+describe("demo person 3: Telugu-speaking mother, letter to the officer", () => {
+  it("reaches read-back without the BPL question, as a letter", () => {
+    const st = runDemo("mother-te");
+    expect(st.details).toMatchObject({
+      purpose: "letter",
+      scheme: "scholarship",
+      state: "TG",
+      district: "వరంగల్",
+      appliedMonth: 6,
+      appliedYear: 2025,
+      applicationNumber: null,
+      relationType: "husband",
+    });
+    expect(st.details.bpl).toBeUndefined();
+    expect(st.history).not.toContain("bpl");
+  });
+});
+
+describe("other government schemes", () => {
+  it("asks the scheme's name when the story names no listed scheme", () => {
+    let st = handleInput(startInterview("hi"), text("मेरी योजना का पैसा नहीं आया"), TODAY).state;
+    expect(st.details.category).toBe("other_scheme");
+    expect(st.step).toBe("schemeName");
+    st = handleInput(st, text("प्रधानमंत्री आवास योजना"), TODAY).state;
+    expect(st.details.schemeName).toBe("प्रधानमंत्री आवास योजना");
+    expect(st.step).toBe("purpose");
   });
 });

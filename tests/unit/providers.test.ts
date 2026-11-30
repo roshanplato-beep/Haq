@@ -288,7 +288,7 @@ describe("POST /api/stt", () => {
     const fetchSpy = mockFetch({ id: "550e8400-e29b-41d4-a716-446655440000", text: " வணக்கம் ", detected_language: "ta" });
     const res = await sttPOST(wavRequest("ta"));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ text: "வணக்கம்" });
+    expect(await res.json()).toEqual({ text: "வணக்கம்", language: "ta" });
 
     const [url, init] = fetchSpy.mock.calls[0] ?? [];
     expect(String(url)).toBe("https://platform-api.wisprflow.ai/api/v1/dash/api");
@@ -297,6 +297,17 @@ describe("POST /api/stt", () => {
     expect(sent.language).toEqual(["ta"]);
     expect(Buffer.from(sent.audio, "base64").subarray(0, 4).toString("ascii")).toBe("RIFF");
     expect(providersStatus(process.env).stt).toEqual({ provider: "wispr", status: "connected" });
+  });
+
+  it('with lang "auto" asks Wispr to detect among the four speaking languages', async () => {
+    vi.stubEnv("WISPR_API_KEY", FAKE_KEY);
+    const fetchSpy = mockFetch({ id: "550e8400-e29b-41d4-a716-446655440001", text: "मेरी पेंशन रुक गई", detected_language: "hi" });
+    const res = await sttPOST(wavRequest("auto"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ text: "मेरी पेंशन रुक गई", language: "hi" });
+    const [, init] = fetchSpy.mock.calls[0] ?? [];
+    const sent = JSON.parse(String(init?.body)) as { language: string[] };
+    expect(sent.language).toEqual(["ta", "hi", "te", "en"]);
   });
 
   it("rejects non-WAV audio and unknown languages", async () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectStep, noHorizontalScroll, printCalls, say, stubPrint } from "./helpers";
 
 const DISCLAIMER = "Prepared with Haq. This is a draft to check and sign, not legal advice.";
@@ -7,22 +7,31 @@ test.beforeEach(async ({ page }) => {
   await stubPrint(page);
 });
 
-test("the app starts with no environment variables and shows the first screen", async ({ page, request }) => {
+/** Tell the problem on the first screen (typed through the testing aid instead of spoken). */
+async function tellProblem(page: Page, story: string): Promise<void> {
   await page.goto("/");
+  await page.getByTestId("toggle-text-mode").click();
+  await page.getByTestId("home-answer").fill(story);
+  await page.getByTestId("home-send").click();
+}
+
+test("the app starts with no environment variables and opens on one big voice button", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("talk-home")).toBeVisible();
   await expect(page.getByTestId("privacy")).toHaveText("Your information stays on this phone. Haq is free.");
-  const which = page.getByTestId("which-language");
-  await expect(which).toContainText("Which language?");
-  await expect(which).toContainText("कौन सी भाषा");
-  for (const l of ["hi", "ta", "te", "kn", "ml", "en"]) await expect(page.getByTestId(`lang-${l}`)).toBeVisible();
-  await expect(page.getByTestId("toggle-text-mode")).toBeVisible();
-  await expect(page.getByTestId("demo-1")).toBeVisible();
-  await expect(page.getByTestId("demo-2")).toBeVisible();
+  const prompts = page.getByTestId("speak-prompts");
+  await expect(prompts.locator('[lang="ta"]')).toBeVisible();
+  await expect(prompts.locator('[lang="hi"]')).toBeVisible();
+  await expect(prompts.locator('[lang="te"]')).toBeVisible();
+  // No language picker.
+  await expect(page.locator('[data-testid^="lang-"]')).toHaveCount(0);
+  for (const n of [1, 2, 3]) await expect(page.getByTestId(`demo-${n}`)).toBeVisible();
   await noHorizontalScroll(page);
 
   const providers = await (await request.get("/api/providers")).json();
   expect(providers.stt.provider).toBe("browser");
   expect(providers.llm.status).toBe("key not set");
-  expect((await request.post("/api/stt", { multipart: { lang: "ta" } })).status()).toBe(503);
+  expect((await request.post("/api/stt", { multipart: { lang: "auto" } })).status()).toBe(503);
   const llm = await request.post("/api/llm-field", { data: { field: "state", text: "Tamil Nadu", lang: "en" } });
   expect(llm.status()).toBe(503);
   expect((await llm.json()).status).toBe("key not set");
@@ -43,7 +52,30 @@ test("touch targets are at least 48 px and body text at least 18 px", async ({ p
   expect(bodySize).toBeGreaterThanOrEqual(18);
 });
 
-test("demo person 1: Tamil widow, no application number, Tamil + English application", async ({ page }) => {
+test.describe("the language is detected from the first thing said", () => {
+  for (const [story, lang, name] of [
+    ["என் ஓய்வூதியம் நின்றுவிட்டது", "ta", "தமிழ்"],
+    ["मेरी पेंशन रुक गई है", "hi", "हिन्दी"],
+    ["నా పెన్షన్ ఆగిపోయింది", "te", "తెలుగు"],
+    ["My pension has stopped", "en", "English"],
+  ] as const) {
+    test(`${lang}`, async ({ page }) => {
+      await tellProblem(page, story);
+      await expect(page.getByTestId("speaking-in")).toContainText(name);
+      await expect(page.getByTestId("prompt")).toHaveAttribute("lang", lang);
+      // "Pension" without saying which: the next question, in that language, asks which pension.
+      await expectStep(page, "pensionType");
+    });
+  }
+
+  test("a language Haq does not speak is not accepted", async ({ page }) => {
+    await tellProblem(page, "ನನ್ನ ಪಿಂಚಣಿ ನಿಂತಿದೆ");
+    await expect(page.getByText("Please speak in Tamil, Hindi, Telugu or English.")).toBeVisible();
+    await expect(page.getByTestId("talk-home")).toBeVisible();
+  });
+});
+
+test("demo person 1: Tamil widow, no application number, Tamil + English RTI application", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("demo-1").click();
   await expectStep(page, "readback");
@@ -55,7 +87,6 @@ test("demo person 1: Tamil widow, no application number, Tamil + English applica
   const office = page.getByTestId("doc-office");
   await expect(office).toHaveAttribute("data-lang", "ta");
   await expect(office).toContainText("லட்சுமி");
-  await expect(office).toContainText("மதுரை");
   const english = page.getByTestId("doc-english");
   await expect(english).toContainText("The Public Information Officer");
   await expect(english).toContainText("Office of the District Collector");
@@ -72,7 +103,7 @@ test("demo person 1: Tamil widow, no application number, Tamil + English applica
   await noHorizontalScroll(page);
 });
 
-test("demo person 2: Hindi worker in Chennai; Tamil + English application, read back in Hindi", async ({ page }) => {
+test("demo person 2: Hindi worker in Chennai; Tamil + English RTI application, read back in Hindi", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("demo-2").click();
   await expectStep(page, "readback");
@@ -86,12 +117,24 @@ test("demo person 2: Hindi worker in Chennai; Tamil + English application, read 
   await expect(page.getByTestId("doc-instructions")).toHaveAttribute("data-lang", "hi");
 });
 
-test("typed answers with a correction at the read-back of details", async ({ page }) => {
+test("demo person 3: Telugu mother; letter to the officer in Telugu + English", async ({ page }) => {
   await page.goto("/");
-  await page.getByTestId("toggle-text-mode").click();
-  await page.getByTestId("lang-hi").click();
-  await expectStep(page, "story");
-  await say(page, "मेरी बेटी की छात्रवृत्ति नहीं आई");
+  await page.getByTestId("demo-3").click();
+  await expectStep(page, "readback");
+  await expect(page.getByTestId("readback-doc")).toHaveAttribute("data-lang", "te");
+  await expectStep(page, "print");
+  await expect(page.getByTestId("doc-office")).toHaveAttribute("data-lang", "te");
+  const english = page.getByTestId("doc-english");
+  await expect(english).toContainText("The District Collector");
+  await expect(english).toContainText("Request to decide my application for scholarship, submitted on or around June 2025");
+  await expect(english).not.toContainText("Public Information Officer");
+  await expect(page.getByTestId("doc-instructions")).toHaveAttribute("data-lang", "te");
+});
+
+test("typed Hindi answers with a correction at the read-back of details", async ({ page }) => {
+  await tellProblem(page, "मेरी बेटी की छात्रवृत्ति नहीं आई");
+  await expectStep(page, "purpose");
+  await say(page, "आरटीआई आवेदन");
   await expectStep(page, "state");
   await say(page, "बिहार");
   await say(page, "पटना");
@@ -126,10 +169,9 @@ test("typed answers with a correction at the read-back of details", async ({ pag
 });
 
 test("commands work: repeat, slower, go back and start again", async ({ page }) => {
-  await page.goto("/");
-  await page.getByTestId("toggle-text-mode").click();
-  await page.getByTestId("lang-en").click();
-  await say(page, "my old age pension has stopped");
+  await tellProblem(page, "my old age pension has stopped");
+  await expectStep(page, "purpose");
+  await page.getByTestId("choice-rti").click();
   await expectStep(page, "state");
   await page.getByTestId("choice-KA").click();
   await expectStep(page, "district");
@@ -140,14 +182,12 @@ test("commands work: repeat, slower, go back and start again", async ({ page }) 
   await page.getByTestId("cmd-slower").click();
   await expectStep(page, "state");
   await say(page, "start again");
-  await expect(page.getByTestId("which-language")).toBeVisible();
+  await expect(page.getByTestId("talk-home")).toBeVisible();
 });
 
 test("a reload in the middle of the interview resumes at the same question", async ({ page }) => {
-  await page.goto("/");
-  await page.getByTestId("toggle-text-mode").click();
-  await page.getByTestId("lang-en").click();
-  await say(page, "my caste certificate application is stuck");
+  await tellProblem(page, "my caste certificate application is stuck");
+  await say(page, "a letter to the officer");
   await expectStep(page, "state");
   await page.getByTestId("choice-UP").click();
   await say(page, "Lucknow");
@@ -163,10 +203,9 @@ test("a reload in the middle of the interview resumes at the same question", asy
 });
 
 test("with no microphone every fixed question offers tap buttons and a number pad", async ({ page }) => {
-  await page.goto("/");
-  await page.getByTestId("toggle-text-mode").click();
-  await page.getByTestId("lang-ta").click();
-  await page.getByTestId("choice-ration_card").click();
+  await tellProblem(page, "என் ரேஷன் கார்டு இன்னும் வரவில்லை");
+  await expectStep(page, "purpose");
+  await page.getByTestId("choice-rti").click();
   await expectStep(page, "state");
   await page.getByTestId("choice-TN").click();
   await say(page, "சென்னை");

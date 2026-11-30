@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
 import ProofForm from "@/components/ProofForm";
-import { buildInstructions, buildRti, type BuiltDoc } from "@/lib/documents";
+import { buildInstructions, buildLetter, buildLetterInstructions, buildRti, type BuiltDoc } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
 import type { CaseDetails, IsoDate, Lang } from "@/lib/types";
@@ -56,14 +56,17 @@ export default function PrintView({
   const t = tpl(personLang);
   const [printed, setPrinted] = useState(false);
   const docs = useMemo(() => {
+    const isLetter = details.purpose === "letter";
+    const build = isLetter ? buildLetter : buildRti;
+    const kind = isLetter ? "Letter to the officer" : "RTI application";
     const officeLang = details.state ? officeLanguage(details.state) : "en";
     const list: { doc: BuiltDoc; testId: string; title: string }[] = [];
     if (officeLang !== "en") {
-      list.push({ doc: buildRti(details, officeLang), testId: "doc-office", title: `Application (${tpl("en").languageNames[officeLang]})` });
+      list.push({ doc: build(details, officeLang), testId: "doc-office", title: `${kind} (${tpl("en").languageNames[officeLang]})` });
     }
-    list.push({ doc: buildRti(details, "en"), testId: "doc-english", title: "Application (English copy)" });
+    list.push({ doc: build(details, "en"), testId: "doc-english", title: `${kind} (English copy)` });
     list.push({
-      doc: buildInstructions(details, personLang),
+      doc: isLetter ? buildLetterInstructions(details, personLang) : buildInstructions(details, personLang),
       testId: "doc-instructions",
       title: `Instructions (${tpl("en").languageNames[personLang]})`,
     });
@@ -73,7 +76,7 @@ export default function PrintView({
   return (
     <section className="flex flex-col gap-4">
       <div className="no-print flex flex-col gap-3">
-        <h1 className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]" lang={personLang} data-testid="prompt" data-step="print">
+        <h1 className="pt-2 font-serif text-[1.9rem] font-medium leading-[1.15] tracking-[-0.01em]" lang={personLang} data-testid="prompt" data-step="print">
           {t.ui.printReady}
         </h1>
         <Button

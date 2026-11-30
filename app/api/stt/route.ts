@@ -1,5 +1,6 @@
 /**
- * POST /api/stt — multipart form: `audio` (16 kHz mono WAV file) and `lang`.
+ * POST /api/stt — multipart form: `audio` (16 kHz mono WAV file) and `lang` (a language code,
+ * or "auto" to let Wispr detect which of Haq's speaking languages was used).
  *
  * Calls Wispr Flow's REST API as documented at
  * https://api-docs.wisprflow.ai/rest_api_transcribe (read 2026-11-30):
@@ -9,7 +10,7 @@
  *   200 → { id, text, detected_language, total_time, generated_tokens }
  */
 import { z } from "zod";
-import { LANGS } from "@/lib/types";
+import { LANGS, SPEAKING_LANGS } from "@/lib/types";
 import { providerConfig, recordProviderResult, resolveStt, wisprKey } from "@/config/providers";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +20,10 @@ const WISPR_URL = "https://platform-api.wisprflow.ai/api/v1/dash/api";
 const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 
-const LangSchema = z.enum(LANGS);
-const WisprResponse = z.object({ text: z.string() });
+// "auto" sends the list of expected languages; Wispr's docs: a list of one forces that
+// language, a longer list restricts detection to it (https://api-docs.wisprflow.ai/request_schema).
+const LangSchema = z.union([z.enum(LANGS), z.literal("auto")]);
+const WisprResponse = z.object({ text: z.string(), detected_language: z.string().nullish() });
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -64,7 +67,7 @@ export async function POST(req: Request): Promise<Response> {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         audio: Buffer.from(bytes).toString("base64"),
-        language: [lang.data],
+        language: lang.data === "auto" ? [...SPEAKING_LANGS] : [lang.data],
         context: { app: { type: "other" } },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -85,5 +88,7 @@ export async function POST(req: Request): Promise<Response> {
     return json({ status: "error", reason: "unexpected reply from speech service" }, 502);
   }
   recordProviderResult("wispr", true);
-  return json({ text: parsed.data.text.trim() });
+  const detected = parsed.data.detected_language ?? "";
+  const language = (LANGS as readonly string[]).includes(detected) ? detected : undefined;
+  return json(language ? { text: parsed.data.text.trim(), language } : { text: parsed.data.text.trim() });
 }

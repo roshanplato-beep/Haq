@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
-import { buildRti } from "@/lib/documents";
+import { buildLetter, buildRti } from "@/lib/documents";
 import { officeLanguage } from "@/lib/legal";
 import { tpl } from "@/lib/templates";
 import type { SpeechApi } from "@/lib/speechApi";
@@ -31,7 +31,10 @@ export default function Readback({
   onBack: () => void;
 }) {
   const t = tpl(lang);
-  const doc = useMemo(() => buildRti(details, lang), [details, lang]);
+  const isLetter = details.purpose === "letter";
+  const doc = useMemo(() => (isLetter ? buildLetter(details, lang) : buildRti(details, lang)), [details, lang, isLetter]);
+  const introText = isLetter ? t.ui.letterReadbackIntro : t.ui.readbackIntro;
+  const doneText = isLetter ? t.ui.letterReadbackDone : t.ui.readbackDone;
   const officeLang = details.state ? officeLanguage(details.state) : "en";
   const [current, setCurrent] = useState(-1);
   const [finished, setFinished] = useState(false);
@@ -46,7 +49,7 @@ export default function Readback({
       const r = await speech.speak(speakable(text), lang, rate);
       if (!r.spoken && r.reason === "no-voice") setNoVoice(true);
     };
-    await say(t.ui.readbackIntro);
+    await say(introText);
     for (let i = 0; i < doc.blocks.length; i++) {
       if (runId.current !== id) return;
       setCurrent(i);
@@ -56,8 +59,8 @@ export default function Readback({
     if (runId.current !== id) return;
     setCurrent(-1);
     setFinished(true);
-    await say(t.ui.readbackDone);
-  }, [doc, lang, rate, speech, t.ui.readbackDone, t.ui.readbackIntro]);
+    await say(doneText);
+  }, [doc, lang, rate, speech, doneText, introText]);
 
   useEffect(() => {
     void readAll();
@@ -76,8 +79,8 @@ export default function Readback({
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="readback">
-        {finished ? t.ui.readbackDone : t.ui.readbackIntro}
+      <h1 className="pt-2 font-serif text-[1.9rem] font-medium leading-[1.15] tracking-[-0.01em]" lang={lang} data-testid="prompt" data-step="readback">
+        {finished ? doneText : introText}
       </h1>
       {noVoice && <Notice tone="warn">{t.ui.noVoice}</Notice>}
       <article

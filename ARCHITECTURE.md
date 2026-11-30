@@ -4,7 +4,8 @@ One Next.js 16 app (App Router, strict TypeScript 7, Tailwind 4). Almost everyth
 
 ```mermaid
 flowchart TD
-  A["First screen: 'Which language?' in six languages"] -->|tap or say| B["Interview engine<br/>src/lib/interview/engine.ts"]
+  A["First screen: one big voice button<br/>no language picker"] -->|"first words: the problem"| DL["Detect language<br/>Wispr detected_language or script<br/>src/lib/detectLang.ts"]
+  DL -->|Tamil, Hindi, Telugu or English| B["Interview engine<br/>src/lib/interview/engine.ts"]
   M[Microphone] -->|"listen(audio, language)"| S{"Speech provider<br/>src/config/providers.ts"}
   S -->|WISPR_API_KEY set| W["/api/stt → Wispr Flow"]
   S -->|no key| BR[Browser SpeechRecognition]
@@ -18,7 +19,7 @@ flowchart TD
   L -.-> B
   B -->|each question| SP["speak(text, language)<br/>browser speechSynthesis"]
   B -->|all details known| C["Confirm sentence: yes / no → fix one detail"]
-  C -->|yes| D["Fixed templates<br/>data/templates/*.json"]
+  C -->|yes| D["Fixed templates<br/>data/templates/*.json<br/>RTI application or letter to the officer"]
   LG["data/legal.json<br/>official sources only"] --> D
   D --> R["Read whole application aloud<br/>in the person's language"]
   R --> P["Print: office-language application,<br/>English copy, instruction sheet"]

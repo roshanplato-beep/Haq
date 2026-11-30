@@ -248,7 +248,7 @@ const CASES: LangCase[] = [
 ];
 
 const COMMANDS: readonly Command[] = ["repeat", "back", "restart", "slower"];
-const CATEGORY_KEYS: readonly Category[] = ["pension", "ration_card", "scholarship", "certificate"];
+const CATEGORY_KEYS = ["pension", "ration_card", "scholarship", "certificate"] as const satisfies readonly Category[];
 const SINGLE_SCHEME: Partial<Record<Category, Scheme>> = { ration_card: "ration_card", scholarship: "scholarship" };
 
 describe("lexicon", () => {

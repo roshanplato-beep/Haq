@@ -38,7 +38,8 @@
     "pension": "Pension",
     "ration_card": "Ration card",
     "scholarship": "Scholarship",
-    "certificate": "Certificate"
+    "certificate": "Certificate",
+    "other_scheme": "Other government scheme"
   },
   "schemes": {
     "pension_old_age": "old age pension",
@@ -48,7 +49,8 @@
     "scholarship": "scholarship",
     "certificate_income": "income certificate",
     "certificate_caste": "caste certificate",
-    "certificate_residence": "residence certificate"
+    "certificate_residence": "residence certificate",
+    "other_scheme": "a government scheme"
   },
   "relationLabels": {
     "father": "father's name",
@@ -63,7 +65,9 @@
     "name": "name",
     "relationName": "father's or husband's name",
     "village": "village or ward",
-    "bpl": "BPL card"
+    "bpl": "BPL card",
+    "purpose": "what to write",
+    "schemeName": "name of the scheme"
   },
   "ui": {
     "whichLanguage": "Which language?",
@@ -122,7 +126,15 @@
     "addToCalendar": "Add to calendar",
     "appealIntro": "Here is your first appeal. I will read it to you now.",
     "myCases": "My cases",
-    "newCase": "New application"
+    "newCase": "New application",
+    "speakPrompt": "Tap the button and tell me your problem in your own words.",
+    "speakingIn": "I will talk with you in {{language}}.",
+    "askSchemeName": "What is the name of the scheme?",
+    "askPurpose": "What shall I write for you? An RTI application asks the office for information about your application. A letter asks the officer to solve the problem.",
+    "purposeRti": "RTI application: get information",
+    "purposeLetter": "Letter to the officer: get it solved",
+    "letterReadbackIntro": "Here is your letter. I will read it to you now.",
+    "letterReadbackDone": "That is the whole letter. Tap Print when you are ready."
   },
   "rti": {
     "heading": "Application for information under Section 6(1) of the Right to Information Act, 2005",
@@ -143,7 +155,8 @@
     "signature": "Signature or thumb impression: ________________\nName: {{name}}\n{{relationLabel}}: {{relationName}}\nAddress: {{village}}, {{district}}, {{state}}\nDate: ________________\nPlace: ________________"
   },
   "office": {
-    "districtCollector": "Office of the District Collector"
+    "districtCollector": "Office of the District Collector",
+    "collector": "The District Collector"
   },
   "instructions": {
     "heading": "What to do next",
@@ -177,5 +190,26 @@
     "submit": "Give it at the same office, addressed to the First Appellate Authority, and ask for a stamped copy. Or send it by speed post.",
     "period": "Send the appeal within 30 days after {{dueDate}}, that is, by {{appealBy}}."
   },
-  "disclaimer": "Prepared with Haq. This is a draft to check and sign, not legal advice."
+  "disclaimer": "Prepared with Haq. This is a draft to check and sign, not legal advice.",
+  "letter": {
+    "heading": "Request to decide my pending application",
+    "to": "To\n{{officer}}\n{{district}}, {{state}}",
+    "subjectWithNumber": "Subject: Request to decide application number {{applicationNumber}} for {{scheme}}",
+    "subjectWithoutNumber": "Subject: Request to decide my application for {{scheme}}, submitted on or around {{monthYear}}",
+    "salutation": "Sir or Madam,",
+    "applied": "I, {{name}}, {{relationLabel}} {{relationName}}, of {{village}}, applied for {{scheme}} in {{monthYear}}.",
+    "number": "My application number is {{applicationNumber}}.",
+    "pending": "My application has not been decided yet, and I have not been told the reason.",
+    "request": "I request you to look into my application, decide it, and tell me the decision in writing. If any document is missing, please tell me which one, so that I can give it.",
+    "closing": "Yours faithfully,",
+    "signature": "Signature or thumb impression: ________________\nName: {{name}}\n{{relationLabel}}: {{relationName}}\nAddress: {{village}}, {{district}}, {{state}}\nDate: ________________"
+  },
+  "letterInstructions": {
+    "heading": "What to do next",
+    "whichCopy": "Give the letter written in {{officeLanguage}} to the office. The English copy is for you to check and keep.",
+    "sign": "Sign, or put your thumb impression, where it says Signature. Write the date.",
+    "attach": "If you have the receipt or any paper you got when you applied, attach a photocopy of it.",
+    "submit": "Give it at the office counter and ask for a copy stamped with the date. Or send it by speed post and keep the receipt.",
+    "next": "If nothing happens, open Haq again. It can help you write an RTI application to ask for the status of your application."
+  }
 }

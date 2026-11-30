@@ -1,6 +1,13 @@
 # Haq
 
-Haq helps a person whose government application is stuck (a pension, ration card, scholarship or certificate) file a **Right to Information (RTI) application by speaking in their own language**. It writes the application in the office's language with an English copy, reads it back in the person's language before they sign, and tracks the reply deadline. If the office does not reply in time, it drafts the first appeal.
+Haq helps people who are eligible for **scholarships, pensions and other government schemes** when their application is stuck. The person opens the app, taps one big voice button and tells the problem **in Tamil, Hindi, Telugu or English**. There is no language picker: Haq detects the language and guides them in it from then on.
+
+Haq writes one of two things, the person's choice:
+
+- **An RTI application** asking the office for the status of their application, the officer it is pending with, the time limit and the file notings. Haq tracks the reply deadline and drafts the first appeal if the office does not reply in time.
+- **A letter to the officer** (the District Collector) asking for the pending application to be decided.
+
+Each is written in the office's language with an English copy, and read back in the person's own language before they sign.
 
 It is free. Everything stays on the phone (IndexedDB). It works with no keys at all. Every printout says: *"Prepared with Haq. This is a draft to check and sign, not legal advice."*
 
@@ -24,20 +31,23 @@ npm start
 
 All of these controls are in the dashed **Testing aids** box at the bottom of every screen.
 
-1. **0–10 s.** Open http://localhost:3000. The first screen shows "Which language?" in all six languages and the line "Your information stays on this phone. Haq is free." Tap **Hear the question** to hear it in each language.
+1. **0–10 s.** Open http://localhost:3000. The first screen is one big voice button, with "Tap the button and tell me your problem" in Tamil, Hindi, Telugu and English. There is no language picker.
 2. **10–25 s.** Tap **Demo person 1** (a Tamil-speaking widow in Tamil Nadu whose pension stopped). Watch it answer each question in Tamil, one at a time. The application number is "தெரியாது" (I don't know). It confirms the details in one sentence, reads the whole application aloud in Tamil, and opens the print page: the Tamil application, the English copy ("…on or around March 2025, for widow pension") and the Tamil instruction sheet.
 3. **25–30 s.** Tap **Print**, then **My cases**.
-4. **30–45 s.** Tap **Demo person 2** (a Hindi-speaking worker in Chennai whose ration card is stuck). The application comes out in **Tamil and English** and is **read back in Hindi**.
+4. **30–45 s.** Tap **Demo person 2** (a Hindi-speaking worker in Chennai whose ration card is stuck). The application comes out in **Tamil and English** and is **read back in Hindi**. Then tap **Demo person 3** (a Telugu-speaking mother in Telangana whose daughter's scholarship has not come). She asks for a **letter to the officer**, not an RTI: no fee question, and the letter comes out in Telugu and English.
 5. **45–60 s.** Part 2: on the print page, add a photo of the stamped copy (any image) and enter the date the office received it. Go to **My cases**. Tap **Demo: move time forward +25 days**: the case says and shows "The reply is due in 5 days" and offers **Add to calendar** (.ics). Tap **+5 days**, then **+1 day**: "The office has not replied in time. You can now appeal. Shall I write it?" Tap **Yes**. The first appeal is drafted, read back and ready to print.
 
-To try it yourself without a microphone, tap **Try without a microphone**. Every question then gets a text box that feeds the same pipeline as speech.
+To try it yourself without a microphone, tap **Try without a microphone**. The first screen then has a box to type your problem in any of the four languages (the language is detected from the script), and every question gets a text box that feeds the same pipeline as speech.
 
 ## Languages and states
 
-- **Speaking languages:** Hindi, Tamil, Telugu, Kannada, Malayalam, English.
+- **Speaking languages (detected automatically):** Tamil, Hindi, Telugu, English.
+- **How the language is detected:** with `WISPR_API_KEY` set, Wispr Flow detects which of the four was spoken, from the audio. Without it, the browser recogniser listens in the phone's own language (the first of the four in the phone's language settings, else Indian English), and Haq reads the language from the script of what was heard or typed.
+- **Office languages for printed documents:** the official language of the office's state (Tamil, Kannada, Malayalam, Telugu or Hindi), plus English.
 - **States:** Tamil Nadu, Karnataka, Kerala, Telangana, Andhra Pradesh, Delhi, Uttar Pradesh, Bihar.
 - **Application language:** the official language of the office's state, as confirmed in `data/legal.json`, plus English.
-- **Problem types:** pension (old age, widow, disability), ration card, scholarship, certificate (income, caste, residence).
+- **Problem types:** pension (old age, widow, disability), scholarship, ration card, certificate (income, caste, residence), and any other government scheme by name.
+- **What Haq writes:** an RTI application, or a letter to the District Collector asking for the application to be decided.
 
 ## Optional keys
 
@@ -102,6 +112,8 @@ All non-English text was machine-written by an AI model. Nothing has been review
 
 ## Known limits
 
+- **Language detection without Wispr Flow.** A browser can only recognise speech in a language chosen before it listens. Without a Wispr key, Haq listens in the phone's own language; if the phone is set to English and the person speaks Tamil, the browser may not hear it correctly. Typing always detects the language. Hindi typed in Latin letters ("mera pension") is treated as English.
+- Kannada and Malayalam are not speaking languages (by request: four languages). They remain office languages for applications to offices in Karnataka and Kerala.
 - Names and places are printed exactly as spoken or typed. Nothing is transliterated, so a Hindi speaker's name in a Tamil application appears in Devanagari.
 - Numbers spoken as words ("four five one two") are not converted. Browser recognition usually returns digits.
 - Every application goes to the District Collector's office. Haq relies on the office's legal duty to transfer it if it belongs elsewhere.

@@ -43,7 +43,8 @@
           "praman patra",
           "pramanpatra",
           "certificate"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -390,6 +391,11 @@
         "बीपीएल",
         "बी पी एल",
         "गरीबी रेखा"
+      ],
+      "purpose": [
+        "पत्र",
+        "आरटीआई",
+        "क्या लिखना"
       ]
     },
     "appNumberFillers": [
@@ -525,7 +531,8 @@
           "சர்டிபிகேட்",
           "சர்ட்டிபிகேட்",
           "செர்டிபிகேட்"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -805,6 +812,10 @@
         "வறுமைக் கோட",
         "பிபிஎல்",
         "பி பி எல்"
+      ],
+      "purpose": [
+        "கடிதம்",
+        "ஆர்டிஐ"
       ]
     },
     "appNumberFillers": [
@@ -907,7 +918,8 @@
           "ధృవపత్ర",
           "సర్టిఫికేట్",
           "సర్టిఫికెట్"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -1166,6 +1178,10 @@
         "దారిద్ర్యరేఖ",
         "బీపీఎల్",
         "బిపిఎల్"
+      ],
+      "purpose": [
+        "లేఖ",
+        "ఆర్టీఐ"
       ]
     },
     "appNumberFillers": [
@@ -1258,7 +1274,8 @@
           "ಸರ್ಟಿಫಿಕೇಟ್",
           "ಸರ್ಟಿಫಿಕೆಟ್",
           "ದೃಢೀಕರಣ ಪತ್ರ"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -1493,6 +1510,9 @@
         "ಬಡತನ ರೇಖೆ",
         "ಬಿಪಿಎಲ್",
         "ಬಿ ಪಿ ಎಲ್"
+      ],
+      "purpose": [
+        "ಪತ್ರ"
       ]
     },
     "appNumberFillers": [
@@ -1571,7 +1591,8 @@
           "സർട്ടിഫിക്കേറ്റ്",
           "~സർട്ടിഫിക്കറ്റ",
           "സാക്ഷ്യപത്ര"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -1818,6 +1839,9 @@
         "ദാരിദ്ര്യ രേഖ",
         "ബിപിഎൽ",
         "ബി പി എൽ"
+      ],
+      "purpose": [
+        "കത്ത്"
       ]
     },
     "appNumberFillers": [
@@ -1894,7 +1918,8 @@
           "certificate",
           "certificates",
           "cert"
-        ]
+        ],
+        "other_scheme": []
       },
       "subtype": {
         "pension_old_age": [
@@ -2207,6 +2232,11 @@
         "bpl",
         "poverty line",
         "below poverty line"
+      ],
+      "purpose": [
+        "what to write",
+        "letter",
+        "rti"
       ]
     },
     "appNumberFillers": [

@@ -54,6 +54,18 @@ a.btn {
   white-space: pre-wrap;
 }
 
+/* Long words in Indian scripts must wrap rather than push the page sideways on a phone. */
+html,
+body {
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+button {
+  overflow-wrap: anywhere;
+}
+
 /* The dictation pill: waveform bars that move while listening or speaking. */
 @keyframes haq-wave {
   0%,

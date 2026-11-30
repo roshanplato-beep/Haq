@@ -5,9 +5,9 @@
  * 16 kHz mono WAV, which is the format Wispr's REST API documents.
  * Speaking uses the browser's speechSynthesis.
  */
-import type { Lang } from "@/lib/types";
+import { LANGS, type Lang } from "@/lib/types";
 import { MAX_LISTEN_MS, hasVoiceFor, speakText, stopSpeaking, stopSpeakingAndWait } from "./browser";
-import type { AudioInput, ListenResult, SpeakResult, SpeechService } from "./types";
+import type { AudioInput, ListenResult, SpeakResult, SpeechService, ListenLanguage } from "./types";
 
 /** Stop this long after the last sound once speech has started. */
 export const SILENCE_MS = 1_500;
@@ -84,7 +84,7 @@ export class WisprSpeechService implements SpeechService {
   private upload: AbortController | null = null;
   private uploadCancelled = false;
 
-  async listen(audio: AudioInput, language: Lang): Promise<ListenResult> {
+  async listen(audio: AudioInput, language: ListenLanguage): Promise<ListenResult> {
     this.stopListening();
     await stopSpeakingAndWait(); // never listen while speaking
     let blob: Blob;
@@ -237,7 +237,7 @@ export class WisprSpeechService implements SpeechService {
     });
   }
 
-  private async transcribe(blob: Blob, language: Lang): Promise<ListenResult> {
+  private async transcribe(blob: Blob, language: ListenLanguage): Promise<ListenResult> {
     let wav: Blob;
     try {
       wav = await toWav16k(blob);
@@ -258,7 +258,10 @@ export class WisprSpeechService implements SpeechService {
       if (res.status === 503 && isRecord(body) && body.status === "key not set") return fail("key not set");
       if (!res.ok) return fail("error");
       const text = isRecord(body) && typeof body.text === "string" ? body.text.trim() : "";
-      return text.length > 0 ? { ok: true, text } : fail("no-speech");
+      const detected = isRecord(body) && typeof body.language === "string" ? body.language : "";
+      const language: Lang | undefined = (LANGS as readonly string[]).includes(detected) ? (detected as Lang) : undefined;
+      if (text.length === 0) return fail("no-speech");
+      return language ? { ok: true, text, language } : { ok: true, text };
     } catch {
       return fail(this.uploadCancelled ? "aborted" : "error");
     } finally {

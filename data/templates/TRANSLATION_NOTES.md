@@ -49,3 +49,13 @@ Choices made in all five files:
 - Act: "വിവരാവകാശ നിയമം, 2005". Section: "വകുപ്പ്".
 - Residence certificate: "താമസ സർട്ടിഫിക്കറ്റ്". Kerala village offices may use "റസിഡൻസ് സർട്ടിഫിക്കറ്റ്".
 - Citizen's charter: "പൗരാവകാശ രേഖ". Disability pension: "ഭിന്നശേഷി പെൻഷൻ".
+
+## Letter and voice-first prompts (added 2026-11-30)
+Machine translations of `letter`, `letterInstructions`, the new `ui` prompts, `office.collector`, `schemes.other_scheme` and `categories.other_scheme`. Native-speaker review needed.
+- All: `schemes.other_scheme` drops the English article ("government scheme"), since it is used inside sentences. The letter signature has no "Place" line, matching English.
+- All: `ui` and `letterInstructions` use the everyday word for "letter"; `letter.heading` uses the formal "request" word noted below.
+- Hindi (hi): `letter.applied` is passive ("मेरे ... द्वारा ... आवेदन प्रस्तुत किया गया था") to avoid gendered verbs. "Request": "अनुरोध". `ui.speakingIn` uses "हम ... करेंगे" to avoid gender. "Pending": "लंबित".
+- Tamil (ta): "Request" in heading/subject: "கோரிக்கை". "Pending": "நிலுவையில் உள்ள". "In writing": "எழுத்துமூலம்". Officer in `ui`: "அலுவலர்".
+- Telugu (te): "Request": "విన్నపం"; "వినతి" is an alternative. `letter.to` adds "గారికి" after {{officer}}, as in `rti.to`. Letter in `ui`: "ఉత్తరం" (formal "లేఖ" not used). "Pending": "పెండింగ్‌లో".
+- Kannada (kn): `office.collector` is "ಜಿಲ್ಲಾಧಿಕಾರಿಗಳು" (honorific plural). "Request": "ಮನವಿ". "Decide": "ತೀರ್ಮಾನ ಕೈಗೊಳ್ಳು"; "ನಿರ್ಧಾರ" is an alternative.
+- Malayalam (ml): "Pending": "തീർപ്പാകാത്ത". "In writing": "രേഖാമൂലം". "Give the document": "ഹാജരാക്കാൻ". Officer in `ui`: "ഉദ്യോഗസ്ഥൻ".

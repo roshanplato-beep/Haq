@@ -16,12 +16,14 @@ import {
   parseYesNo,
 } from "@/lib/parse";
 import { buildConfirmSentence } from "@/lib/documents";
+import { parsePurpose } from "@/lib/purpose";
 import { isIsoDate } from "@/lib/deadline";
 import { tpl, type UiKey } from "@/lib/templates";
 import {
   CATEGORIES,
   CATEGORY_SCHEMES,
   FIX_FIELDS,
+  PURPOSES,
   SCHEME_CATEGORY,
   STATES,
   type CaseDetails,
@@ -38,6 +40,8 @@ export const STEPS = [
   "category",
   "pensionType",
   "certificateType",
+  "schemeName",
+  "purpose",
   "state",
   "district",
   "monthYear",
@@ -88,6 +92,8 @@ export function startInterview(lang: Lang): InterviewState {
 export function nextMissingStep(d: CaseDetails): StepId {
   if (!d.category) return "category";
   if (!d.scheme) return d.category === "pension" ? "pensionType" : "certificateType";
+  if (d.scheme === "other_scheme" && !d.schemeName) return "schemeName";
+  if (!d.purpose) return "purpose";
   if (!d.state) return "state";
   if (!d.district) return "district";
   if (!d.appliedMonth || !d.appliedYear) return "monthYear";
@@ -96,7 +102,8 @@ export function nextMissingStep(d: CaseDetails): StepId {
   if (!d.relationType) return "relationType";
   if (!d.relationName) return "relationName";
   if (!d.village) return "village";
-  if (d.bpl === undefined) return "bpl";
+  // The fee question only matters for an RTI application.
+  if (d.purpose === "rti" && d.bpl === undefined) return "bpl";
   return "confirm";
 }
 
@@ -122,6 +129,7 @@ function cleared(d: CaseDetails, field: FixField): CaseDetails {
     case "scheme":
       delete n.category;
       delete n.scheme;
+      delete n.schemeName;
       break;
     case "monthYear":
       delete n.appliedMonth;
@@ -173,6 +181,7 @@ function applyAnswer(state: InterviewState, input: Input, today: IsoDate): CaseD
       const found = detectScheme(text, lang);
       if (found.scheme) n = withScheme(n, found.scheme);
       else if (found.category) n = withCategory(n, found.category);
+      else if (parseFixField(text, lang) === "scheme") n = withCategory(n, "other_scheme");
       const st = parseState(text, lang);
       if (st) n.state = st;
       return n;
@@ -182,7 +191,16 @@ function applyAnswer(state: InterviewState, input: Input, today: IsoDate): CaseD
       const found = detectScheme(text, lang);
       if (found.scheme) return withScheme(d, found.scheme);
       if (found.category) return withCategory(d, found.category);
+      if (parseFixField(text, lang) === "scheme") return withCategory(d, "other_scheme");
       return null;
+    }
+    case "schemeName": {
+      const v = cleanPlace(text, lang);
+      return v ? { ...d, schemeName: v } : null;
+    }
+    case "purpose": {
+      const p = choice && isOneOf(PURPOSES, choice) ? choice : parsePurpose(text, lang);
+      return p ? { ...d, purpose: p } : null;
     }
     case "pensionType":
     case "certificateType": {
@@ -332,6 +350,8 @@ export function promptText(state: InterviewState): string {
       case "category": return u("askCategory");
       case "pensionType": return u("askPensionType");
       case "certificateType": return u("askCertificateType");
+      case "schemeName": return u("askSchemeName");
+      case "purpose": return u("askPurpose");
       case "state": return u("askState");
       case "district": return u("askDistrict");
       case "monthYear": return u("askMonthYear");
@@ -343,7 +363,7 @@ export function promptText(state: InterviewState): string {
       case "bpl": return u("askBpl");
       case "confirm": return buildConfirmSentence(state.details, state.lang);
       case "whichWrong": return u("askWhichWrong");
-      case "readback": return u("readbackIntro");
+      case "readback": return state.details.purpose === "letter" ? u("letterReadbackIntro") : u("readbackIntro");
       case "print": return u("printReady");
     }
   })();
@@ -353,7 +373,7 @@ export function promptText(state: InterviewState): string {
 }
 
 /** Steps answered with free words (names, places); with no microphone the UI shows a text box. */
-export const FREE_TEXT_STEPS: readonly StepId[] = ["story", "district", "name", "relationName", "village", "applicationNumber"];
+export const FREE_TEXT_STEPS: readonly StepId[] = ["story", "schemeName", "district", "name", "relationName", "village", "applicationNumber"];
 
 /** The field name sent to the optional language-model route when rules cannot parse an answer. */
 export const STEP_LLM_FIELD: Partial<Record<StepId, string>> = {

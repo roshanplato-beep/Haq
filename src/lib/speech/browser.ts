@@ -3,8 +3,8 @@
  * listening and speechSynthesis for speaking. Every `window` / `navigator`
  * access is guarded so this module can be imported during server rendering.
  */
-import { SPEECH_TAGS, type Lang } from "@/lib/types";
-import type { AudioInput, ListenResult, MicState, SpeakResult, SpeechService } from "./types";
+import { SPEAKING_LANGS, SPEECH_TAGS, type Lang } from "@/lib/types";
+import type { AudioInput, ListenResult, MicState, SpeakResult, SpeechService, ListenLanguage } from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Minimal SpeechRecognition types (not in every TypeScript DOM lib).  */
@@ -270,7 +270,7 @@ export class BrowserSpeechService implements SpeechService {
   readonly provider = "browser" as const;
   private active: { rec: Recognition; finish: (r: ListenResult) => void } | null = null;
 
-  async listen(audio: AudioInput, language: Lang): Promise<ListenResult> {
+  async listen(audio: AudioInput, language: ListenLanguage): Promise<ListenResult> {
     this.stopListening();
     await stopSpeakingAndWait(); // never listen while speaking
     if (audio.kind === "blob") return { ok: false, text: "", reason: "unsupported" };
@@ -279,7 +279,7 @@ export class BrowserSpeechService implements SpeechService {
 
     return new Promise<ListenResult>((resolve) => {
       const rec = new Ctor();
-      rec.lang = SPEECH_TAGS[language];
+      rec.lang = SPEECH_TAGS[language === "auto" ? deviceSpeakingLang() : language];
       rec.continuous = false; // the engine ends the session on silence
       rec.interimResults = false;
       rec.maxAlternatives = 1;
@@ -360,4 +360,20 @@ export class BrowserSpeechService implements SpeechService {
     }
     active.finish({ ok: false, text: "", reason: "aborted" });
   }
+}
+
+/**
+ * The browser recogniser must be told a language before it listens. With no language chosen,
+ * use the first of the phone's own languages that Haq speaks, else Indian English. Wispr Flow,
+ * when set up, detects the language from the audio instead.
+ */
+export function deviceSpeakingLang(): Lang {
+  if (typeof navigator === "undefined") return "en";
+  const prefs = navigator.languages && navigator.languages.length > 0 ? navigator.languages : [navigator.language];
+  for (const tag of prefs) {
+    const code = (tag ?? "").toLowerCase().split("-")[0];
+    const hit = SPEAKING_LANGS.find((l) => l === code);
+    if (hit) return hit;
+  }
+  return "en";
 }

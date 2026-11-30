@@ -5,7 +5,10 @@ import Home from "@/components/Home";
 import Interview from "@/components/Interview";
 import TestingPanel from "@/components/TestingPanel";
 import CaseList from "@/components/CaseList";
-import { startInterview, type InterviewState } from "@/lib/interview/engine";
+import { handleInput, startInterview, type InterviewState } from "@/lib/interview/engine";
+import { detectSpeakingLang } from "@/lib/detectLang";
+import { fill } from "@/lib/fill";
+import { tpl } from "@/lib/templates";
 import {
   CURRENT_CASE_KEY,
   DEMO_OFFSET_KEY,
@@ -32,6 +35,8 @@ export default function HaqApp() {
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [textMode, setTextMode] = useState(false);
   const [demo, setDemo] = useState<DemoPerson | null>(null);
+  /** "I will talk with you in Tamil." shown and spoken once, when the language was detected. */
+  const [intro, setIntro] = useState<string | null>(null);
   const [offsetDays, setOffsetDays] = useState(0);
   const [providers, setProviders] = useState<ProviderRow[] | null>(null);
   const [llmAvailable, setLlmAvailable] = useState(false);
@@ -63,7 +68,8 @@ export default function HaqApp() {
     };
   }, []);
 
-  const startCase = async (lang: Lang, person: DemoPerson | null) => {
+  /** Start a case in the detected language; the story the person told is its first answer. */
+  const startCase = async (lang: Lang, person: DemoPerson | null, story: string) => {
     api.cancel();
     const now = new Date().toISOString();
     const rec: CaseRecord = {
@@ -72,11 +78,12 @@ export default function HaqApp() {
       updatedAt: now,
       lang,
       status: "interview",
-      interview: startInterview(lang),
+      interview: handleInput(startInterview(lang), { kind: "text", text: story }, today).state,
     };
     await saveCase(rec);
     await setSetting(CURRENT_CASE_KEY, rec.id);
     setDemo(person);
+    setIntro(fill(tpl(lang).ui.speakingIn, { language: tpl(lang).languageNames[lang] }));
     if (person) setTextMode(true);
     setRecord(rec);
   };
@@ -168,10 +175,12 @@ export default function HaqApp() {
           onTextMode={setTextMode}
           demo={demo}
           llmAvailable={llmAvailable}
+          intro={intro}
+          onIntroShown={() => setIntro(null)}
         />
       ) : (
         <>
-          <Home speech={api} status={status} onPick={(l) => void startCase(l, null)} />
+          <Home speech={api} status={status} textMode={textMode} onStart={(l, story) => void startCase(l, null, story)} />
           <CaseList
             cases={cases}
             today={today}
@@ -185,7 +194,10 @@ export default function HaqApp() {
       <TestingPanel
         textMode={textMode}
         onTextMode={setTextMode}
-        onDemo={(p) => void startCase(p.lang, p)}
+        onDemo={(p) => {
+          const story = p.answers.story ?? "";
+          void startCase(detectSpeakingLang(story) ?? p.lang, p, story);
+        }}
         today={today}
         offsetDays={offsetDays}
         onOffset={(d) => void changeOffset(d)}

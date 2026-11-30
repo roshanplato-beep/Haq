@@ -14,7 +14,8 @@ export function periods(): { reply: number; appeal: number } | null {
 
 export function alertFor(c: CaseRecord, today: IsoDate): CaseAlert {
   const p = periods();
-  if (!p || !c.receivedDate) return { kind: "none" };
+  // Reply deadlines and the appeal belong to RTI applications, not letters.
+  if (!p || !c.receivedDate || c.interview.details.purpose === "letter") return { kind: "none" };
   return caseAlert({
     received: c.receivedDate,
     today,

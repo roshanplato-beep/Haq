@@ -11,7 +11,7 @@
  *  - OpenAI:    https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
  */
 import { z } from "zod";
-import { CATEGORIES, FIX_FIELDS, LANGS, SCHEMES, STATES, type Lang } from "@/lib/types";
+import { CATEGORIES, FIX_FIELDS, LANGS, PURPOSES, SCHEMES, STATES, type Lang } from "@/lib/types";
 import {
   anthropicKey,
   openaiKey,
@@ -65,6 +65,7 @@ const monthYear = z
 
 const VALUE_SCHEMAS: { readonly [K in LlmField]: z.ZodType } = {
   scheme: z.enum(SCHEMES),
+  purpose: z.enum(PURPOSES),
   state: z.enum(STATES),
   district: freeText(60),
   monthYear,
@@ -111,6 +112,8 @@ function fieldGuide(field: LlmField, today: string): string {
   switch (field) {
     case "scheme":
       return `the government scheme. "value" must be one of: ${SCHEMES.map((s) => `"${s}"`).join(", ")}.`;
+    case "purpose":
+      return `what the person wants written. "value" is "rti" for an RTI application asking for information, or "letter" for a letter asking the officer to solve the problem.`;
     case "category":
       return `the kind of problem. "value" must be one of: ${CATEGORIES.map((s) => `"${s}"`).join(", ")}.`;
     case "state":

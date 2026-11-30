@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useSpeech, type SpeechState } from "@/lib/speech/useSpeech";
-import type { ListenResult, SpeakResult } from "@/lib/speech/types";
+import type { ListenLanguage, ListenResult, SpeakResult } from "@/lib/speech/types";
 import type { ProvidersResponse } from "@/config/providers";
 import type { Lang } from "@/lib/types";
 
@@ -12,7 +12,7 @@ import type { Lang } from "@/lib/types";
  */
 export interface SpeechApi {
   speak(text: string, lang: Lang, rate?: number): Promise<SpeakResult>;
-  listen(lang: Lang): Promise<ListenResult>;
+  listen(lang: ListenLanguage): Promise<ListenResult>;
   cancel(): void;
 }
 

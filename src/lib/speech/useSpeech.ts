@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/types";
 import { detectMicState } from "./browser";
 import { createSpeechService } from "./index";
-import type { ListenResult, MicState, SpeakResult, SpeechService } from "./types";
+import type { ListenResult, MicState, SpeakResult, SpeechService, ListenLanguage } from "./types";
 
 export type SpeechState = "idle" | "listening" | "speaking";
 type SttProvider = "wispr" | "browser";
@@ -17,7 +17,7 @@ export interface UseSpeech {
   micState: MicState;
   provider: SttProvider;
   speak(text: string, lang: Lang, rate?: number): Promise<SpeakResult>;
-  listen(lang: Lang): Promise<ListenResult>;
+  listen(lang: ListenLanguage): Promise<ListenResult>;
   cancel(): void;
   hasVoice(lang: Lang): Promise<boolean>;
 }
@@ -89,7 +89,7 @@ export function useSpeech(): UseSpeech {
   );
 
   const listen = useCallback(
-    async (lang: Lang): Promise<ListenResult> => {
+    async (lang: ListenLanguage): Promise<ListenResult> => {
       const op = ++opRef.current;
       setState("listening");
       try {

@@ -40,3 +40,13 @@ Every choice made without asking, so a reviewer can disagree with a specific lin
 
 ## Translations
 31. All non-English text (templates and lexicon) was machine-written by an AI model and needs native-speaker review. See README, "Needs native-speaker review".
+
+## Voice-first restructure (requested 2026-11-30)
+32. **No language picker.** The first screen is one big voice button. The first thing the person says is both their problem (the story) and how Haq learns their language.
+33. **Four speaking languages: Tamil, Hindi, Telugu, English.** The request named Tamil, English, Hindi "and another one". Telugu was chosen because it covers two of the eight states (Telangana, Andhra Pradesh). Changing it is one line: `SPEAKING_LANGS` in `src/lib/types.ts`.
+34. **Detection.** With Wispr Flow, `/api/stt` sends `language: ["ta","hi","te","en"]`; Wispr's docs say a list restricts detection to those languages, and its reply carries `detected_language`. In every case Haq also reads the script of the words (Tamil, Devanagari, Telugu or Latin letters), and the script wins over a reported language. Text in a language Haq does not speak (Kannada, Malayalam) is politely refused in all four languages.
+35. **"What shall I write?"** is asked right after the problem type: an RTI application (information) or a letter to the officer (solve it). It is a separate choice because the two documents have different uses and different next steps.
+36. **The letter** goes to "The District Collector" of the district, asks for the pending application to be decided and for the decision in writing, and asks which document is missing, if any. It deliberately makes **no legal claims** (no sections, no time limits), so it needs no entry in `data/legal.json`; a unit test checks it has no section numbers or the number 30. The fee and BPL question is skipped for letters, and Part 2 reminders and the appeal apply only to RTI applications.
+37. **Other government schemes.** If the story mentions a scheme ("yojana", "திட்டம்", "పథకం") but none of the listed ones, Haq asks the scheme's name and writes it as said.
+38. **"I will talk with you in Tamil."** is shown and spoken once, before the first question, so the person knows the language was understood.
+39. **A third demo person** (Telugu-speaking mother in Telangana, scholarship, letter) shows the fourth language and the letter.

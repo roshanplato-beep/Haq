@@ -21,7 +21,7 @@ import lexicon from "@data/lexicon.json";
 // ---------------------------------------------------------------------------
 
 /** Schemes that are a subtype of a broader category (pension and certificate kinds). */
-type SubScheme = Exclude<Scheme, "ration_card" | "scholarship">;
+type SubScheme = Exclude<Scheme, "ration_card" | "scholarship" | "other_scheme">;
 
 const SUB_SCHEMES: readonly SubScheme[] = [
   "pension_old_age",
@@ -39,7 +39,7 @@ interface FillerLists {
 
 interface LangLexicon {
   scheme: {
-    category: Record<Category, string[]>;
+    category: Partial<Record<Category, string[]>>;
     subtype: Record<SubScheme, string[]>;
   };
   states: Record<StateCode, string[]>;
@@ -324,7 +324,7 @@ export function detectScheme(text: string, lang: Lang): { category?: Category; s
 
   const hits: SchemeHit[] = [];
   for (const category of CATEGORIES) {
-    for (const span of spansOf(input, listsFor(lang, (l) => l.scheme.category[category]))) {
+    for (const span of spansOf(input, listsFor(lang, (l) => l.scheme.category[category] ?? []))) {
       hits.push({ category, span });
     }
   }
@@ -574,7 +574,7 @@ function fixFieldWords(l: LangLexicon, field: FixField): string[] {
     case "scheme":
       return [
         ...own,
-        ...CATEGORIES.flatMap((c) => l.scheme.category[c]),
+        ...CATEGORIES.flatMap((c) => l.scheme.category[c] ?? []),
         ...SUB_SCHEMES.flatMap((s) => l.scheme.subtype[s]),
       ];
     default:

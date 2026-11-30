@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/types";
 
 /** Typed answers for the two demo people. Each answer is fed to the same pipeline as speech. */
 export interface DemoPerson {
-  id: "widow-ta" | "worker-hi";
+  id: "widow-ta" | "worker-hi" | "mother-te";
   lang: Lang;
   answers: Partial<Record<StepId, string>>;
 }
@@ -15,6 +15,7 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
     lang: "ta",
     answers: {
       story: "என் கணவர் இறந்த பிறகு எனக்கு விதவை ஓய்வூதியம் வந்தது. இப்போது ஆறு மாதமாக ஓய்வூதியம் நின்றுவிட்டது.",
+      purpose: "தகவல் அறியும் விண்ணப்பம் வேண்டும்",
       state: "தமிழ்நாடு",
       district: "மதுரை",
       monthYear: "மார்ச் 2025",
@@ -34,6 +35,7 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
     lang: "hi",
     answers: {
       story: "मैं चेन्नई में काम करता हूँ। मैंने राशन कार्ड के लिए आवेदन दिया था लेकिन अभी तक कार्ड नहीं मिला।",
+      purpose: "आरटीआई आवेदन",
       state: "तमिलनाडु",
       district: "चेन्नई",
       monthYear: "जनवरी 2025",
@@ -44,6 +46,25 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
       village: "वार्ड 37, पेरम्बूर",
       bpl: "नहीं",
       confirm: "हाँ",
+    },
+  },
+  {
+    // A Telugu-speaking mother in Telangana whose daughter's scholarship has not come.
+    // She asks for a letter to the officer (not an RTI); no application number.
+    id: "mother-te",
+    lang: "te",
+    answers: {
+      story: "నా కూతురి ఉపకార వేతనం ఇంకా రాలేదు. దరఖాస్తు చేసి చాలా నెలలు అయింది.",
+      purpose: "అధికారికి లేఖ రాయండి",
+      state: "తెలంగాణ",
+      district: "వరంగల్",
+      monthYear: "జూన్ 2025",
+      applicationNumber: "తెలియదు",
+      name: "సరోజ",
+      relationType: "భర్త",
+      relationName: "రమేష్",
+      village: "హనుమకొండ",
+      confirm: "అవును",
     },
   },
 ];

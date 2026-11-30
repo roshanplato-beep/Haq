@@ -24,6 +24,9 @@ interface Props {
   onTextMode: (on: boolean) => void;
   demo: DemoPerson | null;
   llmAvailable: boolean;
+  /** "I will talk with you in …", said once before the first question after the language was detected. */
+  intro: string | null;
+  onIntroShown: () => void;
 }
 
 const DEMO_DELAY_MS = 700;
@@ -43,17 +46,24 @@ export default function Interview(props: Props) {
   const prompt = promptText(st);
   const speaksItself = st.step === "readback" || st.step === "print";
 
+  const introRef = useRef(props.intro);
+  const [introShown] = useState(props.intro);
+  const onIntroShown = props.onIntroShown;
+
   // Speak every new question (and again on "repeat" / "slower").
   useEffect(() => {
     if (speaksItself) return;
     let live = true;
-    void speech.speak(prompt, st.lang, st.rate).then((r) => {
+    const first = introRef.current;
+    introRef.current = null;
+    if (first) onIntroShown();
+    void speech.speak(first ? `${first} ${prompt}` : prompt, st.lang, st.rate).then((r) => {
       if (live && !r.spoken && r.reason === "no-voice") setNoVoice(true);
     });
     return () => {
       live = false;
     };
-  }, [prompt, repeatTick, st.lang, st.rate, speaksItself, speech]);
+  }, [prompt, repeatTick, st.lang, st.rate, speaksItself, speech, onIntroShown]);
 
   const submit = useCallback(
     async (input: Input) => {
@@ -120,9 +130,16 @@ export default function Interview(props: Props) {
 
   return (
     <section className="flex flex-col gap-5" aria-live="polite">
+      {introShown && (
+        <p className="self-start rounded-full bg-lilac px-4 py-1 text-base font-semibold" lang={st.lang} data-testid="speaking-in">
+          {introShown}
+        </p>
+      )}
       <h1
         lang={st.lang}
-        className="pt-2 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.01em]"
+        className={`pt-2 font-serif font-medium tracking-[-0.01em] ${
+          prompt.length > 90 ? "text-[1.45rem] leading-[1.3]" : "text-[1.9rem] leading-[1.15]"
+        }`}
         data-testid="prompt"
         data-step={st.step}
       >
@@ -313,6 +330,18 @@ function Choices({
       </div>
     );
   }
+  if (step === "purpose") {
+    return (
+      <div className="grid grid-cols-1 gap-3">
+        <Button className="min-h-18 justify-start rounded-2xl! text-left text-xl" onClick={() => onChoose("rti")} data-testid="choice-rti">
+          <span lang={interview.lang}>{t.ui.purposeRti}</span>
+        </Button>
+        <Button className="min-h-18 justify-start rounded-2xl! text-left text-xl" onClick={() => onChoose("letter")} data-testid="choice-letter">
+          <span lang={interview.lang}>{t.ui.purposeLetter}</span>
+        </Button>
+      </div>
+    );
+  }
   if (step === "relationType") {
     return (
       <div className="grid grid-cols-2 gap-3">
@@ -336,7 +365,7 @@ function Choices({
   if (step === "whichWrong") {
     return (
       <div className="grid grid-cols-1 gap-2">
-        {FIX_FIELDS.map((f) => (
+        {FIX_FIELDS.filter((f) => !(f === "bpl" && interview.details.purpose === "letter")).map((f) => (
           <Button key={f} className="justify-start" onClick={() => onChoose(f)} data-testid={`fix-${f}`}>
             <span lang={interview.lang}>{t.fieldNames[f]}</span>
           </Button>

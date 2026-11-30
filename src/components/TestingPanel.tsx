@@ -9,6 +9,7 @@ import type { IsoDate } from "@/lib/types";
 const DEMO_LABELS: Record<DemoPerson["id"], string> = {
   "widow-ta": "Demo person 1: Tamil-speaking widow in Tamil Nadu, pension stopped, no application number",
   "worker-hi": "Demo person 2: Hindi-speaking worker in Chennai, ration card stuck (Tamil + English, read back in Hindi)",
+  "mother-te": "Demo person 3: Telugu-speaking mother in Telangana, scholarship not paid, letter to the officer",
 };
 
 /** Clearly labelled aids for judges and testers. Nothing here is needed by a real user. */

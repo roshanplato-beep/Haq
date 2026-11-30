@@ -2,12 +2,14 @@ import { fill } from "@/lib/fill";
 import { isConfirmed, officeLanguage, stateFee } from "@/lib/legal";
 import { LEGAL_REFS, type LegalRefKey } from "@/lib/legalRefs";
 import { tpl, type Template } from "@/lib/templates";
-import type { CaseDetails, IsoDate, Lang, RelationType, Scheme, StateCode } from "@/lib/types";
+import type { CaseDetails, IsoDate, Lang, Purpose, RelationType, Scheme, StateCode } from "@/lib/types";
 import { displayDate } from "@/lib/deadline";
 
 /** Details with every field the application needs. */
 export interface CompleteDetails {
+  purpose: Purpose;
   scheme: Scheme;
+  schemeName?: string;
   state: StateCode;
   district: string;
   appliedMonth: number;
@@ -23,6 +25,7 @@ export interface CompleteDetails {
 export function missingFields(d: CaseDetails): string[] {
   const missing: string[] = [];
   if (!d.scheme) missing.push("scheme");
+  if (d.scheme === "other_scheme" && !d.schemeName) missing.push("schemeName");
   if (!d.state) missing.push("state");
   if (!d.district) missing.push("district");
   if (!d.appliedMonth || !d.appliedYear) missing.push("monthYear");
@@ -31,7 +34,7 @@ export function missingFields(d: CaseDetails): string[] {
   if (!d.relationType) missing.push("relationType");
   if (!d.relationName) missing.push("relationName");
   if (!d.village) missing.push("village");
-  if (d.bpl === undefined) missing.push("bpl");
+  if ((d.purpose ?? "rti") === "rti" && d.bpl === undefined) missing.push("bpl");
   return missing;
 }
 
@@ -39,12 +42,15 @@ export function complete(d: CaseDetails): CompleteDetails {
   if (
     !d.scheme || !d.state || !d.district || !d.appliedMonth || !d.appliedYear ||
     d.applicationNumber === undefined || !d.name || !d.relationType || !d.relationName ||
-    !d.village || d.bpl === undefined
+    !d.village || missingFields(d).length > 0
   ) {
     throw new Error(`Details incomplete: ${missingFields(d).join(", ")}`);
   }
   return {
+    // Cases saved before letters existed are RTI applications.
+    purpose: d.purpose ?? "rti",
     scheme: d.scheme,
+    ...(d.schemeName ? { schemeName: d.schemeName } : {}),
     state: d.state,
     district: d.district,
     appliedMonth: d.appliedMonth,
@@ -54,7 +60,7 @@ export function complete(d: CaseDetails): CompleteDetails {
     relationType: d.relationType,
     relationName: d.relationName,
     village: d.village,
-    bpl: d.bpl,
+    bpl: d.bpl ?? false,
   };
 }
 
@@ -96,7 +102,7 @@ export function baseParams(d: CompleteDetails, lang: Lang): Record<string, strin
     relationName: d.relationName,
     village: d.village,
     monthYear: monthYear(t, d.appliedMonth, d.appliedYear),
-    scheme: t.schemes[d.scheme],
+    scheme: d.scheme === "other_scheme" && d.schemeName ? d.schemeName : t.schemes[d.scheme],
     ...(d.applicationNumber !== null ? { applicationNumber: d.applicationNumber } : {}),
   };
 }
@@ -217,4 +223,47 @@ export function buildAppealInstructions(personLang: Lang, dueDate: IsoDate, appe
 
 export function docText(doc: BuiltDoc): string {
   return doc.blocks.map((b) => b.text).join("\n\n");
+}
+
+/** The letter to the officer: asks for the pending application to be decided. No legal claims. */
+export function buildLetter(details: CaseDetails, lang: Lang): BuiltDoc {
+  const d = complete(details);
+  const t = tpl(lang);
+  const p: Record<string, string> = { ...baseParams(d, lang), officer: t.office.collector };
+  const blocks: DocBlock[] = [];
+  const add = (key: string, template: string) => {
+    blocks.push({ key, text: fill(template, p) });
+  };
+  add("letter.heading", t.letter.heading);
+  add("letter.to", t.letter.to);
+  if (d.applicationNumber !== null) add("letter.subjectWithNumber", t.letter.subjectWithNumber);
+  else add("letter.subjectWithoutNumber", t.letter.subjectWithoutNumber);
+  add("letter.salutation", t.letter.salutation);
+  add("letter.applied", t.letter.applied);
+  if (d.applicationNumber !== null) add("letter.number", t.letter.number);
+  add("letter.pending", t.letter.pending);
+  add("letter.request", t.letter.request);
+  add("letter.closing", t.letter.closing);
+  add("letter.signature", t.letter.signature);
+  return { lang, blocks };
+}
+
+/** Instruction sheet for the letter, in the person's language. */
+export function buildLetterInstructions(details: CaseDetails, personLang: Lang): BuiltDoc {
+  const d = complete(details);
+  const t = tpl(personLang);
+  const officeLang = officeLanguage(d.state);
+  const blocks: DocBlock[] = [];
+  const add = (key: string, template: string, params: Record<string, string> = {}) => {
+    blocks.push({ key, text: fill(template, params) });
+  };
+  add("letterInstructions.heading", t.letterInstructions.heading);
+  if (officeLang !== "en" && legalOk("instructions.whichCopy")) {
+    add("letterInstructions.whichCopy", t.letterInstructions.whichCopy, { officeLanguage: t.languageNames[officeLang] });
+  }
+  add("letterInstructions.sign", t.letterInstructions.sign);
+  add("letterInstructions.attach", t.letterInstructions.attach);
+  add("letterInstructions.submit", t.letterInstructions.submit);
+  add("letterInstructions.next", t.letterInstructions.next);
+  return { lang: personLang, blocks };
 }
